@@ -1,7 +1,6 @@
 import os
 from typing import Any, Dict, List, Optional
 
-import ollama
 import requests
 
 
@@ -19,7 +18,18 @@ GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
-ollama_client = ollama.Client(host=OLLAMA_HOST)
+_ollama_client = None
+
+
+def _get_ollama_client():
+    """Create the Ollama client only when the Ollama provider is used, so a
+    Groq deployment never imports the ollama package."""
+    global _ollama_client
+    if _ollama_client is None:
+        import ollama
+
+        _ollama_client = ollama.Client(host=OLLAMA_HOST)
+    return _ollama_client
 
 
 def get_provider() -> str:
@@ -57,7 +67,7 @@ def chat(
     """
 
     if LLM_PROVIDER == "ollama":
-        return ollama_client.chat(
+        return _get_ollama_client().chat(
             model=OLLAMA_MODEL,
             messages=messages,
             options={
@@ -109,7 +119,7 @@ def check_connection() -> Dict[str, Any]:
 
     if LLM_PROVIDER == "ollama":
         try:
-            result = ollama_client.list()
+            result = _get_ollama_client().list()
 
             models = []
 

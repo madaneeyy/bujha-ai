@@ -1,0 +1,16 @@
+# Only backend/ and src/ are needed in the image. Keep everything else out
+# of the build context (the evaluation benchmark alone is ~1.3 GB).
+*
+!backend/
+!src/
+!Dockerfile
+
+# Never ship local secrets, caches or bytecode.
+**/.env
+**/__pycache__/
+**/*.py[cod]
+src/services/github/cache/
+src/services/github_rag/cache/
+src/services/cache/
+backend/*_backup_*.py
+backend/main_provider_step3.py

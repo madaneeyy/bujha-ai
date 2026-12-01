@@ -30,12 +30,15 @@ import time
 from collections import Counter, OrderedDict
 from typing import Any, Dict, List, Sequence, Set, Tuple
 
-try:
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.metrics.pairwise import cosine_similarity
-except Exception:
-    TfidfVectorizer = None
-    cosine_similarity = None
+def _load_sklearn_tfidf():
+    """Import scikit-learn lazily (~66 MB): only document retrieval needs it,
+    so the server does not pay for it at startup or during research search."""
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.metrics.pairwise import cosine_similarity
+    except Exception:
+        return None, None
+    return TfidfVectorizer, cosine_similarity
 
 # Dense embeddings and the cross-encoder are obtained lazily from the shared
 # provider module (fastembed/ONNX by default, no PyTorch required).
@@ -557,6 +560,7 @@ class DocumentRetriever:
         question: str,
         chunks: Sequence[Dict[str, Any]],
     ) -> List[float]:
+        TfidfVectorizer, cosine_similarity = _load_sklearn_tfidf()
         if TfidfVectorizer is None or cosine_similarity is None:
             return [0.0] * len(chunks)
 

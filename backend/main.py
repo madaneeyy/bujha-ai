@@ -5,7 +5,6 @@ import json
 import os
 import time
 from typing import Any, Dict, List, Optional, OrderedDict
-import ollama
 import requests
 try:
     from dotenv import load_dotenv
