@@ -95,17 +95,70 @@ class EmbeddingProvider(ABC):
         raise NotImplementedError
 
 
+QUANTIZED_MODEL_NAME = "Xenova/all-MiniLM-L6-v2-quantized"
+
+
+def _use_quantized_model() -> bool:
+    return os.getenv("EMBEDDING_QUANTIZED", "true").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+
+
+def _register_quantized_model() -> None:
+    """Register the int8 ONNX export of all-MiniLM-L6-v2 with fastembed.
+
+    Same model, ~4x smaller weights: it uses about 100 MB less peak memory
+    than the fp32 export, which matters on 512 MB hosts. Its vectors have a
+    mean cosine similarity of ~0.99 with the fp32 model.
+    """
+    from fastembed import TextEmbedding
+    from fastembed.common.model_description import ModelSource, PoolingType
+
+    registered = {
+        model["model"] for model in TextEmbedding.list_supported_models()
+    }
+    if QUANTIZED_MODEL_NAME in registered:
+        return
+
+    TextEmbedding.add_custom_model(
+        model=QUANTIZED_MODEL_NAME,
+        pooling=PoolingType.MEAN,
+        normalization=True,
+        sources=ModelSource(hf="Xenova/all-MiniLM-L6-v2"),
+        dim=384,
+        model_file="onnx/model_quantized.onnx",
+    )
+
+
 class FastEmbedProvider(EmbeddingProvider):
-    """all-MiniLM-L6-v2 through ONNX Runtime. Free and PyTorch-free."""
+    """all-MiniLM-L6-v2 through ONNX Runtime. Free and PyTorch-free.
+
+    Uses the int8-quantized export by default (EMBEDDING_QUANTIZED=true);
+    set EMBEDDING_QUANTIZED=false for the full-precision export.
+    """
 
     name = "fastembed"
-    MODEL_NAME = EMBEDDING_MODEL_NAME
 
-    def __init__(self, batch_size: int = 16) -> None:
+    def __init__(self, batch_size: int = 8) -> None:
         from fastembed import TextEmbedding
+
+        if _use_quantized_model():
+            _register_quantized_model()
+            self.MODEL_NAME = QUANTIZED_MODEL_NAME
+        else:
+            self.MODEL_NAME = EMBEDDING_MODEL_NAME
 
         print(f"Loading fastembed embedding model: {self.MODEL_NAME}")
         self.model = TextEmbedding(self.MODEL_NAME, **_fastembed_options())
+        # all-MiniLM-L6-v2 is used with a 256-token limit (its
+        # sentence-transformers max_seq_length). The Xenova export ships a
+        # 512-token tokenizer config, which doubles activation memory on long
+        # texts and changes the embeddings, so enforce 256 explicitly.
+        try:
+            self.model.model.tokenizer.enable_truncation(max_length=256)
+        except Exception as exc:
+            print(f"Could not set tokenizer truncation: {exc}")
+        # Small batches keep the activation memory spike low.
         self.batch_size = max(1, int(batch_size))
         self._lock = threading.Lock()
 

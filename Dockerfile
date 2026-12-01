@@ -29,12 +29,12 @@ WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 
-# Download the embedding model at build time so the server never has to
-# fetch it at runtime (faster wake-up, no network dependency on first use).
-RUN python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2', cache_dir='/app/.cache/fastembed')"
-
 COPY backend backend
 COPY src src
+
+# Download the embedding model the app actually uses (quantized by default)
+# at build time, so the server never has to fetch it at runtime.
+RUN python -c "from src.services.github_rag.embedding_provider import create_embedding_provider; create_embedding_provider().embed(['warm up'])"
 
 # The GitHub content cache and model caches must be writable by UID 1000.
 RUN chown -R app:app /app
