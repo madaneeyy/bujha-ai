@@ -1,4 +1,5 @@
 from datetime import datetime
+import time
 import xml.etree.ElementTree as ET
 
 from pydantic import BaseModel, HttpUrl
@@ -22,6 +23,11 @@ ATOM_NS = (
 ARXIV_NS = (
     "http://arxiv.org/schemas/atom"
 )
+
+# Short-lived in-memory cache of raw API responses (see fetch_arxiv_xml).
+ARXIV_CACHE_TTL_SECONDS = 600
+ARXIV_CACHE_MAX_ENTRIES = 128
+_ARXIV_CACHE: dict[tuple, tuple[float, str]] = {}
 
 
 # =============================================================
@@ -376,12 +382,29 @@ def fetch_arxiv_xml(
     # API request
     # ---------------------------------------------------------
 
-    return get(
+    # arXiv rate-limits per IP address. Shared cloud hosts (Render, ...)
+    # are frequently throttled with HTTP 429, so retry with backoff and
+    # cache successful responses briefly to avoid repeated identical calls.
+    cache_key = (search_query, start, max_results)
+    cached = _ARXIV_CACHE.get(cache_key)
+    now = time.monotonic()
+    if cached is not None and now - cached[0] < ARXIV_CACHE_TTL_SECONDS:
+        return cached[1]
+
+    xml_text = get(
         ARXIV_API_URL,
         params=params,
         headers=headers,
-        timeout=30.0,
+        timeout=20.0,
+        retries=2,
+        backoff=3.0,
     )
+
+    _ARXIV_CACHE[cache_key] = (now, xml_text)
+    while len(_ARXIV_CACHE) > ARXIV_CACHE_MAX_ENTRIES:
+        _ARXIV_CACHE.pop(next(iter(_ARXIV_CACHE)))
+
+    return xml_text
 
 
 # =============================================================

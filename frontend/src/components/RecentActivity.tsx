@@ -137,7 +137,11 @@ export function RecentActivity({
         ) : (
           <div>
             {activities.map((activity) => {
-              const meta = ACTIVITY_META[activity.activity_type];
+              // Unknown/new activity types fall back to a generic entry
+              // instead of crashing the whole overview page.
+              const meta =
+                ACTIVITY_META[activity.activity_type] ??
+                ACTIVITY_META.document_added;
               const Icon = meta.icon;
               const destination = destinationForActivity(
                 activity.activity_type,

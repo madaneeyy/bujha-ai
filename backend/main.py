@@ -134,8 +134,10 @@ def get_document_retriever():
     if _document_retriever is None:
         from src.services.document_rag.document_retriever import DocumentRetriever
 
+        # Off unless explicitly enabled: the cross-encoder adds ~100 MB,
+        # which is too close to the limit on 512 MB hosts such as Render.
         reranker_enabled = (
-            os.getenv("RERANKER_ENABLED", "true").strip().lower()
+            os.getenv("RERANKER_ENABLED", "false").strip().lower()
             in {"1", "true", "yes", "on"}
         )
 
@@ -2120,10 +2122,15 @@ def ask_ai(
 
     # Include any GitHub sources persisted in chat_sources that were not
     # already present in the active-github compatibility state.
-    for repository_url in effective_github_urls:
+    for raw_url in effective_github_urls:
+        repository_url = extract_github_reference(
+            str(raw_url or "").strip()
+        ).get("repository_url")
+
         if repository_url and repository_url not in requested_github_urls:
             requested_github_urls.append(repository_url)
 
+    if requested_github_urls and not current_repo_url:
         first_reference = extract_github_reference(
             requested_github_urls[0]
         )
@@ -2225,11 +2232,14 @@ def ask_ai(
     if request.document_ids is not None:
         set_active_documents(request.chat_id, effective_document_ids)
 
-    # When /ask has no chat_id, preserve explicitly supplied document IDs.
+    # Persisted chat_sources (merged with any explicit request IDs) are the
+    # source of truth. The in-memory store is only a fallback: it is empty
+    # after every restart, which on Render's free tier happens whenever the
+    # service sleeps.
     active_document_ids = (
-        get_active_document_ids(request.chat_id)
-        if request.chat_id
-        else list(effective_document_ids)
+        list(effective_document_ids)
+        if effective_document_ids or not request.chat_id
+        else get_active_document_ids(request.chat_id)
     )
 
     # Workspace documents are persistent. document_chunks is the source of

@@ -19,3 +19,6 @@ numpy
 rank-bm25
 scikit-learn
 huggingface_hub
+# Free, server-side embeddings and cross-encoder reranking via ONNX Runtime
+# (all-MiniLM-L6-v2 / ms-marco-MiniLM-L-6-v2). No PyTorch, no paid API.
+fastembed>=0.7

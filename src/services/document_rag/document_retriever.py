@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import numpy as np
-
 """
 Independent retrieval layer for uploaded documents.
 
@@ -10,13 +8,13 @@ This module is intentionally separate from the GitHub RAG pipeline.
 Retrieval stack:
     1. BM25 lexical retrieval
     2. TF-IDF lexical retrieval
-    3. Optional dense semantic retrieval via the shared embedding provider
+    3. Optional dense semantic retrieval via sentence-transformers
     4. Query-adaptive reciprocal-rank fusion
     5. Metadata / heading boosts
     6. MMR diversity selection
     7. Context-size protection
 
-Dense retrieval is optional. If the embedding provider is unavailable, the
+Dense retrieval is optional. If sentence-transformers is not installed, the
 retriever still works using BM25 + TF-IDF + lexical/metadata signals.
 
 Public API is kept compatible with the current backend:
@@ -26,20 +24,21 @@ Public API is kept compatible with the current backend:
 
 import hashlib
 import math
+import os
 import re
-from copy import deepcopy
 import time
 from collections import Counter, OrderedDict
 from typing import Any, Dict, List, Sequence, Set, Tuple
 
-from ..github_rag.embedding_provider import create_embedding_provider
+try:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+except Exception:
+    TfidfVectorizer = None
+    cosine_similarity = None
 
-# Heavy ML dependencies are imported lazily inside the methods that need them.
-# Dense embeddings are provided by embedding_provider.py; the cross-encoder
-# remains lazy-loaded below.
-TfidfVectorizer = None
-cosine_similarity = None
-CrossEncoder = None
+# Dense embeddings and the cross-encoder are obtained lazily from the shared
+# provider module (fastembed/ONNX by default, no PyTorch required).
 
 
 class DocumentRetriever:
@@ -119,10 +118,35 @@ class DocumentRetriever:
 
         self.dense_model_name = dense_model_name
         self.dense_enabled = bool(dense_enabled)
+
+        # Persistent pgvector dense retrieval configuration.
+        self.pgvector_enabled = os.getenv("PGVECTOR_ENABLED", "true").strip().lower() in {
+            "1", "true", "yes", "on"
+        }
+        self.pgvector_match_threshold = float(os.getenv("PGVECTOR_MATCH_THRESHOLD", "0.20"))
+        self.pgvector_candidate_multiplier = max(2, int(os.getenv("PGVECTOR_CANDIDATE_MULTIPLIER", "5")))
+
+        # Controlled dense-retrieval backend for reproducible ablations:
+        #   auto     = pgvector, then local fallback (production-compatible)
+        #   pgvector = pgvector only; never silently falls back to local
+        #   local    = local sentence-transformer only
+        #   none     = disable dense retrieval
+        self.dense_backend_mode = os.getenv(
+            "DENSE_RETRIEVAL_BACKEND", "auto"
+        ).strip().lower()
+        if self.dense_backend_mode not in {"auto", "pgvector", "local", "none"}:
+            self.dense_backend_mode = "auto"
+
+        self._last_dense_backend = "not_run"
+        self._last_dense_status = "not_run"
+        self._last_dense_matches = 0
+        self._last_dense_aligned = 0
+        self._last_dense_document_ids = 0
+
         self.dense_batch_size = max(1, int(dense_batch_size))
         self.dense_cache_size = max(1, int(dense_cache_size))
         self.query_embedding_cache_size = max(1, int(query_embedding_cache_size))
-        self._embedding_provider = None
+        self._dense_model = None
         self._dense_failed = False
 
         # In-memory only: no cache files are created.
@@ -240,7 +264,7 @@ class DocumentRetriever:
 
         bm25 = self._bm25_scores(retrieval_question, valid)
         tfidf = self._tfidf_scores(retrieval_question, valid)
-        dense = self._dense_scores(retrieval_question, valid)
+        dense = self._pgvector_dense_scores(retrieval_question, valid, target_k)
         br = self._rank_indices(bm25)
         tr = self._rank_indices(tfidf)
         dr = self._rank_indices(dense) if dense else []
@@ -315,7 +339,7 @@ class DocumentRetriever:
         p={}
         st=time.perf_counter(); bm25=self._bm25_scores(retrieval_question,valid); p["bm25_ms"]=(time.perf_counter()-st)*1000
         st=time.perf_counter(); tfidf=self._tfidf_scores(retrieval_question,valid); p["tfidf_ms"]=(time.perf_counter()-st)*1000
-        st=time.perf_counter(); dense=self._dense_scores(retrieval_question,valid); p["dense_ms"]=(time.perf_counter()-st)*1000
+        st=time.perf_counter(); dense=self._pgvector_dense_scores(retrieval_question,valid,target_k); p["dense_ms"]=(time.perf_counter()-st)*1000
         br=self._rank_indices(bm25); tr=self._rank_indices(tfidf); dr=self._rank_indices(dense) if dense else []
         fused=self._fuse_ranks(br,tr,dr,bm25,tfidf,dense,question,query_type,valid)
         candidates=fused[:min(len(fused),max(target_k*self.candidate_multiplier,floor,60))]
@@ -335,8 +359,20 @@ class DocumentRetriever:
             for k in list(r):
                 if k.startswith("_"): r.pop(k,None)
             results.append(r)
-        p.update({"reranker_status":self._last_reranker_status,"total_retrieval_ms":(time.perf_counter()-t0)*1000,"input_chunks":len(valid),"candidate_chunks":len(candidates),"final_chunks":len(results)})
-        self.last_profile=p
+        p.update({
+            "reranker_status": self._last_reranker_status,
+            "total_retrieval_ms": (time.perf_counter() - t0) * 1000,
+            "input_chunks": len(valid),
+            "candidate_chunks": len(candidates),
+            "final_chunks": len(results),
+            "dense_backend": self._last_dense_backend,
+            "dense_backend_mode": self.dense_backend_mode,
+            "dense_status": self._last_dense_status,
+            "dense_matches": self._last_dense_matches,
+            "dense_aligned": self._last_dense_aligned,
+            "dense_document_ids": self._last_dense_document_ids,
+        })
+        self.last_profile = p
         return results
 
 
@@ -521,15 +557,8 @@ class DocumentRetriever:
         question: str,
         chunks: Sequence[Dict[str, Any]],
     ) -> List[float]:
-        global TfidfVectorizer, cosine_similarity
         if TfidfVectorizer is None or cosine_similarity is None:
-            try:
-                from sklearn.feature_extraction.text import TfidfVectorizer as _TfidfVectorizer
-                from sklearn.metrics.pairwise import cosine_similarity as _cosine_similarity
-                TfidfVectorizer = _TfidfVectorizer
-                cosine_similarity = _cosine_similarity
-            except Exception:
-                return [0.0] * len(chunks)
+            return [0.0] * len(chunks)
 
         texts = [
             self._retrieval_text(chunk)
@@ -563,14 +592,180 @@ class DocumentRetriever:
             return [0.0] * len(chunks)
 
     # ------------------------------------------------------------------
-    # Dense semantic retrieval
+    # Persistent dense retrieval via pgvector
     # ------------------------------------------------------------------
 
-    def _get_embedding_provider(self):
-        """Lazily create and reuse the shared embedding provider."""
-        if self._embedding_provider is None:
-            self._embedding_provider = create_embedding_provider()
-        return self._embedding_provider
+    def _pgvector_dense_scores(
+        self,
+        question: str,
+        chunks: Sequence[Dict[str, Any]],
+        top_k: int,
+    ) -> List[float]:
+        """Fetch dense similarities from Postgres/pgvector.
+
+        Controlled behavior is selected with ``DENSE_RETRIEVAL_BACKEND``:
+
+        ``auto``
+            Try pgvector and fall back to the local dense implementation.
+            This preserves the application's compatibility behavior.
+
+        ``pgvector``
+            Use pgvector only. Any unavailable/empty/un-alignable pgvector
+            result is reported as a zero dense channel instead of silently
+            switching to local embeddings. This mode is intended for
+            reproducible experiments.
+
+        ``local``
+            Use the existing local sentence-transformer implementation only.
+
+        ``none``
+            Disable dense retrieval entirely.
+
+        Diagnostic state is exposed through ``last_profile`` after ``retrieve``.
+        """
+
+        self._last_dense_backend = "not_run"
+        self._last_dense_status = "not_run"
+        self._last_dense_matches = 0
+        self._last_dense_aligned = 0
+        self._last_dense_document_ids = 0
+
+        if not chunks:
+            self._last_dense_backend = "none"
+            self._last_dense_status = "empty_input"
+            return [0.0] * len(chunks)
+
+        mode = self.dense_backend_mode
+
+        if mode == "none":
+            self._last_dense_backend = "none"
+            self._last_dense_status = "disabled_by_mode"
+            return [0.0] * len(chunks)
+
+        if mode == "local":
+            scores = self._dense_scores(question, chunks)
+            self._last_dense_backend = "local"
+            self._last_dense_status = "local_only"
+            return scores
+
+        if not self.pgvector_enabled:
+            if mode == "pgvector":
+                self._last_dense_backend = "pgvector"
+                self._last_dense_status = "pgvector_disabled"
+                return [0.0] * len(chunks)
+
+            scores = self._dense_scores(question, chunks)
+            self._last_dense_backend = "local"
+            self._last_dense_status = "local_fallback_pgvector_disabled"
+            return scores
+
+        try:
+            from backend.services.pgvector_service import search_document_chunks
+
+            document_ids = list({
+                str(chunk.get("document_id"))
+                for chunk in chunks
+                if chunk.get("document_id")
+            })
+            self._last_dense_document_ids = len(document_ids)
+
+            if not document_ids:
+                if mode == "pgvector":
+                    self._last_dense_backend = "pgvector"
+                    self._last_dense_status = "pgvector_no_document_ids"
+                    return [0.0] * len(chunks)
+
+                scores = self._dense_scores(question, chunks)
+                self._last_dense_backend = "local"
+                self._last_dense_status = "local_fallback_no_document_ids"
+                return scores
+
+            match_count = min(
+                200,
+                max(
+                    int(top_k or 1) * self.pgvector_candidate_multiplier,
+                    int(top_k or 1),
+                ),
+            )
+
+            matches = search_document_chunks(
+                query=question,
+                document_ids=document_ids,
+                match_count=match_count,
+                match_threshold=self.pgvector_match_threshold,
+            )
+
+            self._last_dense_matches = len(matches or [])
+
+            if not matches:
+                if mode == "pgvector":
+                    self._last_dense_backend = "pgvector"
+                    self._last_dense_status = "pgvector_no_matches"
+                    return [0.0] * len(chunks)
+
+                scores = self._dense_scores(question, chunks)
+                self._last_dense_backend = "local"
+                self._last_dense_status = "local_fallback_no_matches"
+                return scores
+
+            by_id: Dict[str, float] = {}
+            for match in matches:
+                chunk_id = str(match.get("id") or "").strip()
+                if not chunk_id:
+                    continue
+                similarity = float(match.get("similarity") or 0.0)
+                by_id[chunk_id] = max(0.0, min(1.0, similarity))
+
+            scores: List[float] = []
+            aligned = 0
+            for chunk in chunks:
+                chunk_id = str(
+                    chunk.get("id")
+                    or chunk.get("chunk_id")
+                    or ""
+                ).strip()
+                if chunk_id in by_id:
+                    aligned += 1
+                    scores.append(by_id[chunk_id])
+                else:
+                    scores.append(0.0)
+
+            self._last_dense_aligned = aligned
+
+            if aligned == 0:
+                if mode == "pgvector":
+                    self._last_dense_backend = "pgvector"
+                    self._last_dense_status = "pgvector_id_mismatch"
+                    return [0.0] * len(chunks)
+
+                scores_local = self._dense_scores(question, chunks)
+                self._last_dense_backend = "local"
+                self._last_dense_status = "local_fallback_id_mismatch"
+                return scores_local
+
+            # A pgvector result with at least one aligned chunk is considered
+            # successful. We deliberately do not fall back merely because some
+            # chunks received zero similarity; the RPC is a top-k search.
+            self._last_dense_backend = "pgvector"
+            self._last_dense_status = "pgvector"
+            return scores
+
+        except Exception as exc:
+            self._last_dense_backend = "pgvector"
+            self._last_dense_status = f"pgvector_error:{type(exc).__name__}"
+            print(f"pgvector dense retrieval warning: {exc}")
+
+            if mode == "pgvector":
+                return [0.0] * len(chunks)
+
+            scores = self._dense_scores(question, chunks)
+            self._last_dense_backend = "local"
+            self._last_dense_status = f"local_fallback_exception:{type(exc).__name__}"
+            return scores
+
+    # ------------------------------------------------------------------
+    # Dense semantic retrieval (local compatibility fallback)
+    # ------------------------------------------------------------------
 
     def _dense_scores(
         self,
@@ -580,57 +775,41 @@ class DocumentRetriever:
         if not self.dense_enabled or self._dense_failed:
             return [0.0] * len(chunks)
 
+        model = self._get_dense_model()
+        if model is None:
+            return [0.0] * len(chunks)
+
         try:
-            provider = self._get_embedding_provider()
             texts = [self._retrieval_text(chunk) for chunk in chunks]
 
-            # Preserve the existing in-memory document embedding LRU.
+            # Expensive document encoding is cached in memory. Subsequent
+            # questions only need the query embedding.
             document_key = self._embedding_cache_key(chunks, texts)
             embeddings = self._dense_embedding_cache.get(document_key)
 
             if embeddings is not None:
                 self._dense_embedding_cache.move_to_end(document_key)
             else:
-                embeddings = np.asarray(
-                    provider.embed(texts),
-                    dtype=np.float32,
-                )
-
-                if embeddings.ndim == 1:
-                    embeddings = embeddings.reshape(1, -1)
-
-                if len(embeddings) != len(chunks):
-                    raise ValueError(
-                        "Embedding provider returned an unexpected "
-                        "number of document embeddings."
-                    )
-
+                embeddings = model.embed(texts)
                 self._dense_embedding_cache[document_key] = embeddings
                 self._dense_embedding_cache.move_to_end(document_key)
-
                 while len(self._dense_embedding_cache) > self.dense_cache_size:
                     self._dense_embedding_cache.popitem(last=False)
 
-            # Preserve the existing query embedding LRU.
+            # Small LRU for repeated questions.
             query_key = question.strip()
             query_embedding = self._query_embedding_cache.get(query_key)
 
             if query_embedding is not None:
                 self._query_embedding_cache.move_to_end(query_key)
             else:
-                query_embedding = np.asarray(
-                    provider.embed(question),
-                    dtype=np.float32,
-                ).reshape(-1)
-
+                query_embedding = model.embed([question])[0]
                 self._query_embedding_cache[query_key] = query_embedding
                 self._query_embedding_cache.move_to_end(query_key)
-
                 while len(self._query_embedding_cache) > self.query_embedding_cache_size:
                     self._query_embedding_cache.popitem(last=False)
 
-            # Provider embeddings are normalized, so dot product preserves
-            # the previous cosine-similarity calculation.
+            # Normalized embeddings make dot product equivalent to cosine.
             scores = embeddings @ query_embedding
 
             return [
@@ -638,9 +817,8 @@ class DocumentRetriever:
                 for score in scores
             ]
 
-        except Exception:
-            # Preserve the original graceful fallback: lexical retrieval
-            # continues if dense embedding generation is unavailable.
+        except Exception as exc:
+            print(f"Dense document retrieval warning: {type(exc).__name__}: {exc}")
             return [0.0] * len(chunks)
 
     @staticmethod
@@ -663,6 +841,28 @@ class DocumentRetriever:
             hasher.update(b"\\0")
 
         return hasher.hexdigest()
+
+    def _get_dense_model(self):
+        if self._dense_model is not None:
+            return self._dense_model
+
+        if self._dense_failed:
+            return None
+
+        try:
+            from src.services.github_rag.embedding_provider import (
+                create_embedding_provider,
+            )
+
+            # Shared process-wide provider: the same model instance serves
+            # research search, GitHub retrieval, pgvector and documents.
+            self._dense_model = create_embedding_provider()
+            return self._dense_model
+
+        except Exception as exc:
+            print(f"Dense model unavailable: {type(exc).__name__}: {exc}")
+            self._dense_failed = True
+            return None
 
     # ------------------------------------------------------------------
     # Hybrid fusion
@@ -809,24 +1009,98 @@ class DocumentRetriever:
     # Query-aware relevance filtering
     # ------------------------------------------------------------------
 
-    def _query_aware_filter(self,question,candidates,query_type):
-        if not candidates: return []
-        terms=self._query_terms(question); phrases=self._important_phrases(question); scored=[]
-        for c in candidates:
-            text=self._retrieval_text(c).lower(); tokens=set(self._tokens(str(c.get("content") or "").lower())); overlap=len(terms & tokens)/max(len(terms),1); ph=min(1,sum(1 for p in phrases if p in text)/max(len(phrases),1)) if phrases else 0; hybrid=float(c.get("_hybrid_score",0)); meta=float(c.get("_metadata_score",0)); structural=self._metadata_score(question,c,query_type); fit=.35*hybrid+.20*overlap+.10*ph+.20*meta+.15*structural; c["_query_fit_score"]=fit; c["_hybrid_score"]=.72*hybrid+.28*fit; scored.append(c)
-        scored.sort(key=lambda x:float(x.get("_hybrid_score",0)),reverse=True)
-        keep_count=min(len(scored),max(24,self.focused_top_k*5))
-        kept=scored[:keep_count]
+    def _query_aware_filter(
+        self,
+        question: str,
+        candidates: List[Dict[str, Any]],
+        query_type: str,
+    ) -> List[Dict[str, Any]]:
+        """Apply query-fit scoring without destroying strong retrieval evidence.
 
-        # Preserve a structurally strong candidate for specialized intents even
-        # when lexical/dense retrieval initially ranked it outside the main set.
-        specialized=bool(re.search(r"\b(conclusion|conclude|outcome|future work|future scope|robustness|corruptions?|metrics?|evaluation|calibration|across|datasets?|performance|compare|comparison)\b", question.lower()))
+        Earlier versions sorted almost entirely by query-fit, which could push a
+        chunk that was rank-2 in dense retrieval down to rank 20+.  This stage is
+        now a *soft* filter: it computes query-fit, then combines it with the
+        original fusion score and the strongest independent retrieval signal.
+        """
+        if not candidates:
+            return []
+
+        query_terms = self._query_terms(question)
+        phrases = self._important_phrases(question)
+        scored: List[Tuple[float, Dict[str, Any]]] = []
+
+        for candidate in candidates:
+            content = str(candidate.get("content") or "").lower()
+            retrieval_text = self._retrieval_text(candidate).lower()
+            content_tokens = set(self._tokens(content))
+
+            term_overlap = (
+                len(query_terms & content_tokens) / max(len(query_terms), 1)
+                if query_terms else 0.0
+            )
+            phrase_hits = sum(1 for phrase in phrases if phrase in retrieval_text)
+            phrase_score = (
+                min(1.0, phrase_hits / max(len(phrases), 1))
+                if phrases else 0.0
+            )
+
+            hybrid = float(candidate.get("_hybrid_score", 0.0))
+            metadata = float(candidate.get("_metadata_score", 0.0))
+            bm25 = float(candidate.get("_bm25_score", 0.0))
+            tfidf = float(candidate.get("_tfidf_score", 0.0))
+            dense = float(candidate.get("_dense_score", 0.0))
+            best_channel = max(bm25, tfidf, dense)
+
+            # Query fit is deliberately bounded. It must not overpower a strong
+            # lexical/semantic retrieval hit merely because wording differs.
+            query_fit = (
+                0.35 * term_overlap
+                + 0.15 * phrase_score
+                + 0.20 * metadata
+                + 0.30 * best_channel
+            )
+            candidate["_query_fit_score"] = query_fit
+
+            # Preserve independent retrieval evidence.  The max-channel term is
+            # especially important for factual and comparison questions.
+            selection_score = (
+                0.55 * hybrid
+                + 0.25 * query_fit
+                + 0.20 * best_channel
+            )
+            candidate["_pre_rerank_score"] = selection_score
+            scored.append((selection_score, candidate))
+
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+
+        # Keep the full specialized candidate pool.  Ranking is handled by the
+        # reranker/MMR stages; this filter should not prematurely delete evidence.
+        keep_count = min(
+            len(scored),
+            max(30, self.focused_top_k * 5),
+        )
+        kept = [candidate for _, candidate in scored[:keep_count]]
+
+        # Explicitly preserve the strongest candidate from each retrieval family
+        # for specialized questions.  This prevents a good dense/lexical result
+        # from disappearing because the fusion score happened to be lower.
+        specialized = query_type in {
+            "factual", "methodology", "comparison", "overview", "focused"
+        }
         if specialized and candidates:
-            champion=max(candidates,key=lambda x: float(x.get("_metadata_score",0.0)))
-            if not any(self._stable_chunk_id(x)==self._stable_chunk_id(champion) for x in kept):
-                kept.append(champion)
-        return kept
+            protected = [
+                max(candidates, key=lambda x: float(x.get("_dense_score", 0.0))),
+                max(candidates, key=lambda x: float(x.get("_bm25_score", 0.0))),
+                max(candidates, key=lambda x: float(x.get("_tfidf_score", 0.0))),
+                max(candidates, key=lambda x: float(x.get("_query_fit_score", 0.0))),
+                max(candidates, key=lambda x: float(x.get("_hybrid_score", 0.0))),
+            ]
+            for item in protected:
+                item_id = self._stable_chunk_id(item)
+                if not any(self._stable_chunk_id(x) == item_id for x in kept):
+                    kept.append(item)
 
+        return kept
 
     @classmethod
     def _important_phrases(cls, question: str) -> List[str]:
@@ -864,78 +1138,109 @@ class DocumentRetriever:
         question: str,
         candidates: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
-        """Rerank candidates with the CrossEncoder when available.
+        """Cross-encoder reranking with query-local rank normalization.
 
-        The CrossEncoder score is kept separate from the retrieval score.
-        If the model is unavailable, no fake reranker score is produced and
-        the original retrieval ranking is preserved.
+        CrossEncoder outputs are ranking scores, not calibrated probabilities.
+        Therefore we do not pass them through a sigmoid.  Instead, scores are
+        converted to a 0..1 rank/relative score within this query and blended
+        with the retrieval evidence already established by the hybrid retriever.
         """
         if not candidates:
             return []
 
         for candidate in candidates:
             candidate.pop("_reranker_score", None)
+            candidate.pop("_reranker_raw_score", None)
 
         if not self.reranker_enabled:
             self._last_reranker_status = "disabled"
-            return candidates
+            return sorted(
+                candidates,
+                key=lambda x: float(x.get("_pre_rerank_score", x.get("_hybrid_score", 0.0))),
+                reverse=True,
+            )
 
         model = self._get_reranker_model()
         if model is None:
             if self._last_reranker_status == "not_run":
                 self._last_reranker_status = "unavailable"
-            return candidates
-
-        rerank_pool = candidates[: self.reranker_candidate_count]
-        pairs = [
-            (question, self._reranker_text(candidate))
-            for candidate in rerank_pool
-        ]
-
-        try:
-            scores = model.predict(
-                pairs,
-                batch_size=self.reranker_batch_size,
-                show_progress_bar=False,
-            )
-
-            for candidate, raw_score in zip(rerank_pool, scores):
-                raw_score = float(raw_score)
-                clipped = max(-30.0, min(30.0, raw_score))
-                reranker_score = 1.0 / (1.0 + math.exp(-clipped))
-
-                candidate["_reranker_score"] = reranker_score
-
-                retrieval_score = float(
-                    candidate.get("_hybrid_score", 0.0)
-                )
-                query_fit = float(
-                    candidate.get("_query_fit_score", 0.0)
-                )
-
-                # CrossEncoder is the dominant ranking signal. Retrieval and
-                # query-fit remain small stabilizing signals.
-                candidate["_hybrid_score"] = (
-                    0.62 * reranker_score
-                    + 0.18 * retrieval_score
-                    + 0.10 * query_fit
-                    + 0.10 * float(candidate.get("_metadata_score", 0.0))
-                )
-
-            candidates.sort(
-                key=lambda item: float(
-                    item.get("_hybrid_score", 0.0)
-                ),
+            return sorted(
+                candidates,
+                key=lambda x: float(x.get("_pre_rerank_score", x.get("_hybrid_score", 0.0))),
                 reverse=True,
             )
 
+        rerank_pool = candidates[: self.reranker_candidate_count]
+        pairs = [(question, self._reranker_text(candidate)) for candidate in rerank_pool]
+
+        try:
+            scores = [float(x) for x in model.predict(
+                pairs,
+                batch_size=self.reranker_batch_size,
+                show_progress_bar=False,
+            )]
+
+            if scores:
+                minimum = min(scores)
+                maximum = max(scores)
+            else:
+                minimum = maximum = 0.0
+
+            # Convert CrossEncoder scores to a query-local 0..1 scale.
+            # Equal scores are treated neutrally rather than as perfect matches.
+            if maximum > minimum:
+                normalized = [
+                    (score - minimum) / (maximum - minimum)
+                    for score in scores
+                ]
+            else:
+                normalized = [0.5] * len(scores)
+
+            for candidate, raw_score, rerank_score in zip(
+                rerank_pool, scores, normalized
+            ):
+                candidate["_reranker_raw_score"] = raw_score
+                candidate["_reranker_score"] = max(0.0, min(1.0, rerank_score))
+
+                retrieval_score = float(
+                    candidate.get("_pre_rerank_score", candidate.get("_hybrid_score", 0.0))
+                )
+                query_fit = float(candidate.get("_query_fit_score", 0.0))
+
+                # Reranker is dominant, but retrieval evidence remains a strong
+                # guardrail so a semantically plausible but actually irrelevant
+                # chunk cannot erase a strong BM25/dense hit.
+                candidate["_hybrid_score"] = (
+                    0.55 * candidate["_reranker_score"]
+                    + 0.30 * retrieval_score
+                    + 0.15 * query_fit
+                )
+
+            # Candidates outside the reranker pool keep their pre-rerank score.
+            for candidate in candidates:
+                if "_reranker_score" not in candidate:
+                    candidate["_hybrid_score"] = float(
+                        candidate.get("_pre_rerank_score", candidate.get("_hybrid_score", 0.0))
+                    )
+
+            candidates.sort(
+                key=lambda item: float(item.get("_hybrid_score", 0.0)),
+                reverse=True,
+            )
             self._last_reranker_status = f"active:{len(rerank_pool)}"
             return candidates
 
         except Exception as exc:
             for candidate in candidates:
                 candidate.pop("_reranker_score", None)
-
+                candidate.pop("_reranker_raw_score", None)
+                candidate["_hybrid_score"] = float(
+                    candidate.get("_pre_rerank_score", candidate.get("_hybrid_score", 0.0))
+                )
+            candidates.sort(
+                key=lambda item: float(item.get("_hybrid_score", 0.0)),
+                reverse=True,
+            )
             self._last_reranker_status = f"error:{type(exc).__name__}"
             return candidates
 
@@ -946,27 +1251,17 @@ class DocumentRetriever:
         if self._reranker_model is not None:
             return self._reranker_model
 
-        global CrossEncoder
-        if CrossEncoder is None:
-            try:
-                from sentence_transformers import CrossEncoder as _CrossEncoder
-                CrossEncoder = _CrossEncoder
-            except Exception:
-                self._reranker_failed = True
-                self._last_reranker_status = "unavailable:crossencoder_import"
-                return None
-
-        if CrossEncoder is None:
-            self._reranker_failed = True
-            self._last_reranker_status = "unavailable:crossencoder_import"
-            return None
-
         try:
-            self._reranker_model = CrossEncoder(
+            from src.services.github_rag.embedding_provider import (
+                create_cross_encoder,
+            )
+
+            self._reranker_model = create_cross_encoder(
                 self.reranker_model_name
             )
             return self._reranker_model
         except Exception as exc:
+            print(f"Reranker unavailable: {type(exc).__name__}: {exc}")
             self._reranker_failed = True
             self._last_reranker_status = f"unavailable:{type(exc).__name__}"
             return None
@@ -999,12 +1294,12 @@ class DocumentRetriever:
         top_k: int,
         question: str,
     ) -> List[Dict[str, Any]]:
-        """Relevance-first MMR with evidence preservation.
+        """Select relevant and diverse evidence without discarding strong hits.
 
-        MMR must not discard a strong answer-bearing chunk simply because
-        another chunk is more diverse. For specialized factual/methodology/
-        comparison questions, preserve the strongest evidence candidate from
-        each relevant page before applying diversity to the remaining slots.
+        Specialized queries first reserve the strongest overall, semantic,
+        lexical, and query-fit candidates.  MMR then fills the remaining slots.
+        This is intentionally conservative: diversity is a tie-breaker, not a
+        reason to discard a substantially more relevant chunk.
         """
         if not candidates or top_k <= 0:
             return []
@@ -1013,94 +1308,69 @@ class DocumentRetriever:
         specialized = bool(re.search(
             r"\b(conclusion|conclude|outcome|future work|future scope|"
             r"robustness|corruptions?|metrics?|evaluation|calibration|"
-            r"performance|compare|comparison|across|datasets?|"
-            r"methodology|implementation|training|architecture)\b", q
+            r"performance|compare|comparison|across|datasets?|methodology|"
+            r"implementation|training)\b",
+            q,
         ))
 
-        pool = list(candidates)
-        pool.sort(
+        ranked = sorted(
+            list(candidates),
             key=lambda x: float(x.get("_hybrid_score", 0.0)),
             reverse=True,
         )
 
-        if specialized:
-            pool = pool[:min(len(pool), max(30, top_k * 6))]
-
-        def channel_strength(c: Dict[str, Any]) -> float:
-            return max(
-                float(c.get("_bm25_score", 0.0)),
-                float(c.get("_tfidf_score", 0.0)),
-                float(c.get("_dense_score", 0.0)),
-            )
-
-        def strong_channels(c: Dict[str, Any]) -> int:
-            return sum(
-                float(c.get(k, 0.0)) >= 0.20
-                for k in ("_bm25_score", "_tfidf_score", "_dense_score")
-            )
-
-        def relevance(c: Dict[str, Any]) -> float:
-            hybrid = float(c.get("_hybrid_score", 0.0))
-            fit = float(c.get("_query_fit_score", 0.0))
-            meta = float(c.get("_metadata_score", 0.0))
-            rerank = c.get("_reranker_score")
-            rerank_value = float(rerank) if rerank is not None else 0.0
-            # Retrieval evidence remains dominant. Query-fit is especially
-            # useful when the hybrid score was diluted by a weak lexical match.
-            score = 0.68 * hybrid + 0.20 * fit + 0.07 * meta + 0.05 * rerank_value
-            return score
-
         selected: List[Dict[str, Any]] = []
-        remaining = list(pool)
+        selected_ids: Set[str] = set()
+
+        def add(item: Dict[str, Any] | None) -> None:
+            if item is None or len(selected) >= top_k:
+                return
+            item_id = self._stable_chunk_id(item)
+            if item_id in selected_ids:
+                return
+            selected.append(item)
+            selected_ids.add(item_id)
 
         if specialized:
-            # Protect at most one chunk per page. A chunk is protected when it
-            # has either multiple strong retrieval channels or unusually strong
-            # query fit. This catches evidence such as page 13/19 chunks even
-            # when their final hybrid rank is modest.
-            protected: List[Dict[str, Any]] = []
-            seen_pages = set()
+            # Protect independent evidence families.  These are chosen from the
+            # complete post-filter candidate pool, not just the first few ranks.
+            add(ranked[0] if ranked else None)
 
-            eligible = sorted(
-                pool,
-                key=lambda c: (
-                    strong_channels(c) >= 2,
-                    float(c.get("_query_fit_score", 0.0)) >= 0.30,
-                    channel_strength(c),
-                    float(c.get("_query_fit_score", 0.0)),
-                    relevance(c),
+            add(max(
+                ranked,
+                key=lambda x: (
+                    float(x.get("_dense_score", 0.0)),
+                    float(x.get("_query_fit_score", 0.0)),
+                    float(x.get("_hybrid_score", 0.0)),
                 ),
-                reverse=True,
-            )
+                default=None,
+            ))
+            add(max(
+                ranked,
+                key=lambda x: (
+                    float(x.get("_bm25_score", 0.0)),
+                    float(x.get("_query_fit_score", 0.0)),
+                    float(x.get("_hybrid_score", 0.0)),
+                ),
+                default=None,
+            ))
+            add(max(
+                ranked,
+                key=lambda x: (
+                    float(x.get("_tfidf_score", 0.0)),
+                    float(x.get("_query_fit_score", 0.0)),
+                    float(x.get("_hybrid_score", 0.0)),
+                ),
+                default=None,
+            ))
 
-            for c in eligible:
-                page = c.get("page")
-                page_key = str(page) if page is not None else f"__none__{id(c)}"
-                is_strong = (
-                    strong_channels(c) >= 2
-                    or float(c.get("_query_fit_score", 0.0)) >= 0.30
-                    or float(c.get("_metadata_score", 0.0)) >= 0.22
-                )
-                if is_strong and page_key not in seen_pages:
-                    protected.append(c)
-                    seen_pages.add(page_key)
-                    if len(protected) >= top_k:
-                        break
+            if len(selected) >= top_k:
+                return selected[:top_k]
 
-            # Order protected evidence by actual relevance rather than by the
-            # boolean protection criteria above.
-            protected.sort(key=relevance, reverse=True)
-            for c in protected[:top_k]:
-                c["_mmr_protected"] = True
-                c["_mmr_score"] = relevance(c)
-                c["_redundancy_score"] = 0.0
-                selected.append(c)
-                if c in remaining:
-                    remaining.remove(c)
-
-        # Fill remaining slots with relevance-first MMR. Diversity is a small
-        # penalty, never the main decision signal.
-        lambda_value = max(self.mmr_lambda, 0.94) if specialized else self.mmr_lambda
+        # Keep MMR conservative. A high lambda makes relevance primary; similarity
+        # only breaks ties/near-ties.
+        lambda_value = 0.94 if specialized else self.mmr_lambda
+        remaining = [x for x in ranked if self._stable_chunk_id(x) not in selected_ids]
 
         while remaining and len(selected) < top_k:
             best = None
@@ -1108,7 +1378,10 @@ class DocumentRetriever:
             best_redundancy = 0.0
 
             for candidate in remaining:
-                rel = relevance(candidate)
+                relevance = float(candidate.get("_hybrid_score", 0.0))
+                query_fit = float(candidate.get("_query_fit_score", 0.0))
+                relevance = 0.88 * relevance + 0.12 * query_fit
+
                 redundancy = 0.0
                 if selected:
                     redundancy = max(
@@ -1116,10 +1389,13 @@ class DocumentRetriever:
                         for other in selected
                     )
 
-                value = lambda_value * rel - (1.0 - lambda_value) * redundancy
+                mmr_value = (
+                    lambda_value * relevance
+                    - (1.0 - lambda_value) * redundancy
+                )
 
-                if value > best_value:
-                    best_value = value
+                if mmr_value > best_value:
+                    best_value = mmr_value
                     best = candidate
                     best_redundancy = redundancy
 
@@ -1129,9 +1405,13 @@ class DocumentRetriever:
             best["_mmr_score"] = best_value
             best["_redundancy_score"] = best_redundancy
             selected.append(best)
-            remaining.remove(best)
+            selected_ids.add(self._stable_chunk_id(best))
+            remaining = [
+                x for x in remaining
+                if self._stable_chunk_id(x) != self._stable_chunk_id(best)
+            ]
 
-        return selected[:top_k]
+        return selected
 
     def _chunk_similarity(
         self,

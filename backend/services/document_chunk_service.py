@@ -1,6 +1,7 @@
 from typing import Any
 
 from backend.db.database import supabase
+from backend.services.pgvector_service import store_chunk_embeddings, PGVECTOR_ENABLED
 
 
 def create_document_chunks(
@@ -46,7 +47,25 @@ def create_document_chunks(
             "Failed to save document chunks."
         )
 
-    return response.data
+    inserted = response.data
+
+    if PGVECTOR_ENABLED:
+        try:
+            store_chunk_embeddings(inserted)
+        except Exception as exc:
+            # Embeddings are an optimisation for dense retrieval, not a
+            # requirement: the retriever falls back to in-memory embeddings
+            # when pgvector has no vectors for a document, and
+            # scripts/backfill_document_embeddings.py fills them in later.
+            # Failing the whole upload here would leave the chunks inserted
+            # but the upload reported as an error.
+            print(
+                "Warning: document chunks were saved but embeddings could "
+                f"not be persisted ({type(exc).__name__}: {exc}). "
+                "Run scripts/backfill_document_embeddings.py to fill them in."
+            )
+
+    return inserted
 
 
 def get_document_chunks(
@@ -55,7 +74,9 @@ def get_document_chunks(
     response = (
         supabase
         .table("document_chunks")
-        .select("*")
+        # Never load the pgvector embedding column here: it is only used by
+        # the match_document_chunks RPC and would add ~384 floats per chunk.
+        .select("id,document_id,chunk_index,content,page,created_at")
         .eq("document_id", document_id)
         .order("chunk_index")
         .execute()

@@ -30,7 +30,6 @@ import {
   type WorkspaceSource,
   type DocumentPreview,
 } from "../lib/api";
-
 type Filter =
   | "all"
   | "documents"
@@ -400,7 +399,7 @@ export function SourcesPage({
             (current) =>
               current.filter(
                 (document) =>
-                  document.id !==
+                  document.document_id !==
                   deleteTarget.id,
               ),
           );
@@ -557,17 +556,20 @@ export function SourcesPage({
     visibleDocumentCount;
 
   const paperCount =
-    sources.filter(
-      (source) =>
-        source.source_type
-          .toLowerCase() === "arxiv",
-    ).length;
+    sources.filter((source) => {
+      const type = source.source_type.toLowerCase();
+      return type === "arxiv" || type === "paperswithcode";
+    }).length;
 
   const repositoryCount =
-    sources.filter(
-      (source) =>
-        source.source_type
-          .toLowerCase() === "github",
+    sources.filter((source) => {
+      const type = source.source_type.toLowerCase();
+      return type === "github" || type === "github_repository";
+    }).length;
+
+  const modelCount =
+    sources.filter((source) =>
+      source.source_type.toLowerCase() === "huggingface",
     ).length;
 
   return (
@@ -697,7 +699,7 @@ export function SourcesPage({
               />
 
               <FilterButton
-                label="Models"
+                label={`Models ${modelCount}`}
                 active={
                   activeFilter ===
                   "models"

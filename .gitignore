@@ -249,3 +249,15 @@ retrieval_eval_results.json
 # Backup / temporary backend files
 backend/*_backup_*.py
 backend/main_provider_step3.py
+
+# Large research artifacts (kept locally, not pushed to GitHub)
+# GitHub file-retrieval benchmark: cloned repos, corpora, results (~1.3 GB)
+evaluation/github_retrieval_benchmark/
+# Kaggle upload packages and archives (duplicates of the benchmark files)
+e12_6_kaggle/
+e12_synthesis_kaggle/
+e12_*.zip
+evaluation.rar
+
+# Local editor settings
+.vscode/

@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import logging
 
@@ -139,117 +140,75 @@ class ResearchService:
 
             selected_sources = set(sources)
 
+        # ---------------------------------------------------------
+        # Collect from every selected source in parallel. Each source
+        # is independent and network bound (arXiv alone can take
+        # 15-30 s), so running them sequentially made searches slow.
+        # A failing source is logged and contributes no results.
+        # ---------------------------------------------------------
+
+        def collect_arxiv() -> list[ResearchItem]:
+            papers = search_arxiv(
+                search_query=query,
+                max_results=arxiv_limit,
+            )
+            return [research_paper_to_item(paper) for paper in papers]
+
+        def collect_github() -> list[ResearchItem]:
+            repositories = search_github_repositories(
+                query=query,
+                per_page=github_limit,
+            )
+            return [
+                github_repository_to_item(repository)
+                for repository in repositories
+            ]
+
+        def collect_paperswithcode() -> list[ResearchItem]:
+            papers = search_paperswithcode_papers(
+                query=query,
+                length=paperswithcode_limit,
+            )
+            return [paperswithcode_paper_to_item(paper) for paper in papers]
+
+        def collect_huggingface() -> list[ResearchItem]:
+            models = search_huggingface_models(
+                search=query,
+                limit=huggingface_limit,
+            )
+            return [huggingface_model_to_item(model) for model in models]
+
+        collectors = [
+            ("arxiv", "ArXiv", collect_arxiv),
+            ("github", "GitHub", collect_github),
+            ("paperswithcode", "PapersWithCode", collect_paperswithcode),
+            ("huggingface", "Hugging Face", collect_huggingface),
+        ]
+        active = [
+            (label, collect)
+            for source, label, collect in collectors
+            if source in selected_sources
+        ]
+
         results: list[ResearchItem] = []
 
-        # =========================================================
-        # arXiv
-        # =========================================================
+        with ThreadPoolExecutor(max_workers=max(1, len(active))) as pool:
+            futures = [
+                (label, pool.submit(collect))
+                for label, collect in active
+            ]
 
-        if "arxiv" in selected_sources:
-
-            try:
-
-                papers = search_arxiv(
-                    search_query=query,
-                    max_results=arxiv_limit,
-                )
-
-                results.extend(
-                    research_paper_to_item(paper)
-                    for paper in papers
-                )
-
-            except Exception:
-
-                logger.exception(
-                    "ArXiv search failed for query=%r",
-                    query,
-                )
-
-        # =========================================================
-        # GitHub
-        # =========================================================
-
-        if "github" in selected_sources:
-
-            try:
-
-                repositories = (
-                    search_github_repositories(
-                        query=query,
-                        per_page=github_limit,
+            # Results are gathered in a fixed source order so that
+            # deduplication ("first item wins") stays deterministic.
+            for label, future in futures:
+                try:
+                    results.extend(future.result())
+                except Exception:
+                    logger.exception(
+                        "%s search failed for query=%r",
+                        label,
+                        query,
                     )
-                )
-
-                results.extend(
-                    github_repository_to_item(
-                        repository
-                    )
-                    for repository in repositories
-                )
-
-            except Exception:
-
-                logger.exception(
-                    "GitHub search failed for query=%r",
-                    query,
-                )
-
-        # =========================================================
-        # PapersWithCode
-        # =========================================================
-
-        if "paperswithcode" in selected_sources:
-
-            try:
-
-                papers = (
-                    search_paperswithcode_papers(
-                        query=query,
-                        length=paperswithcode_limit,
-                    )
-                )
-
-                results.extend(
-                    paperswithcode_paper_to_item(
-                        paper
-                    )
-                    for paper in papers
-                )
-
-            except Exception:
-
-                logger.exception(
-                    "PapersWithCode search failed "
-                    "for query=%r",
-                    query,
-                )
-
-        # =========================================================
-        # Hugging Face
-        # =========================================================
-
-        if "huggingface" in selected_sources:
-
-            try:
-
-                models = search_huggingface_models(
-                    search=query,
-                    limit=huggingface_limit,
-                )
-
-                results.extend(
-                    huggingface_model_to_item(model)
-                    for model in models
-                )
-
-            except Exception:
-
-                logger.exception(
-                    "Hugging Face search failed "
-                    "for query=%r",
-                    query,
-                )
 
         # =========================================================
         # DEDUPLICATION
@@ -303,6 +262,43 @@ class ResearchService:
 
         if not results:
             return []
+
+        if search_mode not in {"keyword", "semantic", "hybrid"}:
+            raise ValueError(
+                f"unsupported search mode: "
+                f"{search_mode}"
+            )
+
+        if search_mode != "keyword":
+            # Semantic ranking depends on an embedding model. If it is
+            # unavailable (model download failure, out of memory, remote
+            # provider out of credits, ...), degrade to keyword ranking
+            # instead of failing the whole search.
+            try:
+                return cls._rank_semantic_modes(
+                    query=query,
+                    results=results,
+                    search_mode=search_mode,
+                )
+            except Exception:
+                logger.exception(
+                    "Semantic ranking failed; falling back to keyword "
+                    "ranking for query=%r",
+                    query,
+                )
+
+        return RelevanceScorer.rank(
+            query,
+            results,
+        )
+
+    @classmethod
+    def _rank_semantic_modes(
+        cls,
+        query: str,
+        results: list[ResearchItem],
+        search_mode: str,
+    ) -> list[ResearchItem]:
 
         # ---------------------------------------------------------
         # Keyword search

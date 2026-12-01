@@ -884,15 +884,17 @@ export async function streamAsk(
     const { value, done } = await reader.read();
 
     if (done) {
-      break;
+      // Flush the decoder and process a final event that arrived without a
+      // trailing newline; otherwise the "done" payload could be lost.
+      buffer += decoder.decode();
+    } else {
+      buffer += decoder.decode(value, {
+        stream: true,
+      });
     }
 
-    buffer += decoder.decode(value, {
-      stream: true,
-    });
-
     const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
+    buffer = done ? "" : (lines.pop() ?? "");
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
@@ -937,6 +939,10 @@ export async function streamAsk(
             "Streaming generation failed.",
         );
       }
+    }
+
+    if (done) {
+      break;
     }
   }
 

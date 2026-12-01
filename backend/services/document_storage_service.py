@@ -38,8 +38,12 @@ def upload_document_file(
     file_bytes: bytes,
     content_type: str | None = None,
 ) -> str:
+    # The path is derived from the content-addressed document id, so the same
+    # path always holds the same bytes. Upserting makes retries safe after a
+    # partially failed upload (object stored, database insert failed);
+    # otherwise every retry would fail with "resource already exists".
     file_options: dict[str, Any] = {
-        "upsert": False,
+        "upsert": "true",
     }
 
     if content_type:

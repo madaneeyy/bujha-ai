@@ -89,6 +89,8 @@ const SUGGESTIONS = [
   "What should I investigate next?",
 ];
 
+const DRAFT_CHAT_PREFIX = "__draft_chat__";
+
 export function ChatPage({
   workspace,
   initialDocumentIds = [],
@@ -166,11 +168,12 @@ export function ChatPage({
           );
         }),
       );
-      setArxivSources(
-        workspaceSources.filter((source) =>
-          source.source_type.toLowerCase() === "arxiv",
-        ),
+      // Keep the freshly loaded list: React state updates are not visible
+      // to prepareDraftChat/loadChat until the next render.
+      const loadedArxivSources = workspaceSources.filter((source) =>
+        source.source_type.toLowerCase() === "arxiv",
       );
+      setArxivSources(loadedArxivSources);
 
       const arxivDocumentIds = new Set(
         workspaceSources
@@ -183,22 +186,21 @@ export function ChatPage({
           .filter(Boolean),
       );
 
-      setDocuments(
-        workspaceDocuments.filter(
-          (document) =>
-            document.status !== "error" &&
-            !arxivDocumentIds.has(String(document.document_id)),
-        ),
+      const filteredDocuments = workspaceDocuments.filter(
+        (document) =>
+          document.status !== "error" &&
+          !arxivDocumentIds.has(String(document.document_id)),
       );
+      setDocuments(filteredDocuments);
 
       if (
         initialDocumentIds.length > 0 ||
         initialGithubSourceIds.length > 0
       ) {
-        await createNewChat(
-          workspaceChats,
+        prepareDraftChat(
           initialDocumentIds,
           initialGithubSourceIds,
+          loadedArxivSources,
         );
 
         if (initialDocumentIds.length > 0) {
@@ -209,9 +211,9 @@ export function ChatPage({
           onInitialGithubSourcesConsumed?.();
         }
       } else if (workspaceChats.length > 0) {
-        await loadChat(workspaceChats[0].id);
+        await loadChat(workspaceChats[0].id, loadedArxivSources);
       } else {
-        await createNewChat(workspaceChats);
+        prepareDraftChat([], [], loadedArxivSources);
       }
     } catch (chatError) {
       setError(
@@ -224,115 +226,48 @@ export function ChatPage({
     }
   }
 
-  async function createNewChat(
-    currentChats = chats,
+  function prepareDraftChat(
     initialIds: string[] = [],
     initialGithubIds: string[] = [],
-    recordActivity = false,
+    arxivSourceList: WorkspaceSource[] = arxivSources,
   ) {
-    setError(null);
-
-    try {
-      const normalizedIds = Array.from(
-        new Set(
-          initialIds
-            .map((id) => String(id).trim())
-            .filter(Boolean),
-        ),
-      );
-
-      // Attach initial documents as part of chat creation. This avoids
-      // concurrent POST /sources calls from Promise.all(), which was
-      // triggering the shared synchronous Supabase client's HTTP/2
-      // WinError 10035 on Windows.
-      const normalizedGithubIds = Array.from(
-        new Set(
-          initialGithubIds
-            .map((id) => String(id).trim())
-            .filter(Boolean),
-        ),
-      );
-
-      const arxivDocumentIds = new Set(
-        arxivSources
-          .map((source) => String((source.metadata ?? {})["document_id"] ?? "").trim())
+    const normalizedIds = Array.from(
+      new Set(
+        initialIds
+          .map((id) => String(id).trim())
           .filter(Boolean),
-      );
+      ),
+    );
 
-      const initialArxivIds = normalizedIds.filter((id) =>
-        arxivDocumentIds.has(id),
-      );
+    const normalizedGithubIds = Array.from(
+      new Set(
+        initialGithubIds
+          .map((id) => String(id).trim())
+          .filter(Boolean),
+      ),
+    );
 
-      const result = await createChat({
-        workspace_id: workspace.id,
-        title: "New Chat",
-        document_ids:
-          normalizedIds.length > 0
-            ? normalizedIds
-            : undefined,
-        sources:
-          normalizedGithubIds.length > 0
-            ? normalizedGithubIds.map((sourceId) => ({
-                source_type: "github",
-                source_id: sourceId,
-              }))
-            : undefined,
-      });
+    const draftId = `${DRAFT_CHAT_PREFIX}${crypto.randomUUID()}`;
+    const arxivDocumentIds = new Set(
+      arxivSourceList
+        .map((source) => String((source.metadata ?? {})["document_id"] ?? "").trim())
+        .filter(Boolean),
+    );
 
-      const chatId = result.chat.id;
-
-      // SourcesPage historically opens Chat with arXiv document IDs. Convert
-      // those generic document chat_sources to the explicit arXiv provenance
-      // model so the Chat source picker can display the paper title and keep
-      // selection/removal semantics consistent.
-      for (const documentId of initialArxivIds) {
-        try {
-          await removeChatSource(chatId, "document", documentId);
-        } catch {
-          // The backend may already have stored the source as arXiv.
-        }
-
-        try {
-          await addChatSource(chatId, {
-            source_type: "arxiv",
-            source_id: documentId,
-          });
-        } catch {
-          // Keep the document source as a fallback if arXiv provenance is
-          // unavailable for an older backend. Retrieval still uses documentIds.
-        }
-      }
-
-      setChats([result.chat, ...currentChats]);
-      setActiveChatId(chatId);
-      setMessages([]);
-      setSelectedDocumentIds(new Set(normalizedIds));
-      setSelectedArxivSourceIds(new Set(initialArxivIds));
-      setSelectedGithubSourceIds(new Set(normalizedGithubIds));
-      setInput("");
-
-      if (recordActivity) {
-        void tryRecordWorkspaceActivity(workspace.id, {
-          activity_type: "chat_started",
-          title: "Started a new chat",
-          description: result.chat.title || "New Chat",
-          reference_id: chatId,
-          reference_type: "chat",
-          metadata: {
-            source_count: normalizedIds.length + normalizedGithubIds.length,
-          },
-        });
-      }
-    } catch (chatError) {
-      setError(
-        chatError instanceof Error
-          ? chatError.message
-          : "Unable to create conversation.",
-      );
-    }
+    setActiveChatId(draftId);
+    setMessages([]);
+    setSelectedDocumentIds(new Set(normalizedIds));
+    setSelectedArxivSourceIds(
+      new Set(normalizedIds.filter((id) => arxivDocumentIds.has(id))),
+    );
+    setSelectedGithubSourceIds(new Set(normalizedGithubIds));
+    setInput("");
   }
 
-  async function loadChat(chatId: string) {
+  async function loadChat(
+    chatId: string,
+    arxivSourceList: WorkspaceSource[] = arxivSources,
+  ) {
     setLoadingChat(true);
     setError(null);
 
@@ -364,7 +299,7 @@ export function ChatPage({
       );
 
       const arxivDocumentIds = new Set(
-        arxivSources
+        arxivSourceList
           .map((source) => String((source.metadata ?? {})["document_id"] ?? "").trim())
           .filter(Boolean),
       );
@@ -445,6 +380,26 @@ export function ChatPage({
     };
 
     const assistantId = crypto.randomUUID();
+    const draftChat = activeChatId.startsWith(DRAFT_CHAT_PREFIX);
+
+    const selectedDocuments = documents.filter((document) =>
+      selectedDocumentIds.has(document.document_id),
+    );
+    const selectedArxiv = arxivSources.filter((source) =>
+      selectedArxivSourceIds.has(
+        String((source.metadata ?? {})["document_id"] ?? "").trim(),
+      ),
+    );
+    const selectedGithub = githubSources.filter((source) =>
+      selectedGithubSourceIds.has(String(source.url ?? source.id).trim()),
+    );
+
+    const generatedTitle = buildChatTitle(
+      question,
+      selectedDocuments,
+      selectedArxiv,
+      selectedGithub,
+    );
 
     setMessages((current) => [
       ...current,
@@ -458,16 +413,34 @@ export function ChatPage({
 
     setSending(true);
 
-    try {
-      await addChatMessage(activeChatId, {
-        role: "user",
-        content: question,
-      });
+    let chatId = activeChatId;
+    let persistedDraft = false;
 
+    try {
+      if (draftChat) {
+        const result = await createChat({
+          workspace_id: workspace.id,
+          title: generatedTitle,
+          document_ids: Array.from(selectedDocumentIds),
+          sources: Array.from(selectedGithubSourceIds).map((sourceId) => ({
+            source_type: "github",
+            source_id: sourceId,
+          })),
+        });
+
+        chatId = result.chat.id;
+        persistedDraft = true;
+
+        setChats((current) => [result.chat, ...current]);
+        setActiveChatId(chatId);
+      }
+
+      // The question is persisted together with the answer (below), so a
+      // failed request never leaves an unanswered message in the history.
       const answer = await streamAsk({
         question,
         history: previousHistory,
-        chatId: activeChatId,
+        chatId,
         documentIds: Array.from(selectedDocumentIds),
         githubUrls: Array.from(selectedGithubSourceIds),
         onToken: (token) => {
@@ -484,69 +457,90 @@ export function ChatPage({
         },
       });
 
+      const finalAnswer =
+        answer.answer || "I couldn't produce an answer.";
+
       setMessages((current) =>
         current.map((message) =>
           message.id === assistantId
             ? {
                 ...message,
-                content:
-                  answer.answer ||
-                  "I couldn't produce an answer.",
+                content: finalAnswer,
                 metadata: answer,
               }
             : message,
         ),
       );
 
-      await addChatMessage(activeChatId, {
-        role: "assistant",
-        content:
-          answer.answer ||
-          "I couldn't produce an answer.",
+      await addChatMessage(chatId, {
+        role: "user",
+        content: question,
       });
 
-      if (activeChat?.title === "New Chat") {
-        const generatedTitle = buildChatTitle(
-          question,
-          documents.filter((document) =>
-            selectedDocumentIds.has(document.document_id),
-          ),
-        );
+      await addChatMessage(chatId, {
+        role: "assistant",
+        content: finalAnswer,
+      });
 
+      if (!draftChat && activeChat?.title === "New Chat") {
         try {
           const updatedChat = await updateChatTitle(
-            activeChatId,
+            chatId,
             generatedTitle,
           );
 
           setChats((current) => {
             const next = current.map((chat) =>
-              chat.id === activeChatId
-                ? updatedChat
-                : chat,
+              chat.id === chatId ? updatedChat : chat,
             );
-
-            const active = next.find(
-              (chat) => chat.id === activeChatId,
-            );
-            const others = next.filter(
-              (chat) => chat.id !== activeChatId,
-            );
-
+            const active = next.find((chat) => chat.id === chatId);
+            const others = next.filter((chat) => chat.id !== chatId);
             return active ? [active, ...others] : next;
           });
         } catch {
-          // Keep the local title if the optional title update fails.
           setChats((current) =>
             current.map((chat) =>
-              chat.id === activeChatId
+              chat.id === chatId
                 ? { ...chat, title: generatedTitle }
                 : chat,
             ),
           );
         }
       }
+
+      if (draftChat) {
+        void tryRecordWorkspaceActivity(workspace.id, {
+          activity_type: "chat_started",
+          title: "Started a new chat",
+          description: generatedTitle,
+          reference_id: chatId,
+          reference_type: "chat",
+          metadata: {
+            source_count:
+              selectedDocumentIds.size + selectedGithubSourceIds.size,
+            source_names: [
+              ...selectedDocuments.map((document) => document.filename),
+              ...selectedArxiv.map((source) => source.title),
+              ...selectedGithub.map((source) => source.title),
+            ].filter(Boolean),
+          },
+        });
+      }
     } catch (chatError) {
+      if (persistedDraft) {
+        try {
+          await deleteChat(chatId);
+        } catch {
+          // Best-effort cleanup so failed first messages do not leave empty chats.
+        }
+
+        setChats((current) => current.filter((chat) => chat.id !== chatId));
+        prepareDraftChat(
+          Array.from(selectedDocumentIds),
+          Array.from(selectedGithubSourceIds),
+        );
+      }
+
       setMessages((current) =>
         current.filter(
           (message) =>
@@ -554,6 +548,9 @@ export function ChatPage({
             message.id !== assistantId,
         ),
       );
+
+      // Give the question back so the user can simply retry.
+      setInput((current) => current || question);
 
       setError(
         chatError instanceof Error
@@ -579,7 +576,7 @@ export function ChatPage({
         if (remaining.length > 0) {
           await loadChat(remaining[0].id);
         } else {
-          await createNewChat([]);
+          prepareDraftChat();
         }
       }
     } catch (chatError) {
@@ -599,6 +596,16 @@ export function ChatPage({
     setError(null);
 
     const wasSelected = selectedDocumentIds.has(documentId);
+
+    if (activeChatId.startsWith(DRAFT_CHAT_PREFIX)) {
+      setSelectedDocumentIds((current) => {
+        const next = new Set(current);
+        if (wasSelected) next.delete(documentId);
+        else next.add(documentId);
+        return next;
+      });
+      return;
+    }
 
     // Optimistic UI: selection changes immediately.
     setSelectedDocumentIds((current) => {
@@ -669,6 +676,22 @@ export function ChatPage({
     const wasSelected = selectedArxivSourceIds.has(sourceId);
     setError(null);
 
+    if (activeChatId.startsWith(DRAFT_CHAT_PREFIX)) {
+      setSelectedArxivSourceIds((current) => {
+        const next = new Set(current);
+        if (wasSelected) next.delete(sourceId);
+        else next.add(sourceId);
+        return next;
+      });
+      setSelectedDocumentIds((current) => {
+        const next = new Set(current);
+        if (wasSelected) next.delete(documentId);
+        else next.add(documentId);
+        return next;
+      });
+      return;
+    }
+
     setSelectedArxivSourceIds((current) => {
       const next = new Set(current);
       if (wasSelected) next.delete(sourceId);
@@ -730,6 +753,16 @@ export function ChatPage({
 
     const wasSelected =
       selectedGithubSourceIds.has(normalizedId);
+
+    if (activeChatId.startsWith(DRAFT_CHAT_PREFIX)) {
+      setSelectedGithubSourceIds((current) => {
+        const next = new Set(current);
+        if (wasSelected) next.delete(normalizedId);
+        else next.add(normalizedId);
+        return next;
+      });
+      return;
+    }
 
     setSelectedGithubSourceIds((current) => {
       const next = new Set(current);
@@ -827,10 +860,12 @@ export function ChatPage({
         return [uploaded, ...current];
       });
 
-      await addChatSource(activeChatId, {
-        source_type: "document",
-        source_id: uploaded.document_id,
-      });
+      if (!activeChatId.startsWith(DRAFT_CHAT_PREFIX)) {
+        await addChatSource(activeChatId, {
+          source_type: "document",
+          source_id: uploaded.document_id,
+        });
+      }
 
       setSelectedDocumentIds((current) => {
         const next = new Set(current);
@@ -858,6 +893,48 @@ export function ChatPage({
     Math.max(0, selectedDocumentIds.size - selectedArxivSourceIds.size) +
     selectedArxivSourceIds.size +
     selectedGithubSourceIds.size;
+
+  // Uploaded documents currently selected (excludes arXiv papers, which
+  // share selectedDocumentIds through their underlying document id).
+  const selectedDocumentCount = documents.filter((document) =>
+    selectedDocumentIds.has(document.document_id),
+  ).length;
+
+  const selectedSourceChips: Array<{
+    key: string;
+    kind: "arxiv" | "document" | "github";
+    label: string;
+  }> = [
+    ...arxivSources
+      .filter((source) => {
+        const documentId = String(
+          (source.metadata ?? {})["document_id"] ?? "",
+        ).trim();
+        return documentId && selectedArxivSourceIds.has(documentId);
+      })
+      .map((source) => ({
+        key: `arxiv-${source.id}`,
+        kind: "arxiv" as const,
+        label: source.title || "Untitled paper",
+      })),
+    ...documents
+      .filter((document) => selectedDocumentIds.has(document.document_id))
+      .map((document) => ({
+        key: `document-${document.document_id}`,
+        kind: "document" as const,
+        label: document.filename,
+      })),
+    ...Array.from(selectedGithubSourceIds).map((sourceId) => {
+      const source = githubSources.find(
+        (item) => String(item.url || item.id || "").trim() === sourceId,
+      );
+      return {
+        key: `github-${sourceId}`,
+        kind: "github" as const,
+        label: source?.title || "GitHub repository",
+      };
+    }),
+  ];
 
   if (loading) {
     return (
@@ -944,7 +1021,7 @@ export function ChatPage({
           <div className="border-b border-[var(--line-soft)] p-4">
             <button
               type="button"
-              onClick={() => void createNewChat(chats, [], [], true)}
+              onClick={() => prepareDraftChat()}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--ink)] px-3 py-2.5 text-xs font-medium text-[var(--paper)] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--accent)] hover:shadow-sm"
             >
               <Plus size={13} />
@@ -1252,23 +1329,38 @@ export function ChatPage({
 
                       setError(null);
 
+                      const targetIds = documents.map(
+                        (document) => document.document_id,
+                      );
+                      const targetIdSet = new Set(targetIds);
+
                       const shouldSelectAll =
-                        selectedDocumentIds.size !== documents.length;
+                        selectedDocumentCount !== documents.length;
 
                       const previousIds = new Set(
                         selectedDocumentIds,
                       );
 
-                      const targetIds = documents.map(
-                        (document) => document.document_id,
-                      );
+                      // arXiv papers share selectedDocumentIds (by their
+                      // document id) but are not part of this list; keep
+                      // their selection untouched.
+                      const otherSelectedIds = Array.from(
+                        previousIds,
+                      ).filter((id) => !targetIdSet.has(id));
 
                       // Update the UI immediately.
                       setSelectedDocumentIds(
-                        shouldSelectAll
-                          ? new Set(targetIds)
-                          : new Set(),
+                        new Set([
+                          ...otherSelectedIds,
+                          ...(shouldSelectAll ? targetIds : []),
+                        ]),
                       );
+
+                      // A draft chat only exists locally until the first
+                      // message is sent; its sources are persisted then.
+                      if (activeChatId.startsWith(DRAFT_CHAT_PREFIX)) {
+                        return;
+                      }
 
                       try {
                         if (shouldSelectAll) {
@@ -1309,12 +1401,12 @@ export function ChatPage({
                   className="mb-2 flex w-full items-center justify-between rounded-lg border border-[var(--line)] px-3 py-2 text-[10px] font-medium text-[var(--ink-soft)] hover:bg-[var(--paper-dim)]"
                 >
                   <span>
-                    {selectedDocumentIds.size === documents.length
+                    {selectedDocumentCount === documents.length
                       ? "Clear all"
                       : "Select all"}
                   </span>
                   <span className="font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
-                    {selectedDocumentIds.size}/{documents.length}
+                    {selectedDocumentCount}/{documents.length}
                   </span>
                 </button>
 
@@ -1399,76 +1491,26 @@ export function ChatPage({
               {(selectedDocumentIds.size > 0 ||
                 selectedGithubSourceIds.size > 0) && (
                 <div className="flex flex-wrap gap-1.5 px-2 pb-2">
-                  {arxivSources
-                    .filter((source) => {
-                      const documentId = String(
-                        (source.metadata ?? {})["document_id"] ?? "",
-                      ).trim();
-                      return documentId && selectedArxivSourceIds.has(documentId);
-                    })
-                    .slice(0, 4)
-                    .map((source) => (
-                      <span
-                        key={`arxiv-${source.id}`}
-                        className="inline-flex max-w-52 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--ink-soft)]"
-                      >
+                  {selectedSourceChips.slice(0, 4).map((chip) => (
+                    <span
+                      key={chip.key}
+                      className="inline-flex max-w-52 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--ink-soft)]"
+                    >
+                      {chip.kind === "arxiv" ? (
                         <BookOpen size={10} />
-                        <span className="truncate">{source.title || "Untitled paper"}</span>
-                      </span>
-                    ))}
-
-                  {documents
-                    .filter((document) =>
-                      selectedDocumentIds.has(document.document_id) &&
-                      !arxivSources.some(
-                        (source) =>
-                          String((source.metadata ?? {})["document_id"] ?? "").trim() ===
-                          String(document.document_id),
-                      ),
-                    )
-                    .slice(0, 4)
-                    .map((document) => (
-                      <span
-                        key={document.document_id}
-                        className="inline-flex max-w-48 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--ink-soft)]"
-                      >
+                      ) : chip.kind === "github" ? (
+                        <GitBranch size={10} />
+                      ) : (
                         <FileText size={10} />
-                        <span className="truncate">
-                          {document.filename}
-                        </span>
-                      </span>
-                    ))}
+                      )}
+                      <span className="truncate">{chip.label}</span>
+                    </span>
+                  ))}
 
-                  {Array.from(selectedGithubSourceIds)
-                    .slice(
-                      0,
-                      Math.max(0, 4 - visibleSelectedSourceCount),
-                    )
-                    .map((sourceId) => {
-                      const source = githubSources.find(
-                        (item) =>
-                          String(
-                            item.url || item.id || "",
-                          ).trim() === sourceId,
-                      );
-
-                      return (
-                        <span
-                          key={sourceId}
-                          className="inline-flex max-w-52 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--ink-soft)]"
-                        >
-                          <GitBranch size={10} />
-                          <span className="truncate">
-                            {source?.title || "GitHub repository"}
-                          </span>
-                        </span>
-                      );
-                    })}
-
-                  {visibleSelectedSourceCount > 4 && (
+                  {selectedSourceChips.length > 4 && (
                     <span className="rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
                       +
-                      {visibleSelectedSourceCount - 4}{" "}
+                      {selectedSourceChips.length - 4}{" "}
                       more
                     </span>
                   )}
@@ -1747,29 +1789,28 @@ function compactTitle(value: string) {
 function buildChatTitle(
   question: string,
   selectedDocuments: WorkspaceDocument[],
+  selectedArxivSources: WorkspaceSource[] = [],
+  selectedGithubSources: WorkspaceSource[] = [],
 ) {
-  const base = compactTitle(question);
+  const sourceLabels = [
+    ...selectedDocuments.map((document) =>
+      document.filename.replace(/\.[^/.]+$/, "").trim(),
+    ),
+    ...selectedArxivSources.map((source) => source.title.trim()),
+    ...selectedGithubSources.map((source) => source.title.trim()),
+  ].filter(Boolean);
 
-  if (selectedDocuments.length === 0) {
-    return base;
+  const base = question.trim().replace(/\s+/g, " ");
+  const sourceLabel = sourceLabels[0] ?? "";
+
+  if (!sourceLabel) {
+    return compactTitle(base);
   }
 
-  const filename = selectedDocuments[0].filename
-    .replace(/\.[^/.]+$/, "")
-    .trim();
-
-  if (!filename) {
-    return base;
-  }
-
-  const available = Math.max(12, 60 - filename.length - 3);
-  const questionPart = question
-    .trim()
-    .replace(/\s+/g, " ")
-    .slice(0, available)
-    .trimEnd();
-
-  return `${questionPart} · ${filename}`.slice(0, 60);
+  const suffix = ` · ${sourceLabel}`;
+  const available = Math.max(20, 60 - suffix.length);
+  const questionPart = base.slice(0, available).trimEnd();
+  return `${questionPart}${suffix}`.slice(0, 60);
 }
 
 function formatChatDate(value: string) {

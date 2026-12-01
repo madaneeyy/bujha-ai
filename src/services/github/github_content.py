@@ -334,14 +334,19 @@ class GitHubContentService:
 
         return owner, repository
 
-    @staticmethod
-    def _headers() -> dict[str, str]:
+    # Set to True after GitHub rejects the configured token (expired or
+    # revoked). Public repositories are then read anonymously instead of
+    # every GitHub question failing.
+    _token_rejected = False
+
+    @classmethod
+    def _headers(cls) -> dict[str, str]:
         headers = {
             "Accept": "application/vnd.github+json",
             "User-Agent": "Smart-Research-Dashboard",
         }
 
-        if GITHUB_TOKEN:
+        if GITHUB_TOKEN and not cls._token_rejected:
             headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
         return headers
@@ -357,6 +362,23 @@ class GitHubContentService:
             headers=cls._headers(),
             timeout=timeout,
         )
+
+        if (
+            response.status_code == 401
+            and GITHUB_TOKEN
+            and not cls._token_rejected
+        ):
+            print(
+                "WARNING: GitHub rejected GITHUB_TOKEN (401: expired or "
+                "revoked). Continuing without authentication; public "
+                "repositories still work with a lower rate limit."
+            )
+            cls._token_rejected = True
+            response = requests.get(
+                url,
+                headers=cls._headers(),
+                timeout=timeout,
+            )
 
         if response.status_code == 401:
             raise ValueError(
