@@ -429,13 +429,10 @@ export function DiscoverResearch({
       };
 
       for (const result of results) {
-        const key =
-          result.source.toLowerCase();
-
-        if (
-          key in next
-        ) {
-          next[key] += 1;
+        for (const key of Object.keys(next)) {
+          if (matchesFilter(result, key)) {
+            next[key] += 1;
+          }
         }
       }
 
@@ -452,8 +449,7 @@ export function DiscoverResearch({
 
       return results.filter(
         (result) =>
-          result.source.toLowerCase() ===
-          activeFilter,
+          matchesFilter(result, activeFilter),
       );
     }, [
       results,
@@ -1407,6 +1403,8 @@ function ProviderMetadata({
         ? `${formatNumber(metadata.cited_by_count)} citations`
         : null;
     const openAccess = metadata.is_open_access === true;
+    const onArxiv =
+      typeof metadata.arxiv_id === "string" && metadata.arxiv_id.length > 0;
     const parts = [venue, year, citations].filter(Boolean);
 
     return (
@@ -1429,8 +1427,16 @@ function ProviderMetadata({
               : "No free full text; adding it indexes the title and abstract."
           }
         >
-          {openAccess ? "Open access" : "Abstract only"}
+          {openAccess || onArxiv ? "Open access" : "Abstract only"}
         </span>
+        {onArxiv && (
+          <span
+            className="rounded-md bg-[var(--paper-dim)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-soft)]"
+            title="Also available on arXiv; adding it indexes the full arXiv PDF."
+          >
+            Also on arXiv
+          </span>
+        )}
       </div>
     );
   }
@@ -1733,6 +1739,29 @@ function LoadingResults() {
 /* ============================================================
    HELPERS
    ============================================================ */
+
+/**
+ * Filter chips are overlapping views: a paper found by OpenAlex that also
+ * has an arXiv version is shown once, but counts under both "All papers"
+ * and "arXiv".
+ */
+function matchesFilter(
+  result: ResearchItem,
+  filter: string,
+) {
+  const source = result.source.toLowerCase();
+
+  if (source === filter) {
+    return true;
+  }
+
+  return (
+    filter === "arxiv" &&
+    source === "openalex" &&
+    typeof result.metadata?.arxiv_id === "string" &&
+    result.metadata.arxiv_id.length > 0
+  );
+}
 
 function makeSourceKey(
   result: ResearchItem,

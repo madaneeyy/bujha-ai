@@ -686,7 +686,8 @@ class ResearchService:
             ResearchItem
         ] = []
 
-        seen_keys: set[str] = set()
+        # key -> index of the kept result in unique_results
+        seen_keys: dict[str, int] = {}
 
         for result in results:
 
@@ -697,26 +698,43 @@ class ResearchService:
                 )
             )
 
-            # -----------------------------------------------------
-            # Skip duplicate
-            # -----------------------------------------------------
-
-            if any(
-                key in seen_keys
-                for key in keys
-            ):
-                continue
+            duplicate_of = next(
+                (
+                    seen_keys[key]
+                    for key in keys
+                    if key in seen_keys
+                ),
+                None,
+            )
 
             # -----------------------------------------------------
             # Keep unique result
             # -----------------------------------------------------
 
-            unique_results.append(
-                result
-            )
+            if duplicate_of is None:
+                seen_keys.update(
+                    {key: len(unique_results) for key in keys}
+                )
+                unique_results.append(result)
+                continue
+
+            # -----------------------------------------------------
+            # Duplicate: keep the richer record. An OpenAlex paper
+            # carries venue, citation count and open-access data that
+            # the arXiv record of the same paper lacks, so it replaces
+            # the arXiv copy (its arXiv ID stays in metadata).
+            # -----------------------------------------------------
+
+            kept = unique_results[duplicate_of]
+
+            if (
+                result.source == "openalex"
+                and kept.source == "arxiv"
+            ):
+                unique_results[duplicate_of] = result
 
             seen_keys.update(
-                keys
+                {key: duplicate_of for key in keys}
             )
 
         return unique_results

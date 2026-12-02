@@ -134,8 +134,11 @@ def test_arxiv_and_openalex_copies_of_same_paper_are_deduplicated():
 
     unique = ResearchService._deduplicate_results([arxiv_item, openalex_item])
 
+    # One result, and it is the richer OpenAlex record (venue, citations),
+    # which still carries the arXiv ID.
     assert len(unique) == 1
-    assert unique[0].source == "arxiv"
+    assert unique[0].source == "openalex"
+    assert unique[0].metadata["arxiv_id"] == "2305.06983"
 
 
 def test_openalex_source_is_searchable(monkeypatch):
