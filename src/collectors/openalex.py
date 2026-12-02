@@ -299,6 +299,7 @@ def search_openalex_works(
     max_results: int = 20,
     open_access_only: bool = False,
     from_year: int | None = None,
+    sort: str | None = None,
 ):
     """Search all scholarly works in OpenAlex (journals, conferences,
     preprints, books, theses) from every publisher and field."""
@@ -311,12 +312,16 @@ def search_openalex_works(
     if from_year:
         filters.append(f"from_publication_date:{int(from_year)}-01-01")
 
-    works = _fetch_works({
+    params: dict[str, Any] = {
         "search": query,
         "filter": ",".join(filters),
         "per-page": max(1, min(int(max_results), 50)),
         "select": _WORK_FIELDS,
-    })
+    }
+    if sort:
+        params["sort"] = sort
+
+    works = _fetch_works(params)
 
     items = []
     for work in works:

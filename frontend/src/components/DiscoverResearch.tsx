@@ -32,7 +32,7 @@ interface DiscoverResearchProps {
 }
 
 const SOURCES = [
-  { id: "openalex", label: "All papers (OpenAlex)" },
+  { id: "openalex", label: "Publications" },
   { id: "arxiv", label: "arXiv" },
   { id: "github", label: "GitHub" },
   {
@@ -59,7 +59,8 @@ type SearchMode =
 type SortMode =
   | "relevance"
   | "published"
-  | "updated";
+  | "updated"
+  | "citations";
 
 const SEARCH_MODES = [
   {
@@ -94,6 +95,10 @@ const SORT_MODES = [
   {
     id: "updated" as const,
     label: "Recently updated",
+  },
+  {
+    id: "citations" as const,
+    label: "Most cited",
   },
 ];
 
@@ -1159,13 +1164,26 @@ function ResearchResultCard({
   const [citationOpen, setCitationOpen] =
     useState(false);
 
-  const isArxiv =
+  const [expanded, setExpanded] =
+    useState(false);
+
+  const isPaper =
+    source === "arxiv" ||
+    source === "openalex" ||
+    source === "paperswithcode";
+
+  const canCite =
     source === "arxiv" ||
     source === "openalex";
 
-  const citation = isArxiv
+  const citation = canCite
     ? citationFromResearchItem(result)
     : null;
+
+  const eyebrow = eyebrowParts(result);
+  const authors = formatAuthors(result.authors);
+  const abstract = result.description?.trim() ?? "";
+  const longAbstract = abstract.length > 280;
 
   return (
     <article className="group rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 transition-all duration-200 hover:-translate-y-px hover:shadow-md sm:p-6">
@@ -1177,74 +1195,90 @@ function ResearchResultCard({
             />
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
-                  {prettySource(
-                    source,
-                  )}
-                </span>
-
-                {result.published && (
-                  <>
-                    <span className="h-1 w-1 rounded-full bg-[var(--line)]" />
-
-                    <span className="text-[10px] text-[var(--muted)]">
-                      {formatDate(
-                        result.published,
-                      )}
+              {/* Venue · type · year */}
+              <p
+                className="truncate font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]"
+                title={eyebrow.join(" · ")}
+              >
+                {eyebrow.map((part, index) => (
+                  <span key={`${part}-${index}`}>
+                    {index > 0 && (
+                      <span className="mx-1.5 text-[var(--line)]">
+                        ·
+                      </span>
+                    )}
+                    <span
+                      className={
+                        index === 0
+                          ? "font-semibold text-[var(--cyan)]"
+                          : undefined
+                      }
+                    >
+                      {part}
                     </span>
-                  </>
-                )}
-              </div>
+                  </span>
+                ))}
+              </p>
 
               <h3 className="mt-2 max-w-4xl font-[var(--font-display)] text-lg font-semibold leading-6 tracking-[-0.015em]">
                 {result.title}
               </h3>
 
-              {result.description && (
-                <p className="mt-2 max-w-4xl text-sm leading-6 text-[var(--ink-soft)]">
-                  {
-                    result.description
-                  }
+              {authors && (
+                <p
+                  className="mt-1.5 truncate text-xs text-[var(--ink-soft)]"
+                  title={result.authors.join(", ")}
+                >
+                  {authors}
                 </p>
+              )}
+
+              {abstract && (
+                <div className="mt-3 max-w-4xl">
+                  <p
+                    className={[
+                      "text-sm leading-6 text-[var(--ink-soft)]",
+                      expanded ? "" : "line-clamp-3",
+                    ].join(" ")}
+                  >
+                    {abstract}
+                  </p>
+
+                  {longAbstract && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpanded(
+                          (value) => !value,
+                        )
+                      }
+                      className="mt-1 text-xs font-medium text-[var(--cyan)] hover:underline"
+                    >
+                      {expanded
+                        ? "Show less"
+                        : "Show more"}
+                    </button>
+                  )}
+                </div>
               )}
 
               <ProviderMetadata
                 result={result}
               />
 
-              {result.authors
-                .length > 0 && (
-                <p className="mt-4 truncate text-xs text-[var(--muted)]">
-                  {result.authors
-                    .slice(0, 4)
-                    .join(", ")}
-                  {result.authors
-                    .length >
-                    4
-                    ? ` +${result.authors.length - 4}`
-                    : ""}
-                </p>
-              )}
-
               {result.tags
                 .length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {result.tags
-                    .slice(
-                      0,
-                      8,
-                    )
-                    .map(
-                      (tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2 py-1 text-[9px] text-[var(--ink-soft)]"
-                        >
-                          {tag}
-                        </span>
-                      ),
-                    )}
+                    .slice(0, 5)
+                    .map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2 py-1 text-[9px] text-[var(--ink-soft)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
                 </div>
               )}
             </div>
@@ -1266,10 +1300,10 @@ function ResearchResultCard({
             <ExternalLink
               size={13}
             />
-            Open source
+            {viewLabel(source, isPaper)}
           </button>
 
-          {isArxiv && citation && (
+          {citation && (
             <div className="relative flex-1 lg:flex-none">
               <button
                 type="button"
@@ -1315,25 +1349,132 @@ function ResearchResultCard({
             )}
 
             {adding
-              ? "Adding..."
+              ? "Saving…"
               : saved
-                ? "In workspace"
-                : "Add to workspace"}
+                ? "Saved"
+                : "Save to workspace"}
           </button>
         </div>
       </div>
-
-      <div className="mt-5 flex items-center justify-between gap-4 border-t border-[var(--line-soft)] pt-3">
-        <span className="truncate text-[10px] text-[var(--muted)]">
-          {result.url}
-        </span>
-
-        <span className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
-          Research result
-        </span>
-      </div>
     </article>
   );
+}
+
+/* ============================================================
+   CARD HELPERS
+   ============================================================ */
+
+const WORK_TYPE_LABELS: Record<string, string> = {
+  article: "Article",
+  preprint: "Preprint",
+  review: "Review",
+  "book-chapter": "Book chapter",
+  book: "Book",
+  dissertation: "Thesis",
+  dataset: "Dataset",
+  report: "Report",
+  standard: "Standard",
+  editorial: "Editorial",
+  letter: "Letter",
+};
+
+/** Header line: venue · publication type · year (or source · kind). */
+function eyebrowParts(result: ResearchItem): string[] {
+  const source = result.source.toLowerCase();
+  const metadata = result.metadata ?? {};
+  const year =
+    typeof metadata.year === "number"
+      ? String(metadata.year)
+      : result.published
+        ? result.published.slice(0, 4)
+        : null;
+
+  if (source === "openalex") {
+    const venue =
+      typeof metadata.venue === "string" && metadata.venue.trim()
+        ? metadata.venue.trim()
+        : "Publication";
+    const type =
+      typeof metadata.work_type === "string"
+        ? WORK_TYPE_LABELS[metadata.work_type] ?? null
+        : null;
+    return [venue, type, year].filter(
+      (part): part is string => Boolean(part),
+    );
+  }
+
+  if (source === "arxiv") {
+    return ["arXiv", "Preprint", year].filter(
+      (part): part is string => Boolean(part),
+    );
+  }
+
+  if (source === "paperswithcode") {
+    return [result.conference || "PapersWithCode", year].filter(
+      (part): part is string => Boolean(part),
+    );
+  }
+
+  if (source === "github") {
+    return ["GitHub", "Repository"];
+  }
+
+  if (source === "huggingface") {
+    return ["Hugging Face", "Model"];
+  }
+
+  return [prettySource(source)];
+}
+
+/** "First Author, Second Author, Third Author, et al." */
+function formatAuthors(authors: string[]): string {
+  const names = authors.map((name) => name.trim()).filter(Boolean);
+  if (names.length === 0) return "";
+  if (names.length <= 3) return names.join(", ");
+  return `${names.slice(0, 3).join(", ")}, et al.`;
+}
+
+function viewLabel(source: string, isPaper: boolean): string {
+  if (isPaper) return "View paper";
+  if (source === "github") return "View repository";
+  if (source === "huggingface") return "View model";
+  return "View source";
+}
+
+/** Whether a free full text exists, and where. */
+function availability(result: ResearchItem): {
+  label: string;
+  full: boolean;
+  hint: string;
+} | null {
+  const source = result.source.toLowerCase();
+  const metadata = result.metadata ?? {};
+  const arxivId =
+    typeof metadata.arxiv_id === "string" ? metadata.arxiv_id : "";
+
+  if (source === "arxiv" || arxivId) {
+    return {
+      label: "Full text (arXiv)",
+      full: true,
+      hint: "The full arXiv PDF is indexed when you save this paper.",
+    };
+  }
+
+  if (source === "openalex") {
+    return metadata.is_open_access === true
+      ? {
+          label: "Full text (open access)",
+          full: true,
+          hint: "A free full text is indexed when you save this paper.",
+        }
+      : {
+          label: "Abstract only",
+          full: false,
+          hint: "No free full text; saving indexes the title and abstract.",
+        };
+  }
+
+  return null;
 }
 
 /* ============================================================
@@ -1347,6 +1488,9 @@ function ProviderMetadata({
 }) {
   const source =
     result.source.toLowerCase();
+
+  const metaClass =
+    "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-[var(--ink-soft)]";
 
   if (source === "github") {
     const parts = [
@@ -1363,7 +1507,7 @@ function ProviderMetadata({
     ].filter(Boolean);
 
     return parts.length ? (
-      <p className="mt-3 text-[10px] font-medium text-[var(--ink-soft)]">
+      <p className={metaClass}>
         {parts.join("  ·  ")}
       </p>
     ) : null;
@@ -1386,55 +1530,75 @@ function ProviderMetadata({
     ].filter(Boolean);
 
     return parts.length ? (
-      <p className="mt-3 text-[10px] font-medium text-[var(--ink-soft)]">
+      <p className={metaClass}>
         {parts.join("  ·  ")}
       </p>
     ) : null;
   }
 
-  if (source === "openalex") {
+  if (source === "openalex" || source === "arxiv") {
     const metadata = result.metadata ?? {};
-    const venue =
-      typeof metadata.venue === "string" ? metadata.venue : null;
-    const year =
-      typeof metadata.year === "number" ? String(metadata.year) : null;
-    const citations =
+    const citedBy =
       typeof metadata.cited_by_count === "number"
-        ? `${formatNumber(metadata.cited_by_count)} citations`
+        ? metadata.cited_by_count
         : null;
-    const openAccess = metadata.is_open_access === true;
-    const onArxiv =
-      typeof metadata.arxiv_id === "string" && metadata.arxiv_id.length > 0;
-    const parts = [venue, year, citations].filter(Boolean);
+    const doi =
+      typeof metadata.doi === "string"
+        ? metadata.doi.replace(/^https?:\/\/doi\.org\//i, "")
+        : "";
+    const arxivId =
+      source === "arxiv"
+        ? result.id.replace(/v\d+$/i, "")
+        : "";
+    const access = availability(result);
 
     return (
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {parts.length > 0 && (
-          <p className="text-[10px] font-medium text-[var(--ink-soft)]">
-            {parts.join("  ·  ")}
-          </p>
+      <div className={metaClass}>
+        {citedBy !== null && (
+          <span className="font-medium text-[var(--ink)]">
+            Cited by {citedBy.toLocaleString()}
+          </span>
         )}
-        <span
-          className={[
-            "rounded-md px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em]",
-            openAccess
-              ? "bg-[var(--cyan-dim)] text-[var(--cyan)]"
-              : "bg-[var(--paper-dim)] text-[var(--muted)]",
-          ].join(" ")}
-          title={
-            openAccess
-              ? "A free full text is available; it will be indexed when added."
-              : "No free full text; adding it indexes the title and abstract."
-          }
-        >
-          {openAccess || onArxiv ? "Open access" : "Abstract only"}
-        </span>
-        {onArxiv && (
+
+        {access && (
           <span
-            className="rounded-md bg-[var(--paper-dim)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-soft)]"
-            title="Also available on arXiv; adding it indexes the full arXiv PDF."
+            className="inline-flex items-center gap-1.5"
+            title={access.hint}
           >
-            Also on arXiv
+            <span
+              className={[
+                "h-1.5 w-1.5 rounded-full",
+                access.full
+                  ? "bg-[var(--cyan)]"
+                  : "bg-[var(--muted)]",
+              ].join(" ")}
+            />
+            <span
+              className={
+                access.full
+                  ? "text-[var(--cyan)]"
+                  : "text-[var(--muted)]"
+              }
+            >
+              {access.label}
+            </span>
+          </span>
+        )}
+
+        {doi && (
+          <a
+            href={`https://doi.org/${doi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-[var(--font-mono)] text-[10px] text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
+          >
+            DOI {doi}
+          </a>
+        )}
+
+        {arxivId && (
+          <span className="font-[var(--font-mono)] text-[10px] text-[var(--muted)]">
+            arXiv:{arxivId}
           </span>
         )}
       </div>
@@ -1445,17 +1609,12 @@ function ProviderMetadata({
     source ===
     "paperswithcode"
   ) {
-    const parts = [
-      ...result.tasks.slice(
-        0,
-        3,
-      ),
-      result.conference ??
-        null,
-    ].filter(Boolean);
+    const parts = result.tasks
+      .slice(0, 3)
+      .filter(Boolean);
 
     return parts.length ? (
-      <p className="mt-3 text-[10px] font-medium text-[var(--ink-soft)]">
+      <p className={metaClass}>
         {parts.join("  ·  ")}
       </p>
     ) : null;
@@ -1777,7 +1936,7 @@ function prettySource(
       return "arXiv";
 
     case "openalex":
-      return "Paper";
+      return "Publication";
 
     case "github":
       return "GitHub";
@@ -1791,29 +1950,6 @@ function prettySource(
     default:
       return source;
   }
-}
-
-function formatDate(
-  value: string,
-) {
-  const date = new Date(value);
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value;
-  }
-
-  return date.toLocaleDateString(
-    undefined,
-    {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    },
-  );
 }
 
 function formatNumber(

@@ -35,7 +35,7 @@ class ResearchSearchRequest(BaseModel):
         default="relevance",
         description=(
             "Result ordering: relevance, "
-            "published, or updated."
+            "published, updated, or citations."
         ),
     )
 
@@ -70,8 +70,9 @@ class ResearchSearchRequest(BaseModel):
         le=50,
     )
 
+    # One OpenAlex request costs the same for 20 or 40 results.
     openalex_limit: int = Field(
-        default=20,
+        default=40,
         ge=1,
         le=50,
     )

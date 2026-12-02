@@ -402,7 +402,8 @@ export interface ResearchSearchPayload {
   sortBy:
     | "relevance"
     | "published"
-    | "updated";
+    | "updated"
+    | "citations";
   searchMode:
     | "keyword"
     | "semantic"

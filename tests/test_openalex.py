@@ -152,3 +152,24 @@ def test_openalex_source_is_searchable(monkeypatch):
     results = ResearchService().search(query="protein structure", sources=["openalex"])
 
     assert [item.id for item in results] == ["W2000000001"]
+
+
+def test_most_cited_sort_puts_papers_by_citations_first(monkeypatch):
+    from src.collectors.openalex import openalex_work_to_item
+
+    low = openalex_work_to_item({**JOURNAL_WORK, "id": "https://openalex.org/W1",
+                                 "doi": "https://doi.org/10.1000/low", "cited_by_count": 10})
+    high = openalex_work_to_item({**JOURNAL_WORK, "id": "https://openalex.org/W2",
+                                  "doi": "https://doi.org/10.1000/high", "cited_by_count": 5000})
+    calls = {}
+
+    def fake_works(**kwargs):
+        calls.update(kwargs)
+        return [low, high]
+
+    monkeypatch.setattr("src.services.research.search_openalex_works", fake_works)
+
+    results = ResearchService().search(query="protein", sources=["openalex"], sort_by="citations")
+
+    assert [item.id for item in results] == ["W2", "W1"]
+    assert calls["sort"] == "cited_by_count:desc"

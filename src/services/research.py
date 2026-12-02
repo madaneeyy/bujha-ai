@@ -55,6 +55,7 @@ class ResearchService:
         "relevance",
         "published",
         "updated",
+        "citations",
     }
 
     VALID_SEARCH_MODES = {
@@ -77,7 +78,7 @@ class ResearchService:
         huggingface_limit: int = 20,
         sort_by: str = "relevance",
         search_mode: str = "keyword",
-        openalex_limit: int = 20,
+        openalex_limit: int = 40,
         open_access_only: bool = False,
         from_year: int | None = None,
     ) -> list[ResearchItem]:
@@ -186,6 +187,9 @@ class ResearchService:
                 max_results=openalex_limit,
                 open_access_only=open_access_only,
                 from_year=from_year,
+                # "Most cited": ask OpenAlex for the most-cited matching
+                # papers rather than re-sorting the most relevant ones.
+                sort="cited_by_count:desc" if sort_by == "citations" else None,
             )
 
         def collect_github() -> list[ResearchItem]:
@@ -271,6 +275,12 @@ class ResearchService:
             return self._sort_by_date(
                 deduplicated_results,
                 field="updated",
+            )
+
+        if sort_by == "citations":
+
+            return self._sort_by_citations(
+                deduplicated_results,
             )
 
         # =========================================================
@@ -550,6 +560,23 @@ class ResearchService:
     # =============================================================
     # DATE SORTING
     # =============================================================
+
+    @staticmethod
+    def _sort_by_citations(
+        results: list[ResearchItem],
+    ) -> list[ResearchItem]:
+        """Most-cited papers first. Results without a citation count
+        (repositories, models, arXiv-only preprints) follow in their
+        original order."""
+
+        def citations(result: ResearchItem) -> int | None:
+            value = (result.metadata or {}).get("cited_by_count")
+            return int(value) if isinstance(value, (int, float)) else None
+
+        cited = [r for r in results if citations(r) is not None]
+        uncited = [r for r in results if citations(r) is None]
+        cited.sort(key=lambda r: citations(r) or 0, reverse=True)
+        return cited + uncited
 
     @staticmethod
     def _sort_by_date(

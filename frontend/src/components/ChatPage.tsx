@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowLeft,
   BookOpen,
-  ChevronDown,
   FileText,
   GitBranch,
   Paperclip,
@@ -37,6 +44,19 @@ import {
   type WorkspaceDocument,
   type WorkspaceSource,
 } from "../lib/api";
+import {
+  EvidencePanel,
+  type EvidenceItem,
+  type SourceInfo,
+} from "./EvidencePanel";
+
+// Markdown + KaTeX are loaded only when an answer is shown, keeping them out
+// of the initial bundle (landing, discover and sources pages).
+const MarkdownAnswer = lazy(() =>
+  import("./MarkdownAnswer").then((module) => ({
+    default: module.MarkdownAnswer,
+  })),
+);
 
 interface ChatPageProps {
   workspace: Workspace;
@@ -894,6 +914,61 @@ export function ChatPage({
     }
   }
 
+  // Names for evidence groups: uploaded documents, papers (arXiv/OpenAlex)
+  // and GitHub repositories in this workspace.
+  const sourceIndex = useMemo(() => {
+    const byDocumentId = new Map<string, SourceInfo>();
+    for (const document of documents) {
+      byDocumentId.set(String(document.document_id), {
+        title: document.filename,
+        kind: "document",
+      });
+    }
+    for (const source of arxivSources) {
+      const metadata = source.metadata ?? {};
+      const documentId = String(metadata["document_id"] ?? "").trim();
+      if (!documentId) continue;
+      const url =
+        typeof metadata["canonical_url"] === "string"
+          ? metadata["canonical_url"]
+          : source.url ?? undefined;
+      byDocumentId.set(documentId, {
+        title: source.title || "Untitled paper",
+        kind: "paper",
+        url: url || undefined,
+      });
+    }
+
+    const byRepository = new Map<string, SourceInfo>();
+    for (const source of githubSources) {
+      const url = String(source.url ?? "").trim().replace(/\/$/, "").toLowerCase();
+      if (url) {
+        byRepository.set(url, {
+          title: source.title || url.replace(/^https?:\/\/github\.com\//, ""),
+          kind: "repository",
+          url: source.url ?? undefined,
+        });
+      }
+    }
+
+    return { byDocumentId, byRepository };
+  }, [documents, arxivSources, githubSources]);
+
+  const resolveSource = useCallback(
+    (item: EvidenceItem): SourceInfo | null => {
+      const documentId = typeof item.document_id === "string" ? item.document_id : "";
+      if (documentId && sourceIndex.byDocumentId.has(documentId)) {
+        return sourceIndex.byDocumentId.get(documentId) ?? null;
+      }
+      const repository = String(item.github_url ?? item.repository ?? item.source ?? "")
+        .trim()
+        .replace(/\/$/, "")
+        .toLowerCase();
+      return sourceIndex.byRepository.get(repository) ?? null;
+    },
+    [sourceIndex],
+  );
+
   const activeChat = useMemo(
     () => chats.find((chat) => chat.id === activeChatId),
     [chats, activeChatId],
@@ -1130,6 +1205,13 @@ export function ChatPage({
                         [message.id]: !current[message.id],
                       }))
                     }
+                    onOpenEvidence={() =>
+                      setExpandedEvidence((current) => ({
+                        ...current,
+                        [message.id]: true,
+                      }))
+                    }
+                    resolveSource={resolveSource}
                   />
                 ))}
 
@@ -1668,11 +1750,29 @@ function MessageBubble({
   message,
   evidenceOpen,
   onToggleEvidence,
+  onOpenEvidence,
+  resolveSource,
 }: {
   message: LocalMessage;
   evidenceOpen: boolean;
   onToggleEvidence: () => void;
+  onOpenEvidence: () => void;
+  resolveSource: (item: EvidenceItem) => SourceInfo | null;
 }) {
+  const [highlighted, setHighlighted] = useState<number | null>(null);
+
+  // A citation chip "[n]" opens the evidence list and scrolls to item n.
+  function showEvidence(n: number) {
+    onOpenEvidence();
+    setHighlighted(n);
+    window.setTimeout(() => {
+      document
+        .getElementById(`evidence-${message.id}-${n}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+    window.setTimeout(() => setHighlighted(null), 2200);
+  }
+
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
@@ -1690,91 +1790,33 @@ function MessageBubble({
       <AssistantMark />
 
       <div className="min-w-0 max-w-3xl flex-1">
-        <div className="whitespace-pre-wrap text-sm leading-7 text-[var(--ink-soft)]">
-          {message.content}
-        </div>
+        <Suspense
+          fallback={
+            <div className="whitespace-pre-wrap text-sm leading-7 text-[var(--ink-soft)]">
+              {message.content}
+            </div>
+          }
+        >
+          <MarkdownAnswer
+            content={message.content}
+            evidenceCount={sources.length}
+            onCite={showEvidence}
+          />
+        </Suspense>
 
         {message.metadata && (
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={onToggleEvidence}
-              className="flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper-dim)] px-3.5 py-3 text-left"
-            >
-              <BookOpen
-                size={13}
-                className="text-[var(--cyan)]"
-              />
-
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold">
-                  {sources.length > 0
-                    ? `${sources.length} source${
-                        sources.length === 1 ? "" : "s"
-                      } used`
-                    : message.metadata.context_origin ===
-                        "general_chat"
-                      ? "General knowledge"
-                      : "Retrieved evidence"}
-                </p>
-
-                <p className="mt-0.5 text-[9px] text-[var(--muted)]">
-                  {message.metadata.model ?? "Smart Research AI"}
-                  {message.metadata.chunks_retrieved
-                    ? ` · ${message.metadata.chunks_retrieved} evidence chunks`
-                    : ""}
-                </p>
-              </div>
-
-              <ChevronDown
-                size={13}
-                className={[
-                  "text-[var(--muted)] transition-transform",
-                  evidenceOpen ? "rotate-180" : "",
-                ].join(" ")}
-              />
-            </button>
-
-            {evidenceOpen && sources.length > 0 && (
-              <div className="mt-2 space-y-2">
-                {sources.map((source, index) => (
-                  <div
-                    key={
-                      source.chunk_id ??
-                      `${source.document_id}-${index}`
-                    }
-                    className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3.5"
-                  >
-                    <p className="font-[var(--font-mono)] text-[8px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                      Evidence {index + 1}
-                    </p>
-
-                    <p className="mt-2 text-[10px] font-semibold">
-                      {source.filename ||
-                        source.path ||
-                        source.source ||
-                        "Workspace source"}
-                    </p>
-
-                    {source.section && (
-                      <p className="mt-1 text-[9px] text-[var(--muted)]">
-                        {source.section}
-                        {source.page
-                          ? ` · page ${source.page}`
-                          : ""}
-                      </p>
-                    )}
-
-                    {source.content && (
-                      <p className="mt-3 whitespace-pre-wrap text-xs leading-5 text-[var(--ink-soft)]">
-                        {source.content}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <EvidencePanel
+            messageId={message.id}
+            answer={message.content}
+            sources={sources as EvidenceItem[]}
+            open={evidenceOpen}
+            onToggle={onToggleEvidence}
+            highlighted={highlighted}
+            resolveSource={resolveSource}
+            isGeneralChat={
+              message.metadata.context_origin === "general_chat"
+            }
+          />
         )}
       </div>
     </div>

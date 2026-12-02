@@ -598,9 +598,17 @@ def format_retrieved_context(
     chunks: List[Dict[str, Any]],
     evidence_result: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Format evidence while preserving explicit source provenance."""
+    """Format evidence while preserving explicit source provenance.
+
+    Every evidence item is labelled ``Evidence [n]`` where ``n`` is its
+    1-based position in ``chunks``. The response payload serializes the same
+    list in the same order as ``sources`` (rank = n), so a citation ``[n]``
+    in the answer points at exactly one evidence item in the UI.
+    """
     if not chunks:
         return ""
+
+    citation_number = {id(chunk): index for index, chunk in enumerate(chunks, start=1)}
 
     groups: "OrderedDict[tuple[str, str], List[Dict[str, Any]]]" = OrderedDict()
     for chunk in chunks:
@@ -648,13 +656,11 @@ def format_retrieved_context(
             "",
             "EVIDENCE:",
         ]
-        n = 0
         for chunk in source_chunks:
             content = get_chunk_content(chunk)
             if not content:
                 continue
-            n += 1
-            lines += ["", f"Evidence {n}"]
+            lines += ["", f"Evidence [{citation_number[id(chunk)]}]"]
             path = str(chunk.get("path") or chunk.get("filename") or "Unknown").strip()
             lines.append(f"File/path: {path}")
             section = get_chunk_section(chunk)
@@ -709,6 +715,19 @@ CORE INSTRUCTIONS:
 - If sources disagree, explain the disagreement rather than silently choosing one.
 - General knowledge may be used for brief explanations of terms or concepts, but do not use it to invent missing source-specific facts.
 - Prefer a useful, natural answer over a discussion of the retrieval process.
+
+CITATIONS:
+- Every evidence item below is labelled "Evidence [n]".
+- After each sentence or bullet that uses the evidence, cite it with the number in square brackets, e.g. "... quadratic cost [3]." or "... [2][5]."
+- Only cite numbers that appear below. Do not cite general-knowledge statements.
+- Use exactly this format. Do not write "Evidence 3", 【3】, source names, or footnotes as citations.
+
+FORMAT:
+- Write in Markdown. Start with a direct 1-3 sentence answer, then add detail only if it helps.
+- Use short paragraphs and bullet lists. Use ### headings only for long answers.
+- Use a table only when comparing three or more items across the same attributes.
+- Write math with $...$ (inline) or $$...$$ (display).
+- Keep the answer focused (usually under 400 words unless the user asks for depth) and always finish your final sentence.
 
 SOURCE ORGANIZATION:
 There are {source_count} selected source(s).
@@ -2971,10 +2990,15 @@ selected evidence did not establish those facts.
                 """Stream tokens, then send the unchanged RAG metadata as one final event."""
                 answer_parts: List[str] = []
                 last_response: Any = None
+                finish_reason: Optional[str] = None
 
                 try:
                     for chunk in llm_stream:
                         last_response = chunk
+                        finish_reason = (
+                            llm_service.extract_finish_reason(chunk)
+                            or finish_reason
+                        )
                         content = llm_service.extract_stream_content(chunk)
                         if content:
                             text = str(content)
@@ -2984,6 +3008,17 @@ selected evidence did not establish those facts.
                                 + json.dumps({"type": "token", "content": text}, ensure_ascii=False)
                                 + "\n\n"
                             )
+
+                    # Never cut an answer off silently: tell the user when the
+                    # token limit stopped generation.
+                    if finish_reason == "length" and "".join(answer_parts).strip():
+                        notice = llm_service.TRUNCATION_NOTICE
+                        answer_parts.append(notice)
+                        yield (
+                            "data: "
+                            + json.dumps({"type": "token", "content": notice}, ensure_ascii=False)
+                            + "\n\n"
+                        )
 
                     answer = "".join(answer_parts).strip()
                     timings["llm_wall_ms"] = _profile_ms(llm_start)
@@ -3069,6 +3104,9 @@ selected evidence did not establish those facts.
 
     try:
         answer = llm_service.extract_content(response)
+
+        if answer and llm_service.extract_finish_reason(response) == "length":
+            answer += llm_service.TRUNCATION_NOTICE
 
     except Exception as exc:
         raise HTTPException(

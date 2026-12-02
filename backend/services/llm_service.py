@@ -17,6 +17,19 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
 
+# Answer length limit for Groq. Reasoning models (openai/gpt-oss-*) spend
+# part of this budget on hidden reasoning, so 1000 tokens truncated answers.
+GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "4096"))
+
+# gpt-oss models accept reasoning_effort (low/medium/high). "low" leaves
+# most of the token budget for the visible answer. Set to "" to omit.
+GROQ_REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "low").strip().lower()
+
+TRUNCATION_NOTICE = (
+    "\n\n*The answer was cut off because it reached the length limit. "
+    "Ask a narrower follow-up question for the rest.*"
+)
+
 
 _ollama_client = None
 
@@ -84,9 +97,12 @@ def chat(
             "model": GROQ_MODEL,
             "messages": messages,
             "temperature": OLLAMA_TEMPERATURE,
-            "max_tokens": OLLAMA_NUM_PREDICT,
+            "max_tokens": GROQ_MAX_TOKENS,
             "stream": stream,
         }
+
+        if GROQ_REASONING_EFFORT and GROQ_MODEL.startswith("openai/gpt-oss"):
+            payload["reasoning_effort"] = GROQ_REASONING_EFFORT
 
         response = requests.post(
             GROQ_BASE_URL,
@@ -286,5 +302,41 @@ def extract_stream_content(chunk: Any) -> Optional[str]:
             return None
 
         return None
+
+    return None
+
+def extract_finish_reason(response_or_chunk: Any) -> Optional[str]:
+    """
+    Return why generation stopped ("stop", "length", ...) when the
+    response/stream chunk says so, otherwise None.
+
+    "length" means the answer was truncated by the token limit.
+    """
+
+    if LLM_PROVIDER == "ollama":
+        reason = getattr(response_or_chunk, "done_reason", None)
+        return str(reason) if reason else None
+
+    if LLM_PROVIDER == "groq":
+        try:
+            import json
+
+            data = response_or_chunk
+            if isinstance(data, (bytes, str)):
+                line = data.decode("utf-8") if isinstance(data, bytes) else data
+                line = line.strip()
+                if not line.startswith("data:"):
+                    return None
+                payload = line[5:].strip()
+                if payload == "[DONE]":
+                    return None
+                data = json.loads(payload)
+
+            choices = (data or {}).get("choices") or []
+            if choices:
+                reason = choices[0].get("finish_reason")
+                return str(reason) if reason else None
+        except (UnicodeDecodeError, ValueError, AttributeError, TypeError):
+            return None
 
     return None
