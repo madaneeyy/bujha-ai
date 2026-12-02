@@ -1,0 +1,957 @@
+{
+ "document_id": "1b108cfc718d4af8a5b4e684d44e3253",
+ "title": "Efficient Transformers: A Survey",
+ "source": "arXiv",
+ "chunker": "UploadedDocumentChunker(target=1000,max=1600,overlap=180) after data-quality fix d7d919c",
+ "pages": 39,
+ "chunks": [
+  {
+   "chunk_index": 0,
+   "page": 1,
+   "content": "Yi Tay yitay@google.com",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 1,
+   "page": 1,
+   "content": "Google Research\n\nMostafa Dehghani dehghani@google.com\nGoogle Research, Brain team\nDara Bahri dbahri@google.com",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 2,
+   "page": 1,
+   "content": "Google Research\n\nDonald Metzler metzler@google.com",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 3,
+   "page": 1,
+   "content": "Abstract\n\nTransformer model architectures have garnered immense interest lately due to their effectiveness across a range of domains like language, vision and reinforcement learning. In the\nfield of natural language processing for example, Transformers have become an indispensable staple in the modern deep learning stack. Recently, a dizzying number of “X-former”\nmodels have been proposed - Reformer, Linformer, Performer, Longformer, to name a few\n- which improve upon the original Transformer architecture, many of which make improvements around computational and memory efficiency. With the aim of helping the avid\nresearcher navigate this flurry, this paper characterizes a large and thoughtful selection of\nrecent efficiency-flavored “X-former” models, providing an organized and comprehensive\noverview of existing work and models across multiple domains.\nKeywords: Deep Learning, Natural Language Processing, Transformer Models, Attention Models, Neural Networks",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 4,
+   "page": 1,
+   "content": "1. Introduction\n\nTransformers (Vaswani et al., 2017) are a formidable force in the modern deep learning\nstack. Transformers are pervasive and have made tremendous impact in many fields such\nas language understanding (Devlin et al., 2018; Brown et al., 2020; Raffel et al., 2019) and\nimage processing (Parmar et al., 2018; Carion et al., 2020). As such, it is only natural that\na wealth of research has been dedicated to making fundamental improvements to the model\nover the past few years (Dehghani et al., 2018; So et al., 2019; Ahmed et al., 2017). This\nimmense interest has also spurred research into more efficient variants of the model (Kitaev\net al., 2020; Roy et al., 2020; Beltagy et al., 2020; Katharopoulos et al., 2020; Tay et al.,\n2020b; Wang et al., 2020c; Rae et al., 2020; Choromanski et al., 2020b; Dai et al., 2020;\nCorreia et al., 2019; Sukhbaatar et al., 2019a; Vyas et al., 2020).\nThere has been such a surge of Transformer model variants proposed recently, that\nresearchers and practitioners alike may find it challenging to keep pace with the rate of\ninnovation. As of this writing and this manuscript’s first draft (circa August 2020), there\nhave been nearly a dozen new efficiency-focused models proposed in just the past 6 months.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 5,
+   "page": 2,
+   "content": "Thus, a survey of the existing literature is both beneficial for the community and quite\ntimely. The self-attention mechanism is a key defining characteristic of Transformer models. The mechanism can be viewed as a graph-like inductive bias that connects all tokens in\na sequence with a relevance-based pooling operation. A well-known concern with selfattention is the quadratic time and memory complexity, which can hinder model scalability\nin many settings. There has been an overwhelming influx of model variants proposed\nrecently that address this problem. We hereinafter name this class of models “efficient\nTransformers”. The efficiency of a model can be interpreted in a variety of ways. It might refer to the\nmemory footprint of the model, which is of importance when the memory of accelerators on\nwhich the model is running is limited. Efficiency might also refer to computational costs,\ne.g. the number of FLOPs, both during training and inference.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 6,
+   "page": 2,
+   "content": "Efficiency might also refer to computational costs,\ne.g. the number of FLOPs, both during training and inference.\n\nIn particular, for on-device\napplications, models often must operate within a highly constrained computational budget. Throughout this survey, we refer to the efficiency of Transformers both in terms of memory\nand computation. We are especially interested in how such models perform when they are\napplied to large inputs. Efficient self-attention models are crucial in applications that model long sequences. For example, documents, images, and videos are all often composed of a relatively large\nnumber of pixels or tokens. Efficiency in processing long sequences is therefore paramount\nfor widespread adoption of Transformers. This survey sets out to provide a comprehensive overview of the recent advances made\nin this class of models.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 7,
+   "page": 2,
+   "content": "This survey sets out to provide a comprehensive overview of the recent advances made\nin this class of models.\n\nWe are primarily interested in modeling advances and architectural\ninnovations that improve the general efficiency of Transformers, including but not limited\nto tackling the quadratic complexity issue of the self-attention mechanism or reducing the\ncomputation costs by means such as pooling and/or sparsity. We also briefly discuss general\nimprovements and other efficiency improvements such as parameter sharing. We propose a taxonomy of efficient Transformer models, characterizing them by their\ntechnical innovation and primary use case. Specifically, we review Transformer models\nthat have applications in both language and vision domains, attempting to consolidate the\nliterature across the spectrum. We also provide a detailed walk-through of many of these\nmodels and draw connections between them.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 8,
+   "page": 2,
+   "content": "We also provide a detailed walk-through of many of these\nmodels and draw connections between them.\n\nAuthor notes on the updated version (December 2021) This manuscript went\nthrough a round of revision in December 2021 (approximately a year and 4 months later\nafter the first manuscript was written). The main changes involve adding our discussions to\nbetter reflect the state of research at this current point of time (new models, new paradigms)\nand also accurately reflect the current meta trends surrounding this research area. A retrospective section is posed near the end of the paper. See Appendix for a meaningful change\nlog of what has happened as we transitioned to V2 of this survey. Author notes on the updated version (March 2022) We wanted to post the update\nto arxiv in Jan but forgot about it. We lightly revised it again in Mar by adding newer\nSOTA sparse models such as ST-MoE-32B (Zoph et al., 2022).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 9,
+   "page": 3,
+   "content": "Multi-HeadSelf-Attention\ninputs",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 10,
+   "page": 3,
+   "content": "Add & Norm\n\nFeed ForwardN×\nPositional EmbeddingInput Embedding\nMaskedMulti-HeadSelf-Attention",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 11,
+   "page": 3,
+   "content": "Feed Forward\n\nMulti-HeadCross-Attention",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 12,
+   "page": 3,
+   "content": "Add & Norm\n\nLinearSoftmax\nOutputProbabilities\ntargetsOutput Embedding",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 13,
+   "page": 3,
+   "content": "Scaled Dot-Product Attention\n\nLinearLinearLinear\nConcatenateLinear\nQ K V MatMulScaleSoftmaxMatMul\nComputational and Memory Complexity\nFigure 1: Architecture of the standard Transformer (Vaswani et al., 2017)",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 14,
+   "page": 3,
+   "content": "2. Background on Transformers\n\nThis section provides an overview of the well-established Transformer architecture (Vaswani\net al., 2017). Transformers are multi-layered architectures formed by stacking Transformer\nblocks on top of one another.\nTransformer blocks are characterized by a multi-head self-attention mechanism, a positionwise feed-forward network, layer normalization (Ba et al., 2016) modules and residual connectors. The input to the Transformer model is often a tensor of shape RB× RN, where B\nis the batch size, N the sequence length.\nThe input first passes through an embedding layer that converts each one-hot token\nrepresentation into a dmodel dimensional embedding, i.e., RB× RN× Rdmodel. The new\ntensor is then additively composed with positional encodings and passed through a multiheaded self-attention module. Positional encodings can take the form of a sinusoidal input\n(as per (Vaswani et al., 2017)) or be trainable embeddings.\nThe inputs and output of the multi-headed self-attention module are connected by\nresidual connectors and a layer normalization layer. The output of the multi-headed selfattention module is then passed to a two-layered feed-forward network which has its inputs/outputs similarly connected in a residual fashion with layer normalization. The sublayer residual connectors with layer norm is expressed as:\nX = LayerNorm(FS(X)) +X\nwhere FS is the sub-layer module which is either the multi-headed self-attention or the\nposition-wise feed-forward layers.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 15,
+   "page": 4,
+   "content": "2.1 Multi-Head Self-Attention\n\nThe Transformer model leverages a multi-headed self-attention mechanism. The key idea\nbehind the mechanism is for each element in the sequence to learn to gather from other\ntokens in the sequence. The operation for a single head is defined as:\nAh = Softmax(αQhK⊤\nh )Vh,\nwhere X is a matrix in RN×d, α is a scaling factor that is typically set to 1√\nd, Qh =\nXWq,Kh = XWk and Vh = XWv are linear transformations applied on the temporal\ndimension of the input sequence, Wq, Wk, Wv∈ Rd× d\nH are the weight matrices (parameters)\nfor the query, key, and value projections that project the input X to an output tensor of d\ndimensions, and NH is the number of heads. Softmax is applied row-wise.\nThe outputs of heads A1··· AH are concatenated together and passed into a dense\nlayer. The output Y can thus be expressed as Y = Wo[A1··· AH], where Wo is an output\nlinear projection. Note that the computation of A is typically done in a parallel fashion by\nconsidering tensors of RB× RN× RH× R\nd\nH and computing the linear transforms for all\nheads in parallel.\nThe attention matrix A = QK⊤ is chiefly responsible for learning alignment scores\nbetween tokens in the sequence. In this formulation, the dot product between each element/token in the query (Q) and key (K) is taken. This drives the self-alignment process\nin self-attention whereby tokens learn to gather from each other.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 16,
+   "page": 4,
+   "content": "2.2 Position-wise Feed-forward Layers\n\nThe outputs of the self-attention module are then passed into a two-layered feed-forward\nnetwork with ReLU activations. This feed-forward layer operates on each position independently. This is expressed as follows:\nF2(ReLU(F1(XA)))\nwhere F1 and F2 are feed-forward functions of the form Wx +b.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 17,
+   "page": 4,
+   "content": "2.3 Putting it all together\n\nEach Transformer block can be expressed as:\nXA = LayerNorm(MultiheadAttention(X,X )) +X\nXB = LayerNorm(PositionFFN(XA)) +XA\nwhere X is the input of the Transformer block and XB is the output of the Transformer\nblock. Note that the MultiheadAttention() function accepts two argument tensors, one for\nquery and the other for key-values. If the first argument and second argument is the same\ninput tensor, this is the MultiheadSelfAttention mechanism.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 18,
+   "page": 4,
+   "content": "2.4 On the compute cost of Transformers\n\nThe computation costs of Transformers is derived from multiple factors. Firstly, the memory\nand computational complexity required to compute the attention matrix is quadratic in the",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 19,
+   "page": 5,
+   "content": "input sequence length, i.e., N×N. In particular, the QK⊤ matrix multiplication operation\nalone consumesN 2 time and memory. This restricts the overall utility of self-attentive models in applications which demand the processing of long sequences. Memory restrictions are\ntend to be applicable more to training (due to gradient updates) and are generally of lesser\nimpact on inference (no gradient updates). The quadratic cost of self-attention impacts\nspeed1 in both training and inference. The compute costs of the self-attention mechanism\ncontributes partially to the overall compute cost of the Transformer. A non-trivial amount\nof compute still stems from the two layer feed-forward layers at every Transformer block\n(approximately half the compute time and/or FLOPs). The complexity of the FFN is linear\nwith respect to sequence length but is generally still costly. Hence, a large portion of recent\nwork have explored sparsity (Lepikhin et al., 2020; Fedus et al., 2021) as a means to scale\nup the FFN without incurring compute costs. Efficient attention and efficient models are\ngenerally orthogonal - although some efficient attention methods explicitly aim to reduce\nthe sequence length (Dai et al., 2020) and as a result also save computation costs in both\naspects. Efficiency and computational costs is generally a complicated affair and we would\nsuggest readers peruse (Dehghani et al., 2021) for more details on trade-offs, intricacies etc.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 20,
+   "page": 5,
+   "content": "2.5 Transformer Mode\n\nIt is important to note the differences in how the Transformer blocks are used. Transformers\ncan primarily be used in three ways, namely: (1) encoder-only (e.g., for classification), (2)\ndecoder-only (e.g., for language modeling), and (3) encoder-decoder(e.g., for machine translation). In encoder-decoder mode, there are usually multiple multi-headed self-attention\nmodules, including a standard self-attention in both the encoder and the decoder, along\nwith an encoder-decoder cross-attention that allows the decoder to utilize information from\nthe encoder. This influences the design of the self-attention mechanism. In the encoder\nmode, there is no restriction or constraint that the self-attention mechanism has to be\ncausal, i.e., dependent solely on the present and past tokens.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 21,
+   "page": 5,
+   "content": "In the encoder\nmode, there is no restriction or constraint that the self-attention mechanism has to be\ncausal, i.e., dependent solely on the present and past tokens.\n\nIn the encoder-decoder setting, self-attention used in the decoder (i.e. across decoding positions) must be causal since\neach auto-regressive decoding step can only depend on previous tokens, whereas the selfattention used in the encoder need not. Fulfilling this requirement can prove challenging\nfor many efficient self-attention designs. The mode of usage of a Transformer model generally depends on the target application. Given an input sequence, the sequence is typically passed through an encoder stack. At this\nstage, there might be too options. For multi-class classification, a linear layer with Softmax\noutputs typically projects the sequence representation down to the number of classes. In\nthe case of BERT (Devlin et al., 2018), this is a [CLS] token that is appended to the\nstart of the sequence as a prefix. Recent work has also explored the usage of Encoder-\nDecoder architectures for classification, such as T5 (Raffel et al., 2019).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 22,
+   "page": 5,
+   "content": "Recent work has also explored the usage of Encoder-\nDecoder architectures for classification, such as T5 (Raffel et al., 2019).\n\nDecoder-only\nmodels are typically used for generation and are trained using a language modeling objective\n(of predicting the next token). Due to the nature of the loss, these models are often superior\nfor open ended generation (Brown et al., 2020). A decoder-only model needs to be causal\nand a upper triangular mask needs to be applied to prevent tokens from peeping into the",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 23,
+   "page": 5,
+   "content": "1. We would like to emphasize that complexity does not always translate to real world throughput or\n\nlatency. A model of linear complexity can be slower than a model with quadratic complexity in practice.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 24,
+   "page": 6,
+   "content": "Performer (Choromanskiet al., 2020)\nLinformer(Wang et al., 2020b)\nLinear Transformer(Katharopouloset al., 2020)\nSet Transformer (Lee et al., 2019)\nTransformer-XL(Dai et al., 2019) Memory Compressed(Liu et al., 2018)\nETC(Ainslie et al., 2020)\nSparse Transformer(Child et al., 2019)Image Transformer(Parmar et al., 2018)\nSynthesizer(Tay et al., 2020a)\nLongformer(Beltagyet al., 2020)\nBig Bird(Zaheer et al., 2020) \nAxial Transformer(Ho et al., 2019)\nBlockwiseTransformer(Qiuet al., 2019)\nSinkhornTransformer (Tay et al., 2020b)\nReformer(Kitaevet al., 2020)\nCompressive Transformer(Rae et al., 2018)RoutingTransformer(Roy et al., 2020)Funnel Transformer (Dai et al., 2020)\nRandom Feature Attention(Peng et al., 2021)\nLong Short Transformer(Zhu et al., 2021)\nPoolingformer(Zhang et al., 2021)\nNystromformer(Xionget al., 2019)\nAdaptive Sparse Transformer (Correia et al., 2019)\nProduct Key Memory (Lampleet al., 2019) \nGShard(Lepikhinet al., 2020)\nSwitch Transformer (Feduset al., 2021)\nTokenLearner(Ryooet al., 2021)Perceiver(Jaegleet al., 2021)\nClusterformer(Wanget al., 2020)\nScaling Transformer(Jaszczuret al., 2021) \nLow-Rank Transformer (Winataet al., 2020) Clustered Attention(Vyaset al., 2020)\nCC-Net(Huang et al., 2018)\nGLaM(Du et al., 2021) \nSwinTransformer (Liu et al., 2020)\nCharformer(Tay et al., 2021)\nFigure 2: Taxonomy of Efficient Transformer Architectures.\nfuture. We refer interested readers to (Raffel et al., 2019) for more detailed descriptions of\nthe various Transformer modes.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 25,
+   "page": 6,
+   "content": "2.6 Applications\n\nTransformers have a wide range of applications ranging from language to vision, speech\nand reinforcement learning. It was initially introduced within the context of sequence to sequence machine translation in NLP. Following which, most of the applications of Transformers have been within the context of language - given the concurrent advance of pretrained\nmodels such as BERT (Devlin et al., 2018). Many early improvements to this line of efficient\ntransformers is therefore focused on language processing applications (Beltagy et al., 2020;\nAinslie et al., 2020). For historical reasons, this survey paper leans slightly towards language. However, it is also worth noting that a substantial amount of papers considered in\nour survey also considers multimodal applications whereby a sequence processor is required.\nFor example Roy et al. (2020); Choromanski et al. (2020b); Tay et al. (2020b); Child et al.\n(2019) considers generative modeling task on images or other modalities such as proteins.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 26,
+   "page": 7,
+   "content": "Model / Paper Complexity Decode Class\n\nMemory Compressed (Liu et al., 2018) O(N 2\nc ) ✓ FP+M\nImage Transformer (Parmar et al., 2018) O(N.m) ✓ FP\nSet Transformer (Lee et al., 2019) O(kN ) \u0017 M\nTransformer-XL (Dai et al., 2019) O(N 2) ✓ RC\nSparse Transformer (Child et al., 2019) O(N\n√\nN) ✓ FP\nReformer (Kitaev et al., 2020) O(N logN) ✓ LP\nRouting Transformer (Roy et al., 2020) O(N\n√\nN) ✓ LP\nAxial Transformer (Ho et al., 2019) O(N\n√\nN) ✓ FP\nCompressive Transformer (Rae et al., 2020) O(N 2) ✓ RC\nSinkhorn Transformer (Tay et al., 2020b) O(B2) ✓ LP\nLongformer (Beltagy et al., 2020) O(n(k +m)) ✓ FP+M\nETC (Ainslie et al., 2020) O(N 2\ng +NN g) \u0017 FP+M\nSynthesizer (Tay et al., 2020a) O(N 2) ✓ LR+LP\nPerformer (Choromanski et al., 2020a) O(N) ✓ KR\nFunnel Transformer (Dai et al., 2020) O(N 2) ✓ FP+DS\nLinformer (Wang et al., 2020c) O(N) \u0017 LR\nLinear Transformers (Katharopoulos et al., 2020) O(N) ✓ KR\nBig Bird (Zaheer et al., 2020) O(N) \u0017 FP+M\nRandom Feature Attention (Peng et al., 2021) O(N) ✓ KR\nLong Short Transformers (Zhu et al., 2021) O(kN ) ✓ FP + LR\nPoolingformer (Zhang et al., 2021) O(N) \u0017 FP+M\nNyströmformer (Xiong et al., 2021b) O(kN ) \u0017 M+DS\nPerceiver (Jaegle et al., 2021) O(kN ) ✓ M+DS\nClusterformer (Wang et al., 2020b) O(N logN) \u0017 LP\nLuna (Ma et al., 2021) O(kN ) ✓ M\nTokenLearner (Ryoo et al., 2021) O(k2) \u0017 DS\nAdaptive Sparse Transformer (Correia et al., 2019) O(N 2) ✓ Sparse\nProduct Key Memory (Lample et al., 2019) O(N 2) ✓ Sparse\nSwitch Transformer (Fedus et al., 2021) O(N 2) ✓ Sparse\nST-MoE (Zoph et al., 2022) O(N 2) ✓ Sparse\nGShard (Lepikhin et al., 2020) O(N 2) ✓ Sparse\nScaling Transformers (Jaszczur et al.,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 27,
+   "page": 7,
+   "content": "Transformer (Fedus et al., 2021) O(N 2) ✓ Sparse\nST-MoE (Zoph et al., 2022) O(N 2) ✓ Sparse\nGShard (Lepikhin et al., 2020) O(N 2) ✓ Sparse\nScaling Transformers (Jaszczur et al.,\n\n2021) O(N 2) ✓ Sparse\nGLaM (Du et al., 2021) O(N 2) ✓ Sparse\nTable 1: Summary of Efficient Transformer Models.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 28,
+   "page": 7,
+   "content": "Models in the first section are mainly\nefficient attention methods. Models in the subsequent lower section generally refer to sparse\nmodels. Class abbreviations include: FP = Fixed Patterns or Combinations of Fixed Patterns, M = Memory, LP = Learnable Pattern, LR = Low-Rank, KR = Kernel RC =\nRecurrence, and DS = Downsampling. Furthermore, N generally refers to the sequence\nlength and B is the local window (or block) size. Ng and Nc denote global model memory\nlength and convolutionally-compressed sequence lengths respectively.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 29,
+   "page": 7,
+   "content": "3. A Survey of Efficient Transformer Models\n\nIn this section, we provide a high-level overview of efficient Transformer models. We begin\nby presenting a characterization of the different models. Table 1 lists the efficient Transformers released to date while Figure 2 presents a graphical overview of several key efficient\nTransformer models.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 30,
+   "page": 8,
+   "content": "3.1 A Taxonomy of Efficient Transformers\n\nThis section outlines a general taxonomy of efficient Transformer models, characterized\nby their core techniques and primary use case. While, the primary goal of most of these\nmodels is to improve the memory complexity if the self-attention mechanism, we also include\nmethods that improve the general efficiency of the Transformer architecture.\n• Fixed Patterns (FP) - The earliest modifications to self-attention simply sparsifies\nthe attention matrix by limiting the field of view to fixed, predefined patterns such as\nlocal windows and block patterns of fixed strides.\n– Blockwise Patterns The simplest example of this technique in practice is the\nblockwise (or chunking) paradigm which considers blocks of local receptive fields\nby chunking input sequences into fixed blocks. Examples of models that do\nthis include Blockwise (Qiu et al., 2019) and/or Local Attention (Parmar et al.,\n2018).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 31,
+   "page": 8,
+   "content": "Examples of models that do\nthis include Blockwise (Qiu et al., 2019) and/or Local Attention (Parmar et al.,\n2018).\n\nChunking input sequences into blocks reduces the complexity from N 2 to\nB2 (block size) with B << N, significantly reducing the cost. These blockwise\nor chunking methods serve as a basis for many more complex models.\n– Strided Patterns Another approach is to consider strided attention patterns,\ni.e., only attending at fixed intervals. Models such as Sparse Transformer (Child\net al., 2019) and/or Longformer (Beltagy et al., 2020) employ strided or “dilated”\nwindows.\n– Compressed Patterns - Another line of attack here is to use some pooling\noperator to down-sample the sequence length to be a form of fixed pattern. For\ninstance, Compressed Attention (Liu et al., 2018) uses strided convolution to\neffectively reduce the sequence length.\n• Combination of Patterns (CP) - The key idea of combined 2 approaches is to\nimprove coverage by combining two or more distinct access patterns.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 32,
+   "page": 8,
+   "content": "reduce the sequence length.\n• Combination of Patterns (CP) - The key idea of combined 2 approaches is to\nimprove coverage by combining two or more distinct access patterns.\n\nFor example,\nthe Sparse Transformer (Child et al., 2019) combines strided and local attention by\nassigning half of its heads to each pattern. Similarly, Axial Transformer (Ho et al.,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 33,
+   "page": 8,
+   "content": "2019) applies a sequence of self-attention computations given a high dimensional tensor\n\nas input, each along a single axis of the input tensor. In essence, the combination\nof patterns reduces memory complexity in the same way that fixed patterns does.\nThe difference, however, is that the aggregation and combinaton of multiple patterns\nimproves the overall coverage of the self-attention mechanism.\n• Learnable Patterns (LP) - An extension to fixed, pre-determined pattern arelearnable ones. Unsurprisingly, models using learnable patterns aim to learn the access\npattern in a data-driven fashion. A key characteristic of learning patterns is to determine a notion of token relevance and then assign tokens to buckets or clusters (Vyas\net al., 2020; Wang et al., 2020b). Notably, Reformer (Kitaev et al., 2020) introduces\na hash-based similarity measure to efficiently cluster tokens into chunks. In a simlar",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 34,
+   "page": 8,
+   "content": "2. We note that this is also often referred to as factorization approaches, e.g., in Child et al. (2019). We\n\ndecide to refer to this class of models as combination approaches because (1) it is a better fit to what these\nmodels are actually doing and (2) to avoid confusion with matrix factorization or low-rank approaches.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 35,
+   "page": 9,
+   "content": "vein, the Routing Transformer (Roy et al., 2020) employs online k-means clustering\non the tokens. Meanwhile, the Sinkhorn Sorting Network (Tay et al., 2020b) exposes\nthe sparsity in attention weights by learning to to sort blocks of the input sequence. In all these models, the similarity function is trained end-to-end jointly with the rest\nof the network. The key idea of learnable patterns is still to exploit fixed patterns\n(chunked patterns). However, this class of methods learns to sort/cluster the input\ntokens - enabling a more optimal global view of the sequence while maintaining the\nefficiency benefits of fixed patterns approaches.\n• Neural Memory - Another prominent method is to leverage a learnable side memory module that can access multiple tokens at once. A common form is global neural3\nmemory which is able to access the entire sequence. The global tokens act as a form\nof model memory that learns to gather from input sequence tokens.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 36,
+   "page": 9,
+   "content": "The global tokens act as a form\nof model memory that learns to gather from input sequence tokens.\n\nThis was first introduced in Set Transformers (Lee et al., 2019) as the inducing points method. These\nparameters are often interpreted as “memory” and are used as a form of temporary\ncontext for future processing. This can be thought of as a form of parameter attention (Sukhbaatar et al., 2019b). Global memory tokens are also used in ETC (Ainslie\net al., 2020) and Longformer (Beltagy et al., 2020). With a limited amount of neural\nmemory (or inducing points), we are able to perform a preliminary pooling-like operation of the input sequence to compress the input sequence - a neat trick to have at\none’s disposal when designing efficient self-attention modules.\n• Low-Rank Methods - Another emerging technique is to improve efficiency by leveraging low-rank approximations of the self-attention matrix. The key idea is to assume\nlow-rank structure in the N×N matrix.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 37,
+   "page": 9,
+   "content": "The key idea is to assume\nlow-rank structure in the N×N matrix.\n\nThe Linformer (Wang et al., 2020c) is a\nclassic example of this technique, as it projects the length dimension of keys and\nvalues to a lower-dimensional representation (N→k). It is easy to see that the lowrank method ameliorates the memory complexity problem of self-attention because\nthe N×N matrix is now decomposed to N×k.\n• Kernels - Another recently popular method to improve the efficiency of Transformers is to view the attention mechanism through kernelization. The usage of kernels (Katharopoulos et al., 2020; Choromanski et al., 2020a) enable clever mathematical re-writing of the self-attention mechanism to avoid explicitly computing the\nN×N matrix. Since kernels are a form of approximation of the attention matrix,\nthey can be also viewed as a type of low-rank approach (Choromanski et al., 2020a).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 38,
+   "page": 9,
+   "content": "Since kernels are a form of approximation of the attention matrix,\nthey can be also viewed as a type of low-rank approach (Choromanski et al., 2020a).\n\nExamples of recent work in this area include Performers, Linear Transformers and\nRandom Feature Attention (RFA, (Peng et al., 2021))\n• Recurrence - A natural extension to the blockwise method is to connect these blocks\nvia recurrence. Transformer-XL (Dai et al., 2019) proposed a segment-level recurrence\nmechanism that connects multiple segments and blocks. These models can, in some\nsense, be viewed as fixed pattern models. However, we decided to create its own\ncategory due to its deviation from other block / local approaches.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 39,
+   "page": 9,
+   "content": "3. We use the term neural here to refer to a representation-like memory that is often manifested in the\n\nmodel.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 40,
+   "page": 10,
+   "content": "• Downsampling - Another popular method of reducing computation cost is to reduce\nthe resolution of the sequence, hence reducing computation costs by a commensurate\nfactor. Examples of this class of models include Perceiver (Jaegle et al., 2021), Funnel\nTransformers (Dai et al., 2020), Swin Transformer (Liu et al., 2021b), and Charformer (Tay et al., 2021c) models. Notably, there might also be some form of overlap\nof this class of models with models that leverage memory tokens as models such as\nSet Transformer can also be viewed as a form of downsampling, albeit within the\nattention mechanism. The recent Nyströmformer (Xiong et al., 2021b), on the surface, may seem like a low-rank or kernal-based approach.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 41,
+   "page": 10,
+   "content": "The recent Nyströmformer (Xiong et al., 2021b), on the surface, may seem like a low-rank or kernal-based approach.\n\nHowever, it is actually a\ndownsampling approach where the ‘landmarks‘ are simply strided based pooling - in\nsimilar spirit to Set Transformer, Funnel Transformer or Perceiever.\n• Sparse Models and Conditional Computation - While not targeted specifically\nat the attention modules, sparse models sparsely activate a subset of the parameters\nwhich generally improves the parameter to FLOPs ratio. Examples of this class of\nmodel includes Switch Transformers (Fedus et al., 2021), ST-MoE (Zoph et al., 2022),\nGShard (Lepikhin et al., 2020), Product-Key Memory Layers (Lample et al., 2019). Within the scope of our studied models, sparse models typically operate on an adaptive\nbasis in which the sparsity is typically learned (via mixture-of-experts like mechanism). Within this context, we can also consider sparsification of attention weights to fall\nunder this paradigm. For this reason, we believe there is a close connection to fixed\nor learned patterns in attention.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 42,
+   "page": 10,
+   "content": "For this reason, we believe there is a close connection to fixed\nor learned patterns in attention.\n\nHowever, we believe that the emergence of an entire\nresearch direction (Roller et al., 2021; Lewis et al., 2021; Lepikhin et al., 2020; Du et al.,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 43,
+   "page": 10,
+   "content": "2021) based on sparse efficient should warrant a new category of efficient Transformers.\n\nWe note that these buckets are a broad characterization of the different efficient Transformer models. In reality, there is no sharp boundary between the buckets as models may\nbe comprised of multiple technical innovations. For example, the k-means clustering in\nRouting Transformer (Roy et al., 2020) can also be interpreted as a form of global model\nmemory approach, since one can view the centroids as parameterized model memory. In\nReformer, however, clustering is used to learn the sparsity pattern of the attention weights.\nAdditionally, pooling (Liu et al., 2018) can be also interpreted as a form of model memory mechanism. We also note that the recent xformer models (circa December 2021) have\nstarted adopting some form of two-staged attention mechanism. Many times, these attention mechanisms explicitly combine one or more flavours of the above, e.g., local windows\nand then memory in Poolingformer (Zhang et al., 2021), or Long Short Transformers (Zhu\net al., 2021) that utilize low rank attention with fixed windows (e.g., a combination of local\nattention with Linformer-like inductive bias).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 44,
+   "page": 10,
+   "content": "3.2 Detailed Walk-through of Efficient Transformer Models\n\nThis section delves into the details of several key efficient Transformer models, discussing\ntheir pros, cons, and unique talking points. The goal here is not to exhaustively detail all\nsuch models, but rather to cover a representative sample of models.\nStructure of this section We begin by discussing local and fixed patterns models such\nas the Memory Compressed Transformer (Liu et al., 2018) and Image Transformer (Parmar",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 45,
+   "page": 11,
+   "content": "et al., 2018). We then discuss the Set Transformers (Lee et al., 2019), an early approach for\nutilizing global model memory. Following which, we move on to models that utilize combinations of patterns such as Sparse Transformers (Child et al., 2019), CCNet (Huang et al.,\n2019), and Axial Transformers (Ho et al., 2019). Next, we discuss Longformer (Beltagy\net al., 2020) and ETC (Ainslie et al., 2020), as examples of memory-based Sparse Transformer approaches. Our detailed walkthrough then moves on to models that incorporate\nlearnable patterns (LP) such as Routing Transformers (Roy et al., 2020), Reformer (Kitaev et al., 2020) and Sinkhorn Transformers (Tay et al., 2020b). After which, we introduce Linformer (Wang et al., 2020c) and Synthesizers (Tay et al., 2020a), models that\ncan be considered low-rank factorization approaches. We then discuss models based on\nkernel approaches such as Performer (Choromanski et al., 2020a) and Linear Transformers (Katharopoulos et al., 2020). Following which, we discuss the models that are based\non segment-based recurrence such as Transformer-XL (Dai et al., 2019) and Compressive\nTransformers (Rae et al., 2020). Finally, we discuss the family of Sparse models which\nprimarily leverage Mixture-of-Experts (MoE) type architectures and conditional computation to achieve computational efficiency. The logical flow of this section is aimed to be\nloosely chronological instead of categorically organized (with the exception of certain buckets like recurrence or sparsity that are more orthogonal approaches). We believe this is\npedagogically helpful.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 46,
+   "page": 11,
+   "content": "3.2.1 Memory Compressed Transformer\n\nMemory Compressed Transformer (Liu et al., 2018) is one of the early attempts at modifying\nTransformers to better handle longer sequences. The modification introduced by Memory\nCompressed Transformers is in two folds: localizing the attention span and using memory\ncompressed attention. Local Attention Span A straightforward solution for dealing with long sequences in\nTransformers is to limit the attention span to a local neighborhood. Liu et al. (2018)\nproposed dividing the input sequence into blocks of similar length so that self-attention can\nbe computed within each block independently. This keeps the cost of attention per block\nconstant, thus the number of activations scales linearly with the input length. Memory-compressed Attention The idea behind memory compressed attention is to\nreduce the number of keys and values using a strided convolution, while the queries remain\nunchanged.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 47,
+   "page": 11,
+   "content": "Memory-compressed Attention The idea behind memory compressed attention is to\nreduce the number of keys and values using a strided convolution, while the queries remain\nunchanged.\n\nThis leads to a reduction in the size of the attention matrix as well as the\nattention computations based on a compression factor that depends on the kernel size and\nthe strides of the convolution. Memory compressed attention lets the model exchange the\ninformation globally across the input sequence as opposed to local attention. Computation and Memory Complexity For a block size of b, the computational\nand memory cost of self-attention in each block is O(b2). Given there are n/b blocks,\nthe computational and memory cost of local attention is O(b.n). For memory-compressed\nattention, applying a convolution with kernel size and strides of k, the computational and\nmemory cost of the attention mechanism reduces to O(n·n/k).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 48,
+   "page": 12,
+   "content": "Memory Block\n\n(a) 1-dimensional local attention",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 49,
+   "page": 12,
+   "content": "Memory Block\n\nQuery Block (b) 2-dimensional local attention\nFigure 3: Attention span in Image Transformer on a two-dimensional input.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 50,
+   "page": 12,
+   "content": "3.2.2 Image Transformer\n\nImage Transformer (Parmar et al., 2018), inspired by convolutional neural networks, restricts the receptive field of self-attention to only local neighborhoods. This helps the\nmodel scale up to process larger batch sizes while keeping the likelihood loss tractable. Besides the efficiency, adapting the notion of locality can be a desirable inductive bias for\nprocessing images. Image Transformer offers the encoder-decoder architecture, where the\nencoder generates a contextualized representation for every pixel-channel in the inputs and\nthe decoder autoregressively generates one channel per pixel at each time step. Localized Attention Span Limiting the receptive field to a local neighborhood (Parmar et al., 2018, 2019) addresses the issues with the computational and memory costs of\nrunning global self-attention on large inputs, but changing the neighborhood per query\nposition would prohibit packing the computations of the self-attention into two matrix multiplications.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 51,
+   "page": 12,
+   "content": "self-attention on large inputs, but changing the neighborhood per query\nposition would prohibit packing the computations of the self-attention into two matrix multiplications.\n\nTo avoid that, Image Transformer proposes partitioning the inputs into “query\nblocks” and their associated “memory blocks“, where for all queries from a single query\nblock, the model attends to the same memory block. There are two different schemes for\nchoosing query blocks and their associated memory block neighborhoods: 1-dimensional\nlocal attention and 2-dimensional local attention. Here we briefly explain these schemes in\nthe decoder case. For the 1-dimensional local attention, the image is flattened in the raster order 4 and\npartitioned into non-overlapping query blocks Q of length lq, and for each query block,\na memory block M is built from the same pixels in the Q as well as a fixed number of\npixels, lm, generated before the query pixel. In 2-dimensional local attention, pixels are\ngenerated in raster order. For the 2-dimensional local attention, the image is partitioned\ninto multiple non-overlapping rectangular query blocks of lengthlq =wq×hq. The memory",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 52,
+   "page": 12,
+   "content": "4. Given a 2D image as a grid of pixels, the horizontally left-to-right scanning of pixels, line-by-line, creates\n\na raster order.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 53,
+   "page": 13,
+   "content": "block extends the query block to the top, left hm andwm pixels and to the right wm pixels,\nso lm = (wq×qh) + 2× (hm +wm). The query pixel can attend to all other pixels. In\nthe 2-dimensional local attention, pixels in the image are generated one query block after\nanother. Generated blocks are in raster order, as well as generated pixels inside every block.\nComputational and Memory Complexity In Image Transformer, the attention matrix has the shape of lq×m, where lq is the chosen length for the query blocks and M is\nthe length of the memory block (which is in fact lq +lm). Given that memory blocks do not\noverlap, we have to computen×lq attention matrices. Thus the memory and computational\ncomplexity of Image Transformer isO(n·m).\nRestrictions Image Transformer, and in general restricting the context in the attention\nmechanism to a local neighborhood, can decrease the cost of memory and computation at\nthe price of losing the global receptive field. This can be an issue where global information\nis required to solve the task. Also, local-attention has quadratic complexity with respect to\nthe region length, thereby introducing an extra hyper-parameter in the trade-off between\nperformance and computational complexity.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 54,
+   "page": 13,
+   "content": "3.2.3 Set Transformer\n\nThe Set Transformer (Lee et al., 2019) adapts the Transformer model forset-input problems\n- that is, problems wherein the input is a set of features and the output is some function\nof this set (and is thereby invariant to the permutation, or ordering, of the input features). The Set Transformer leverages attention to capture interactions between elements of the\ninput set. Furthermore, it applies the idea of inducing points from the sparse Gaussian\nprocess literature to reduce the complexity of attention from quadratic to linear in the size\nof the input set. Problems involving sets of objects often have a permutation invariance property: the\ntarget value for the set is the same regardless of the order of the objects in the set. Zaheer\net al.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 55,
+   "page": 13,
+   "content": "involving sets of objects often have a permutation invariance property: the\ntarget value for the set is the same regardless of the order of the objects in the set. Zaheer\net al.\n\n(2017) proved that all permutation-invariant functions can be represented by the\nfollowing functional form:\nnetwork ({x1,...,x N}) =ρ (pool ({φ(x1),...,φ (xN)})),\nwhere the pooling function pool is a simple summation andφ andρ are continuous functions. This form can be interpreted as the composition of an encoder φ and decoder ρ (pool(·)). While this form is a universal approximator in the space of permutation-invariant functions,\nit is unclear how well such models fit tasks in practice. The Set Transformer proposes a\nsolution that can be viewed as an encoder and pooled decoder, but where, unlike the form\ngiven above, the encoder and decoder can attend to input elements individually and the\npooling function is parameterized. Attention Blocks The model introduces the following constructs: “Multihead Attention\nBlock” (MAB), “Set Attention Block” (SAB), “Induced Set Attention Block” (ISAB), and",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 56,
+   "page": 14,
+   "content": "“Pooling by Multihead Attention” (PMA). They are defined as follows. MAB(X, Y) := LayerNorm (H + rFF(H)),\nH := LayerNorm (X + MultiheadAttention(X,Y )),\nSAB(X) := MAB(X,X ),\nISABm(X) := MAB (X, MAB(Im,X )). PMAk(X) := MAB (Sk, rFF(X)). Here, X∈ RN×d representsN d-dimensional input/outputs stacked row-wise and rFF is a\nparameterized feed-forward layer that operates on each row of its input matrix separately. Im∈ Rm×d representsm trainable d-dimensional “inducing points” while Sk∈ Rk×d representk trainabled-dimensional “seed vectors” (with k set to 1 except when k> 1 correlated\noutputs are needed). The Set Transformer’s encoder is just N layers of either SAB or ISAB\n(with N often set to 2 in practice) while its decoder is given by:\nDecoder(X) := rFF (SAB (PMAk(X))). It is straightforward to see that both ISAB and SAB are permutation equivariant - in other\nwords, if the input is permuted in some way then the corresponding output of the block\nis permuted in exactly the same way.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 57,
+   "page": 14,
+   "content": "ISAB and SAB are permutation equivariant - in other\nwords, if the input is permuted in some way then the corresponding output of the block\nis permuted in exactly the same way.\n\nMeanwhile, the pooling layer PMA is permutation\ninvariant. Since functional composition, i.e. layering, preserves these properties, the Set\nTransformer encoder-decoder combination is permutation invariant. Efficiency We can understand the m inducing points Im learned in each ISAB layer as\na form of static model memory. In addition to reducing the O(Nn 2) complexity of the\nself-attending SAB layer toO(Nmn), a reduction particularly valuable when the input set\nis large, the inducing points effectively encode some global structure that helps explain its\ninputs. For example, in the problem of amortized clustering, where one attempts to learn\nto map an input set of points to the centers of clusters of points inside the set, the inducing\npoints learned could be appropriately distributed so that the encoder can effectively compare\nquery elements with each other implicitly via their proximity to the inducing points.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 58,
+   "page": 14,
+   "content": "learned could be appropriately distributed so that the encoder can effectively compare\nquery elements with each other implicitly via their proximity to the inducing points.\n\nThe trainable k seedsSk used in the pooling layer PMAk can be viewed as static model\nmemory in a similar light, reducing the memory and runtime complexity of the architecture.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 59,
+   "page": 14,
+   "content": "3.2.4 Sparse Transformer\n\nThe Sparse Transformer (Child et al., 2019) presents a simple initial attempt to reduce\nthe quadratic complexity of the standard self-attention mechanism. The key idea is to\nreduce the dense attention matrix to a sparse version by only computing attention on a\nsparse number of qi,kj pairs. Sparse Transformer employs fixed attention patterns which\nare defined by strides and local neighborhoods. Computation is factorized, wherein local\nand stride patterns are split amongst the heads.\nLocal Attention Heads Half of the heads in the Sparse Transformer are dedicated to\nlocal attention.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 60,
+   "page": 14,
+   "content": "Qi(K)⊤\n\nj ), if⌊j/N⌋ =⌊i/N⌋",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 61,
+   "page": 15,
+   "content": "(a) Transformer\n (b) Sparse Transformer\nFigure 4: Illustration of patterns of the attention matrix for dense self-attention in Transformers and sparse fixed attention in Sparse Transformers. Blue in the right diagram represents the local self-attention while green represents the strided component of the sparse\nattention.\nwhere Aij is the attention weight of qi,kj and⌊⌋ denote the floor operation. In this case,\nwe only compute the attention if ⌊j/N⌋ =⌊i/N⌋ (within the same block).\nStrided Attention Heads The other half of the heads are dedicated to fixed strided\npatterns. Concretely,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 62,
+   "page": 15,
+   "content": "Qi(K)⊤\n\nj ), if (i−j) mod N = 0",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 63,
+   "page": 15,
+   "content": "0 otherwise\n\nThe final result of the factorized sparse attention is visualized in Figure 4. We refer interested to (Yun et al., 2020) for some additional theoretical analysis about the expressiveness\nof the Sparse attention mechanism.\nParameter and Memory Complexity The modification in the self-attention mechanism does not alter the parameter costs of the model since the model still retains theQ,K,V\ntransforms from the original Transformer model. The memory complexity of the attention\nlayer is reduced fromO(n2) toO(n logn) .\nRestrictions The Sparse Transformer implementation requires custom GPU kernels to\nimplement a specific block-sparse variant of matrix-matrix-multiplication and cannot be\neasily implemented on other hardware such as TPUs.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 64,
+   "page": 15,
+   "content": "3.2.5 Axial Transformer\n\nAxial Transformer (Ho et al., 2019; Weissenborn et al., 2019) uses factorization in a simple\nyet effective setup for the self-attention mechanism to process large inputs that are organized\nas multidimensional tensors. Instead of applying attention to the flattened version of the",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 65,
+   "page": 16,
+   "content": "ColumnAttention\nQRow Attention\nFigure 5: Attention span in Axial Transformer on a two-dimensional input.\ninput, Axial Transformer simply applies multiple attentions, each along a single axis of\nthe input tensor. Each attention, in fact, mixes information along a particular axis, while\nkeeping information along other axes independent. Since the length of any single axis is\ntypically much smaller than the total number of elements, Axial Transformer significantly\nsaves computation and memory. Axial Transformer offers an encoder-decoder architecture. For the decoding, to be able\nto implement the causal mask, Axial Transformer combines axial attentions with shift operations. For instance, for a model on 2-dimensional tensors, pixels are generated in raster\norder and to do that, first, the model encodes all pixels through an unmasked row and\nunmasked column attention. Then, for each row, the model applies an unmasked row and\nmasked column attention to integrate the previously sampled rows.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 66,
+   "page": 16,
+   "content": "Then, for each row, the model applies an unmasked row and\nmasked column attention to integrate the previously sampled rows.\n\nFinally, the model shifts\nthe encoded representation up to make sure the conditioning information satisfies causality,\nand runs a masked row-attention to sample a new row in the image. An advantage of Axial Transformer over similar methods like Sparse Transformer is that\nwhile it provides the global receptive field, it is straightforward to implement and does not\nrequire a custom kernel for an efficient implementation. Computational and Memory Complexity In terms of memory and computational\ncomplexity, on a square image of size N, Axial Transformer performs the attention computation inO(n√n), which savesO(√n) over normal self-attention. For instance, with on\nsquare image with N pixels, organized in a b×b grid, Axial Transformer runs b attention\nsequences of length b, which is of complexity O(b.b2). In a more general case, for a ddimensional tensor of shape N =N 1/d×...×N 1/d, Axial Transformer saves aO(N (d−1)/d)\nfactor of resources over standard self-attention.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 67,
+   "page": 16,
+   "content": "3.2.6 Longformer\n\nLongformer (Beltagy et al., 2020) is a variant of Sparse Transformer. Its key distinction\ncompared to Sparse Transformer is “Dilated Sliding Windows”, which can enable better\nlong-range coverage without sacrificing sparsity. This is achieved by increasing the receptive",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 68,
+   "page": 17,
+   "content": "fields by having gaps in the attention patterns. The Longformer also gradually increases the\nreceptive field as the model goes deeper, dedicating lower levels for modeling local patterns\nand upper levels for modeling global patterns.\nGlobal Attention For classification tasks, Longformer adopts global memory tokens that\nhave access to all input sequences.\nParameter and Memory Complexity The complexity of the model is reduced from\nO(n2) to O(nk) where k is the size of the window. When using global attention, the\nLongformer creates another set of query-key-value projections for this global attention,\ndoubling the cost of the parameters at the attention layer.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 69,
+   "page": 17,
+   "content": "3.2.7 Extended Transformer Construction (ETC)\n\nThe ETC model (Ainslie et al., 2020) is another variation in the Sparse Transformer family.\nIt introduces a new global-local attention mechanism. There are four components to this\nnew attention mechanism, namely (1) global-to-global (g2g), global-to-local (g2l), localto-global (l2g) and local-to-local (l2l). Aside from the original input to the model, ETC\nintroduces ng auxiliary tokens as a prefix to the original input sequence. These tokens are\nregarded as global tokens and take part in global-to-∗ and∗-to-global attention. The localto-local component acts as the local attention with a fixed radius of k. Overall, ETC is\nquite similar to Longformer in the way it introduces global auxiliary tokens. These tokens\nare trainable parameters and can be interpreted as a form of model memory that pools\nacross the sequence to collect global sequence information.\nMemory and Parameter Complexity The memory complexity of the ETC model is\nO(n2\ng +ngN), where ng is the number of global tokens and N is the input sequence length.\nRestrictions Intuitively, it is easy to observe that ETC cannot be used for auto-regressive\ndecoding. This is because we are not able to compute causal masks because of the global\nattention.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 70,
+   "page": 17,
+   "content": "3.2.8 BigBird\n\nThe BigBird model (Zaheer et al., 2020) is another Transformer for modeling longer sequences and is primarily built on top of ETC (Ainslie et al., 2020). The Big Bird model\nis comprised of several key components, namely (1) global tokens, (2) random attention\n(queries attend to random keys), and (3) fixed patterns (local sliding windows).\nGlobal Attention Fundamentally, the idea of using global model memory can be traced\nall the way back to Longformer/ETC and Set Transformer model. Notably, the global model\nmemory in Big Bird is extended to contain tokens within the sequence, instead of simply\nparameterized model memory. The authors call this the ‘internal transformer construction\n(ITC)’ in which a subset of indices is selected as global tokens. This can be interpreted as\na model-memory-based approach.\nSliding Window Attention The window-ed attention was first proposed in early localbased attention models (Image Transformer, Compressed Attention and/or Sparse Trans-",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 71,
+   "page": 18,
+   "content": "former). In BigBird, each query attends to w/2 tokens to the left and w/2 tokens to the\nright. This corresponds to a fixed pattern (FP) approach.\nRandom Attention Finally, each query attends tor random keys. This pattern is fixed.\nMemory and Parameter Complexity The memory complexity of the self-attention\nis linear, i.e., O(n). The BigBird model does not introduce new parameters beyond the\nTransformer model.\nRestrictions Similar to ETC, the BigBird model cannot be used to autoregressively\ndecode. Hence, qualifying it as an encoder-only model.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 72,
+   "page": 18,
+   "content": "3.2.9 Routing Transformer\n\nThe Routing Transformer (Roy et al., 2020) is a content-based sparse attention mechanism.\nIt proposes a clustering-based attention mechanism that learns the attention sparsity in\na data driven fashion. The first step is to project Q and K into a routing matrix R of\ndimensions n×d.\nR =QWR +KWR (1)\nwhere WR is a d×d orthonormal projection matrix.\nk-means Clustering TheR matrix undergoesk-means clustering with a series of parameterized cluster centroidsu1,u 2··· ck. The k-means in Routing Transformer is trained in an\nonline fashion. To ensure a similar number of tokens in each cluster, the model initializes√n clusters, computes each token’s distance against the cluster centroid, and takes an equal\ntop-k for each centroid. Since the cluster centroids are trainable parameters, this is also\nreminiscent of the all-attention layer proposed by (Sukhbaatar et al., 2019b).\nRouting Strategy The routing strategy is then defined as:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 73,
+   "page": 18,
+   "content": "X′\n\ni =\n∑\nj∈Ci,j≤i\nAijVj (2)\nwhere Ci is the cluster that vector Ri is assigned to. In other words, the token at i only\nattends to tokens in the same cluster.\nMemory and Parameter Complexity The Routing Transformer introduces additional\nparameters in the clustering mechanism, namely k×d centroid vectors and aWr projection\nmatrix. The memory complexity is O(n1.5).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 74,
+   "page": 18,
+   "content": "3.2.10 Reformer\n\nReformer (Kitaev et al., 2020) is another efficient attention model based on locality sensitive\nhashing (LSH). Reformer also introduces reversible Transformer layers, which contribute to\nfurther reducing its memory footprint.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 75,
+   "page": 19,
+   "content": "LSH Attention The LSH attention introduces parameter-sharing between query and\nkeys. It hashes the query-keys into buckets using a random-projection based hashing function. The key idea is that nearby vectors should obtain a similar hash while distant vectors\nshould not, hence being termed as ‘locality sensitive’. To perform hashing, a random matrix\nR∈ Rk×b/2 is first introduced. Next, The hashing function is defined as:\nh(x) = arg max([xR;−xR]) (3)\nwhere [; ] is the concatenation of two vectors. For all queries, attention is computed if and\nonly if the query and key hashes match, i.e., h(qi) = h(kj). In other words, attention is\ncomputed amongst query and keys if they fall in the same hash bucket. In order to maintain\ncausal masking, Reformer assigns and maintains a position index for every query and key. It is therefore able to compare if each query key comparison is auto-regressively valid.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 76,
+   "page": 19,
+   "content": "It is therefore able to compare if each query key comparison is auto-regressively valid.\n\nMemory Efficiency with LSH Attention The key idea behind LSH attention is to\nclassify tokens into buckets and then process them bucket by bucket in a chunked fashion. To this end, queries are first sorted by bucket number and then by sequence order within\nthe same bucket. During computation, tokens only attend to the same bucket in its own\nchunk and previous chunk. The chunking and sorted bucketing techniques help to improve\nthe overall efficiency of the Reformer model. Parameter and Memory Complexity The memory complexity of Reformer isO(n logn). In terms of parameter costs, Reformer shares queries and keys, which reduces the cost of\nthe QKV transforms by a third. The random projections are not trainable parameters\nand hence do not incur parameter costs. Overall, Reformer has fewer parameters than\nvanilla Transformers. The reversible layers in Reformer also reduce the memory consumption during training by enabling activations to be reconstructed from the next layer’s.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 77,
+   "page": 19,
+   "content": "The reversible layers in Reformer also reduce the memory consumption during training by enabling activations to be reconstructed from the next layer’s.\n\nThis\nreduces memory cost since this eliminates the need to store activations for all layers during\nbackpropagation.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 78,
+   "page": 19,
+   "content": "3.2.11 Sinkhorn Transformers\n\nThis section introduces the Sparse Sinkhorn Transformer (Tay et al., 2020b). The Sinkhorn\nTransformer belongs to the family of learned patterns. This model is a chunked/blocked\nmodel that learns sparse patterns by re-sorting the input key and values in a block-wise\nfashion and then applying local block-based attention.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 79,
+   "page": 19,
+   "content": "Aij =\n\n{\n(QiψS(K)⊤\nj ), if⌊j/N⌋ =⌊i/N⌋",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 80,
+   "page": 19,
+   "content": "0 otherwise\n\nwhere ψS applies a sorting operator on the sequence length dimension.\nSorting Network The sorting operator is parameterized by a meta sorting network. Let\nX be the input sequence of dimension N×d.\nψS(X) =φS(FS(BlockSum(X))) BlockShape(X) (4)\nwhereFS(.) is a parameterized function such as a two layer feed-forward network with ReLU\nactivation. The output of FS(.) is a tensor of nB×nB. The BlockSum function learns the",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 81,
+   "page": 20,
+   "content": "sum embeddings of local blocks. The BlockShape function reshapes the input tensor into\nRN×d→ RnB×b×d. Here, we note that N =nB×b, where b is the size of the block and nB\nis the number of total blocks.\nSinkhorn Sorting φ is the Sinkhorn balancing operator (Sinkhorn, 1964; Adams and\nZemel, 2011) which converts the nB×nB matrix into a soft permutation matrix. Specifically, a series of row- and column-wise normalizations are applied on the matrix output of\nFSBlockSum(X). For the sake of brevity, we do not delve into details of this operation.\nFurther details can be found at Adams and Zemel (2011); Tay et al. (2020b).\nParameter and Memory Complexity The memory complexity of the Sinkhorn Transformer isO(b2) whereb is the block size andb = N",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 82,
+   "page": 20,
+   "content": "Nb\n\n. Additional parameter costs are incurred\nfrom the meta sorting networkFS(.). The number of additional parameters is therefore 2d2\nwhen a two layer ReLU network is used as the sorting network.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 83,
+   "page": 20,
+   "content": "3.2.12 Linformer\n\nLinformer (Wang et al., 2020c) is an efficient Transformer based on the idea of low-rank\nself-attention.\nLow-Rank Projections on Length Dimensions Linformer projects the N×d dimensional keys and values tok×d dimensions using additional projection layers. Note that this\nis a reduction on the length dimension instead of the key and value dimensions. This can\nGiven the newly projected keys (K′) and values (V′), theQK′ matrix is now (N×k) dimensions instead of (N×N). The attention matrix Softmax(QK′) multiplies withV′∈ Rk×d to\nresult in an output tensor of dimensions N×d. To some extent, Linformer is reminiscent of\ndepth-wise convolutions (Kaiser et al., 2017). A projection on the length dimension causes\nmixing of sequence information (dimension-wise) in a single transformation. Hence, it is\nnon-trivial to maintain causal masking and/or prevent mixing of past and future information when computing attention scores. The formulation of Linformer (for each attention\nhead) can be expressed as:\nSoftmax ( 1√dk\nXWQ\ni (EiXWK\ni ))·FiXWV\ni (5)\nwhereWQ,K,V are the default linear transformation of X into queries (as per vanilla Transformer) and Ei,Fi are additional k×N projection of the key and values into k×d tensors.\nParameter and Memory Complexity The memory complexity of Linformer is O(n).\nThere is only a minimal parameter costs of the Linformer due to the extra N×k length\nprojections. If k is sufficiently small, there is negligible parameter costs incurred.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 84,
+   "page": 20,
+   "content": "3.2.13 Performer\n\nThe Performer (Choromanski et al., 2020a,b) model is characterized by its Generalized\nAttention mechanism and its usage of random Kernels.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 85,
+   "page": 21,
+   "content": "Generalized Attention The generalized attention entangles Qi,Kj with a kernel function K. The attention matrix in Performer is computed via:\nA = [g(Q⊤\ni )K(Q⊤\ni K⊤\nj )h(K⊤\nj )] (6)\nwhere K(.) is a kernel function that maps d×d to a scalar value R and g,h are functions\nthat map d to a scalar value R.\nFast Attention via Orthogonal Random Features (FAVOR) The above computation is still quadratic in complexity. Hence, the Performer leverages approximation tricks to\navoid storing and computing the N×N attention matrix. It leverages orthogonal random\nfeatures (ORF) for doing so. The final attention output Y of the Performer is described as\nfollows:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 86,
+   "page": 21,
+   "content": "Y = D̂−1(Q′((K′)⊤V )) (7)\n\nwhere D̂ = diag(Q′((K′)⊤1N)), Q′ = DQφ(Q⊤)⊤, and K′ = DKφ(K⊤)⊤. Note that\nDQ =g(Q⊤\ni ),DK =h(K⊤\ni ). The function φ(x) is defined as:\nφ(X) = c√",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 87,
+   "page": 21,
+   "content": "M\n\nf(Wx +b)⊤ (8)\nwherec> 0 is a constant, W∈ RM×d is a random feature matrix and M is the dimensionality of this matrix that controls the number of random features. We are able to see that\nwe do not explicitly compute A =QK⊤ and hence avoid paying the N 2 cost. For rigorous\ntheoretical analysis and further details, we refer interested readers to (Choromanski et al.,\n2020a).\nParameter/Memory Complexity and Compute Costs The complexity of the bidirectional FAVOR algorithm isO(Md +Nd +MN ) where M is the dimensionality of the\nrandom features. It is worth noting that the unidirectional variations cannot be causally\nmasked in an efficient linear-time fashion. As such, during training, running unidirectional\n(causal) implementation of kernel-based attention on an autoregressive task can be several\ntimes slower than vanilla Transformer during parallelized training due to the need to do a\nleft to right pass (i.e., scan operation) in similar spirit to Recurrent neural networks. Since\nmany autoregressive tasks trained via parallelization and teacher forcing, this makes training\nPerformer on a generative task prohibitively slow. In order for KV to be causally masked\nefficiently, one would have to manifest the d×d KV matrix at every time step - recovering\na quadratic complexity model. We feel this is one of the intricate points that highlight how\nefficient memory complexity might not equate a faster or more efficient model in practice.\nWe highlight that this only happens during autoregressive training. The inference-time for\nincremental decoding, however, would benefit from a speed up.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 88,
+   "page": 21,
+   "content": "3.2.14 Linear Transformer\n\nThe Linear Transformer (Katharopoulos et al., 2020) improves the complexity of selfattention from quadratic to linear by using a kernel-based formulation of self-attention and\nthe associative property of matrix products. Furthermore, it reduces attention with causal",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 89,
+   "page": 22,
+   "content": "masking (which is used in auto-regressive decoding) to a linear-time, constant memory recurrent neural network (RNN). The model has been shown to improve inference speeds up\nto three orders of magnitude without much loss in predictive performance. Linear Transformers are similar to Performers with the exception of the kernel function and therefore\nalso suffer from the same drawbacks (unable to be parallelized across the time dimension\nduring training in an autoregressive teacher forced setting).\nThe method rests on the simple but powerful observation that the accumulated value",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 90,
+   "page": 22,
+   "content": "V′\n\ni for the query Qi in position i can be written as:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 91,
+   "page": 22,
+   "content": "V′\n\ni =\n∑p\nj=1 sim(Qi,Kj)Vj\n∑p\nj=1 sim(Qi,Kj) .\nHere, p = N in full, unmasked attention and p = i in the case of causal masking. Now,\nin usual softmax attention, sim(q,k ) = exp\n(\nqTk√\nd\n)\n. Linear Transformer, however, expresses\nthe similarity as a kernel function. That is, sim( q,k ) := φ(q)Tφ(k), where φ is a, possibly\nhigh-dimensional, feature map. With this choice, we can rewrite V′\ni as:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 92,
+   "page": 22,
+   "content": "V′\n\ni = φ(Qi)TSp\nφ(Qi)TZp\n,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 93,
+   "page": 22,
+   "content": "Sp :=\n\np∑\nj=1\nφ(Kj)VT\nj ,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 94,
+   "page": 22,
+   "content": "Zp :=\n\np∑\nj=1\nφ(Kj).\nFor unmasked attention, since p = N we only need to compute SN and ZN once and we\nreuse them for the computation at every position 0 ≤i≤N. For causal attention, the Si’s\nand Zi’s can be viewed as states of an RNN that are updated by the following recurrence\nrelations:\nSi =Si−1 +φ(Ki)VT\ni ,\nZi =Zi−1 +φ(Ki)\nwith initial condition S0 = Z0 = 0. If the dimension of the key, query, and values are\nall d and the cost to compute φ isO(c), then the overall run-time complexity of Linear\nTransformer isO(Ncd). The authors choose\nφ(x) = elu(x) + 1,\nwhere elu(·) denotes the exponential linear unit (Clevert et al., 2015). With this choice of\nfeature map, c =d and the end-to-end complexity of the model is O(Nd 2).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 95,
+   "page": 22,
+   "content": "3.2.15 Synthesizers\n\nSynthesizer models (Tay et al., 2020a) are an attempt to study and investigate the true importance of conditioning within the self-attention mechanism and are also the first attempts",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 96,
+   "page": 23,
+   "content": "at unconditional token-mixing. In Tay et al. (2020a), the authors study a synthetic selfattention module in which attention weights are approximated instead of being computed\nby pairwise dot products. Synthesizers are only implicitly related to efficient Transformers and can be considered more as a MLP-Mixer (Tolstikhin et al., 2021). However, the\nfactorized variants can be considered a low-rank efficient Transformer model.\nDense Synthesizers In the Dense Synthesizer, each token xi is projected to a vector\nof length N using a two-layered non-linear feed-forward network. The computation of the\nattention matrix A is described as:\nA =W2(σR(W1(X) +b)) +b (9)\nwhere X ∈ RN×d is the input sequence, W2 ∈ Rd×N,W 1 ∈ Rd×d, and σR is the ReLU\nactivation function. Given A, the output of the Synthetic Dense function is computed as:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 97,
+   "page": 23,
+   "content": "Y = Softmax(A)G(X). (10)\n\nwhere G(X) is another parameterized function RN×d→ RN×d.\nRandom Synthesizers Another variant of the Synthesizer model uses random matrices\nfor A. In this case, the output can be expressed by:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 98,
+   "page": 23,
+   "content": "Y = Softmax(R)G(X). (11)\n\nwhere R∈ RN×N is a trainable and/or non-trainable matrix. In Tay et al. (2020a), the\nauthors show that Random Synthesizers achieve competitive performance.\nFactorized Variants The Dense and Random Synthesizers also come with factorized\nvariants that consider a low-rank structure of the attention matrix. For factorized random\nSynthesizer can be written as:",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 99,
+   "page": 23,
+   "content": "2 )G(X). (12)\n\nwhere R1,R 2 ∈ RN×k. On the other hand, the Dense Synthesizer can be factorized as\nfollows:\nA =HB(B)∗HC(C) where B,C =FB(Xi),FC(Xi), (13)\nwhere FB(.) projects onto b dimensions and FC(.) projects Xi onto c dimensions with\nc×b =N. HB,HC are tile and repeat functions respectively.\nParameter and Memory Complexity For Random Synthesizers that adopt a nontrainableR, there is no need to storeN 2 activations at this layer. For the trainable Random\nSynthesizer, the memory complexity and parameter complexity remains as N 2. However,\nthere is no need to computeN 2 dot products, reducing the computational costs significantly.\nThe Factorized Random Synthesizers reduce the parameter costs to 2( N×k).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 100,
+   "page": 23,
+   "content": "3.2.16 Transformer-XL\n\nThe Transformer-XL model (Dai et al., 2019) relies on segment-based recurrence. Segmentbased recurrence can be considered an orthogonal approach to the other techniques discussed\nsince it does not explicitly sparsify the dense self-attention matrix. Instead, it connects\nadjacent blocks with a recurrent mechanism.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 101,
+   "page": 24,
+   "content": "Segment Recurrence The recurrent mechanism in Transformer-XL is described as:\nh̃n−1\nτ +1 = [SG(hn−1\nτ )⊙ hn−1\nτ +1] (14)\nqn\nτ +1,kn\nτ +1,vn\nτ +1 = hn−1\nτ +1W⊤\nq , h̃n−1\nτ +1W⊤\nk , h̃n−1\nτ +1W⊤\nv (15)\nhn\nτ +1 = Transformer(qn\nτ +1,kn\nτ +1,vn\nτ +1) (16)\nwhere SG() is the stop gradient function,⊙ is the concatenation of two sequences along the\nlength dimension. Notably, the keys and values are conditioned on the previous sequence\nlength h̃n−1\nτ +1 instead of hn−1\nτ +1\nRelative Positional Encodings Transformer-XL introduces novel relative position encodings. In this scheme, absolute positional encodings are not added to the content embeddings. Instead, they are only considered while computing attention weights where they\ncan be replaced with relative position encodings. Since the relative position encodings are\nnot directly relevant to the efficiency of the model, we refer interested readers to Dai et al.\n(2019) for more details.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 102,
+   "page": 24,
+   "content": "3.2.17 Compressive Transformers\n\nCompressive Transformers (Rae et al., 2020) are a natural extension of the Transformer-XL\nmodel. The key idea behind the Compressive Transformer is to maintain a fine-grained\nmemory of past segment activations. This is unlike Transformer-XL, which discards past\nactivations as it moves across segments.\nModel Memory The Compressive Transformer is characterized by a dual model memory\nsystem - a primary model memory and a secondary compressed model memory. It maintains\na model memory with nm memory slots and ncm compressive memory slots. Whenever the\nmodel accepts a new input segment, the oldestns activations in the primary model memory\nare moved to the compressed model memory where a compression function is applied.\nCompression These memories are compressed with a variety of compression functions\nsuch as (1) mean/max pooling (2) 1D convolutions, (3) dilated convolutions, and (4) most\nused (e.g., sorted by usage of attention).\nMemory Reconstruction In order to better retain memories over long sequences, the\nCompressive Transformer implements an auto-encoding loss that learns to reconstruct the\noriginal memory from its compressed version, i.e., Lae =||old mem−g(new cm(i))|| where\ng(.) : R\nns\nc×d→ Rns×d is a parameterized function. A second attention reconstruction is a\nlossy re-construct that attempts to reconstruct the attention over model memory instead\nof the lossless reconstruction of the model memory itself.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 103,
+   "page": 24,
+   "content": "3.2.18 Sparse Models\n\nIn this section we describe the family of Sparse models. Sparse models typically achieve a\nhigh parameter to FLOP ratio by sparsely activating a subset of parameters or activations.\nIt is good to note that while most of the works within the scope of this survey deals with\nefficient attention, the scope of sparse models goes beyond the attention module and is\ngenerally applied more frequently to the feed forward layers (Lepikhin et al., 2020; Fedus",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 104,
+   "page": 25,
+   "content": "et al., 2021). In this section, we discuss the prime variant for Sparse models, i.e., the\nMixture-of-Experts based Sparse models which includes models such as GShard (Lepikhin\net al., 2020), Switch Transformer (Fedus et al., 2021) and GLaM (Du et al., 2021).\nMixture-of-Experts The key idea behind MoE is to route token xi to a set of selected\nexperts determined by a routing function. The routing function typically computed a linear\ncombination over experts using the softmax function and can be interpreted as a form\nof gating mechanism. The top-k gate values are then selected for each token xi and the\nfinal output of that layer is determined by a linear combination of selected top-k experts.\nThis MoE layer remains foundational and fundamental to many MoE architectures, with\nthe exception of certain implementation details. For example, Switch uses a top-1 routing\nstrategy while GShard uses a group-level top-2 gating.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 105,
+   "page": 25,
+   "content": "4. Discussion\n\nThis section explores the state of research pertaining to this class of efficient models.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 106,
+   "page": 25,
+   "content": "4.1 On Evaluation\n\nWhile the field is bustling with new Transformer models, there is not an easy way to compare\nthese models side by side. Many research papers select their own benchmarks to showcase\nthe abilities of the proposed model. This is also coupled with different hyperparameter settings like model sizes and configurations which can make it difficult to correctly attribute\nthe reason for the performance gains. Moreover, some papers conflate this with pretraining (Devlin et al., 2018) which makes it even harder to distinguish the relative performance\nof these different models. It is still a mystery to which fundamental efficient Transformer\nblock one should consider using. On one hand, there are multiple models that focus on generative modeling, showcasing\nthe ability of the proposed Transformer unit on auto-regressive modeling of sequences.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 107,
+   "page": 25,
+   "content": "On one hand, there are multiple models that focus on generative modeling, showcasing\nthe ability of the proposed Transformer unit on auto-regressive modeling of sequences.\n\nTo\nthis end, Sparse Transformers (Child et al., 2019), Adaptive Transformers (Correia et al.,\n2019), Routing Transformers (Roy et al., 2020) and Reformers (Kitaev et al., 2020) are\nmainly focused on generative modeling tasks. These benchmarks typically involve language\nmodeling and/or pixel-wise image generation on datasets such as wikitext (Merity et al.,\n2017), and/or ImageNet (Deng et al., 2009) / CIFAR (Krizhevsky et al., 2009). Models\nthat use segment based recurrence such as Transformer-XL and Compressive Transformers\nare also focused on long-range language modeling tasks such as PG-19. On one hand, a collection of models is mainly focused on encoding-only tasks such as\nquestion answering, reading comprehension and or selections from the GLUE benchmark. For example, the ETC model (Ainslie et al., 2020) only runs experiments on question answering benchmarks such as NaturalQuestions (Kwiatkowski et al., 2019) or TriviaQA (Joshi\net al., 2017).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 108,
+   "page": 25,
+   "content": "the ETC model (Ainslie et al., 2020) only runs experiments on question answering benchmarks such as NaturalQuestions (Kwiatkowski et al., 2019) or TriviaQA (Joshi\net al., 2017).\n\nOn the other hand, the Linformer (Wang et al., 2020c) focuses on subsets of\nthe GLUE (Wang et al., 2018) benchmark. This split is very natural and intuitive, since\nmodels like ETC and Linformer cannot be used in an auto-regressive fashion. This exacerbates the challenges associated with comparing these encoder-only models with the other\nmodels.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 109,
+   "page": 26,
+   "content": "There are models that focus on a balance of both. Longformer (Beltagy et al., 2020)\ntries to balance this by running benchmarks on both generative modeling and encoder-only\ntasks. The Sinkhorn Transformer (Tay et al., 2020b) compares on both generative modeling\ntasks as well as encoding only tasks.\nAdditionally, it is also worth noting that, although Seq2Seq machine translation (MT)\nwas one of the problems that popularized Transformer models, not many of these efficient\nTransformer models are evaluated on MT tasks. This is likely because sequence lengths in\nMT are not long enough to warrant the usage of these models.\nWhile generative modeling, GLUE tasks and/or question answering appear to be the\ncommon evaluation benchmarks adopted by many of these tasks, there are several niche\nbenchmarks that a small isolated number of papers choose to evaluate on. For starters,\nthe Performer model (Choromanski et al., 2020a) evaluates on masked language modeling\non proteins, deviating from serious head-on comparisons with other efficient Transformer\nmodels. The Linear Transformer (Katharopoulos et al., 2020) also evaluates on speech\nrecognition, which is a rare benchmark amongst this group of papers.\nThere have been recent attempts to unify evaluation on Efficient Transformers, namely\nLong Range Arena, i.e., LRA, (Tay et al., 2021a) that benchmarked 10 different xformer\nvariants on long range modeling tasks. It is good to note that LRA was designed for evaluating Transformers in encoder-only mode and do not consider generative (or autoregressive\ntasks) that require causal masking.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 110,
+   "page": 26,
+   "content": "4.2 On Model Design Trends\n\nWhen matching our broad categorization against the timeline of the introduction of these\nmodels, we are able to see the trend that the community is taking towards designing efficient\nTransformer models. Early work in this area has primarilyy been focused on more intuitive\nand simple approaches such as fixed patterns. To this end, most early work in this area is\nbased on block/local patterns such as Image Transformer (Parmar et al., 2018), Compressed\nAttention (Liu et al., 2018), Blockwise Transformer (Qiu et al., 2019) or the local windows\nin Sparse Transformer (Child et al., 2019). The paradigm of factorizing various fixed patterns was first introduced in Child et al. (2019) and CCNet (Huang et al., 2019). Around this same time, we start to observe early\ntraces of model-memory-based approaches from both the inducing point methods in the Set\nTransformer (Lee et al., 2019) or global nodes in the Star Transformer (Guo et al., 2019a)\nmodel.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 111,
+   "page": 26,
+   "content": "of model-memory-based approaches from both the inducing point methods in the Set\nTransformer (Lee et al., 2019) or global nodes in the Star Transformer (Guo et al., 2019a)\nmodel.\n\nWe observe the next wave of models comes in the form of learnable sparsity patterns. Reformer (Kitaev et al., 2020) and Routing Transformers (Roy et al., 2020) are very similar\nin the sense that they are models that learn to cluster/bucket tokens before performing\nattention. The key difference is the means to the end whereby Reformer uses a hashing\nfunction while the Routing Transformer uses online k-means for cluster assignment. In\nparallel, Sinkhorn Transformers (Tay et al., 2020b) are also based on the idea of sorting,\nalbeit at the block level. These three models largely follow a similar paradigm of re-arranging\nsequences for efficient computation of attention scores. Next, we then observe several extensions that are largely built off the Sparse Transformer paradigm. The ETC (Ainslie et al., 2020) and Longformer (Beltagy et al., 2020)",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 112,
+   "page": 27,
+   "content": "models are very similar ideas that are fundamentally Sparse Transformer extensions. These\nmodels incorporate the notion of a global model memory, which is reminiscent of the Set\nTransformer’s inducing point method or the global model memory of the Star Transformer. Modifications to strides, such as using dilated windows was also proposed in the Longformer\nwork. The most recent wave of models we’ve been seeing is models that are based on low-rank\napproximation or kernel methods, e.g., models such as Low-Rank Transformer (Winata\net al., 2020), Linformer (Wang et al., 2020c), Performer (Choromanski et al., 2020a) and/or\nLinear Transformers (Katharopoulos et al., 2020). Although due to the state of evaluation\nand the high parallelism of research, it is quite unclear if this low-rank or kernel paradigm\nis actually better than the learnable pattern (LP) or model memory based efficient Transformer models.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 113,
+   "page": 27,
+   "content": "of research, it is quite unclear if this low-rank or kernel paradigm\nis actually better than the learnable pattern (LP) or model memory based efficient Transformer models.\n\nMore recently, there have been more models that propose a two-pronged or two-step\nattention mechanism combining models from different techniques. The Long Short Transformer (Zhu et al., 2021) is a dynamic form of Linformer combined with Fixed Pattern attention mechanisms. On the other hand, models like Poolingformer also explicitly construct\na two-level attention mechanism with techniques reminiscent of memory-based approaches\nand local attention. Scatter Brain is a new work (Chen et al., 2021) attempts to unify\nsparse (fixed pattern) attention with low-rank attention. Two stage attention mechanisms\nare also proposed by Luna (Ma et al., 2021)\nOn the side, it is important to note that the recurrent based models (Transformer-\nXL and Compressive Transformers) seem to operate orthogonally and are not as directly\ncomparable to the other models.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 114,
+   "page": 27,
+   "content": "to note that the recurrent based models (Transformer-\nXL and Compressive Transformers) seem to operate orthogonally and are not as directly\ncomparable to the other models.\n\nWe also observe that Sparse models (Lepikhin et al., 2020;\nFedus et al., 2021) that are not only applicable to attention modules, are also recently\nemerging and becoming more popular and have demonstrated considerable success in the\nrecent months (Du et al., 2021).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 115,
+   "page": 27,
+   "content": "4.3 Brief Discussion on Orthogonal Efficiency Efforts\n\nWhile this paper is mainly focused on (1) the computational and memory complexity of\nthe self-attention module and (2) sparsity and adaptive computation, we briefly summarize\nseveral orthogonal efforts that may also contribute to model efficiency, scalability, and\noverall usability of Transformer models.\n• Weight Sharing - Sharing parameters of the Transformer models would help in\nreducing overall model size. The Universal Transformers (Dehghani et al., 2018) tie\nattention and transition weights across layers. Similarly, Albert (Lan et al., 2019)\ndoes the same parameter sharing across layers. On the other hand, the Quaternion\nTransformer (Tay et al., 2019) proposes a weight sharing scheme inspired by Hamilton\nproducts that locally shares the components in the linear transformation layers.\n• Quantization / Mixed Precision - Learning mixed precision models has the potential to improve memory costs. Q-BERT (Shen et al., 2020) is a model that quantizes\nTransformer models to ultra-low precision. Meanwhile mixed precision training (Ott\net al., 2019) is a highly popular technique to reduced the memory costs of training\nTransformers. Fan et al. (2020) applies Quantization Aware training to Transformer\nmodels.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 116,
+   "page": 28,
+   "content": "• Inference-time Efficiency and Network Pruning - Multiple research directions\nexplore improving the Transformer efficiency at inference time. One prime example\nis network model. An example is to prune attention heads during inference (Voita\net al., 2019; Michel et al., 2019). This has shown to have minimal degradation of\nperformance on downstream tasks. On the other hand, Lagunas et al. (2021) proposes\na “block” pruning approach which can make a Transformer 2.4x faster with little loss\nin predictive performance on language tasks. Another line of work involved fast exit\nduring inference which allows us to exit compute if the model is confident of its\npredictions (Schuster et al., 2021).\n• Knowledge Distillation - Knowledge distillation (KD) (Hinton et al., 2015) has\nbeen a useful technique for transfering the knowledge learned from a larger teacher\nmodel to a smaller student model. The smaller model can then be efficiently deployed\ninto production. There have been many attempts to distill large Transformer models.\nFor example, DistilBERT (Sanh et al., 2019), task-specific distillation (Tang et al.,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 117,
+   "page": 28,
+   "content": "2019) and TinyBERT (Jiao et al., 2019).\n\n• Neural Architecture Search (NAS) - Searching for more efficient Transformer\narchitectures is also a common strategy. Guo et al. (2019b) proposed Neural Architecture Transformer (NAT), using NAS to search for more compact and efficient\nTransformers by removing redundant operations. Wang et al. (2020a) proposed HAT\n(Hardware-aware Transformers), a method that leverages NAS and uses hardware\nefficiency feedback as a reward signal.\n• Task Adapters - This line of research has been primarily focused on the problem\nof fine-tuning large Transformer on T tasks and aiming to reuse parameters across\na variety of tasks. The key idea is that task adapters (Houlsby et al., 2019) enable\nreuse of parameters across tasks and reuse the need of serving T models in production\n- resulting in overall parameter savings.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 118,
+   "page": 28,
+   "content": "is that task adapters (Houlsby et al., 2019) enable\nreuse of parameters across tasks and reuse the need of serving T models in production\n- resulting in overall parameter savings.\n\nA modest number of models have been\nproposed, such as PALS (Stickland and Murray, 2019), MAD-X (Pfeiffer et al., 2020)\nand HyperGrid (Tay et al., 2020c).\n• Alternative Architectures - A considerable amount of effort have gone into designing Transformer alternatives. Amongst the many alternatives considered, a prominent line of emerging research belongs to the family of MLP Mixers (Tolstikhin et al.,\n2021). Different mixing operations have been proposed, such as the G-MLP (Liu et al.,\n2021a), FNet (Lee-Thorp et al., 2021). Synthesizers (Tay et al., 2020a), although commonly referred to as an efficient attention method, is also an early manifestation of the\nmixer line of work, as the random matrices similarly act as an unconditioned mixing\noperation. A recent promising line of work, based on Structured State Spaces (Gu\net al., 2021) also demonstrated very promising results on long range modeling.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 119,
+   "page": 28,
+   "content": "A recent promising line of work, based on Structured State Spaces (Gu\net al., 2021) also demonstrated very promising results on long range modeling.\n\nLastly,\nconvolutional models are generally more efficient than Transformers since convolutional kernels operate on a fixed, small local neighborhood around the input token. Tay et al. (2021b) shows that, when pre-trained, these more efficient convolutional\nmodels can sometimes match the predictive performance of Transformer ones.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 120,
+   "page": 29,
+   "content": "4.4 A Retrospective on the Past Year and Future Research Directions\n\nWith our timely V2 update of this survey (updated December 2021), we present retrospective thoughts about how the field has evolved over the past year or so. From the time of\nlast update, it is undeniable that more xformer variants have emerged to offer more efficient\nalternatives for vanilla Transformers. Notably, examples of these include Nyströmformer (Xiong et al., 2021b), Perceiver (Jaegle et al., 2021), RFA (Peng et al., 2021), Luna (Ma et al., 2021) and Long Short Transformer (Zhu et al., 2021). There were also other notable models that sprung up around\nthe time when this manuscript was published and narrowly missed the inclusion in the first\nedition (e.g., Funnel Transformer (Dai et al., 2020)). Amongst all the new xformer variants,\nit is good to note that most do not stray away from the fundamental concepts presented\nin the first version.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 121,
+   "page": 29,
+   "content": "Amongst all the new xformer variants,\nit is good to note that most do not stray away from the fundamental concepts presented\nin the first version.\n\nOur taxonomy and categorization was more or less broad enough to\ncapture many of these models as they use fundamental ideas that are already present in\nexisting work and therefore can be categorized appropriately. Many works can be thought\nof explicit combinations of existing techniques (two-staged or combination of two method\nclasses) or improvements over existing methods (dynamic formulation of Linformer’s low\nrank projection or better kernels for Linear Transformers). Even though many existing\n‘memory’ models utilize a form of downsampling to achieve a speed and efficiency gain, we\nerected a new categoriation of ‘downsampling’ to better reflect this new emerging trend (Dai\net al., 2020; Jaegle et al., 2021; Tay et al., 2021c; Ryoo et al., 2021). Over the past year, it is evident that a lot of research investment have been poured\ninto making quadratic attention scalable, in terms of complexity, or sometimes memory.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 122,
+   "page": 29,
+   "content": "Over the past year, it is evident that a lot of research investment have been poured\ninto making quadratic attention scalable, in terms of complexity, or sometimes memory.\n\nAt this juncture, it is good to ponder about real tangible need for linear-time attention. Many applications even in language and vision are still dominated by vanilla Transformers\nwith quadratic attention and none of these xformer variants have caught on as the defacto\nstandard. There might be multiple explanations from multiple angles for this phenomena. Firstly, linear attention (e.g., Performer) models struggle to be competitive on common\nbenchmarks, as noted from multiple sources (Xiong et al., 2021a; Anonymous, 2021b). It is good to note that, apart from toy setups or specific domains and problems, they\nhave never been battle-tested against common paradigms like pretrain-and-finetuning only\nup till recently.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 123,
+   "page": 29,
+   "content": "note that, apart from toy setups or specific domains and problems, they\nhave never been battle-tested against common paradigms like pretrain-and-finetuning only\nup till recently.\n\nMeanwhile, local attention models based on fixed and/or learned patterns such as Sparse Transformers (Child et al., 2019), Longformer (Beltagy et al., 2020),\nETC (Ainslie et al., 2020) or BigBird (Zaheer et al., 2020) have seen more reasonable usage, especially within the areas of long context question answering. However, the high\nintrinsic implementation complexity of methods such as in ETC (Ainslie et al., 2020) (substantially increases code complexity by having so many different directions of attention),\nSwin Transformer (Liu et al., 2021b) or Longformer (Beltagy et al., 2020) (requiring custom\nCUDA kernels and thus making it prohibitive on hardware such as TPUs) might be reasons\nwhy these models have yet to found themselves serving as a good, simple-to-use drop-in\nTransformer replacement.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 124,
+   "page": 29,
+   "content": "making it prohibitive on hardware such as TPUs) might be reasons\nwhy these models have yet to found themselves serving as a good, simple-to-use drop-in\nTransformer replacement.\n\nAs noted by (Rabe and Staats, 2021), for applications that require to flex on sequence\nlength and memory needs time to time, it might be suffice to ‘just sequentially process it’\neven if that might not be inherently as satisfying as finding a theoretical approximate. In",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 125,
+   "page": 30,
+   "content": "parallel, (Xiong et al., 2021a) suggests that local attention, when done right, can be a really\ntough baseline to beat. A notable fact about the barrage of efficient attention models is the overloading of the\nterm efficient. It is commonly misunderstood that efficient attention models always imply\nthat the Transformer is fast. The truth is that many of these efficient attention models,\nowing to their innovation constraints, may make the model much slower. Moreover, many\nlinear attention models do not observe any speed or memory gain at all if the sequence\nlength is short. Many of them have extraordinarily painful requirements to achieve causal\nmasking (or TPU packing) (Choromanski et al., 2020b; Peng et al., 2021; Wang et al., 2020c)\nand often have to substantially trade-off throughput for linear complexity. On the other\nhand, some models cannot be packed or causally masked at all.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 126,
+   "page": 30,
+   "content": "On the other\nhand, some models cannot be packed or causally masked at all.\n\nMore notes and discussions\nabout this efficiency misnomer can be found in this paper (Dehghani et al., 2021) which we\nencourage readers to also peruse. This update also extends the original scope of efficient attention based xformer models\nto sparse models even if they did not necessarily target the attention modules. We believe\nthat sparse models were a necessarily addition to the scope to this paper given its recent\nsigns of promise (Fedus et al., 2021; Du et al., 2021; Zoph et al., 2022). A special note was\nmade to recognize the work done in alternative architectures in the past year (in the section\non orthogonal directions). Mixer type architectures (Tolstikhin et al., 2021) have garnered\nsome interest in computer vision but seem to not perform well on language (Anonymous,\n2021a). Meanwhile, alternative models based on Structured State Spaces such as S4 (Gu\net al., 2021) have solved the hardest Path-X task in the Long Range Arena benchmark (Tay\net al., 2021a).",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 127,
+   "page": 30,
+   "content": "alternative models based on Structured State Spaces such as S4 (Gu\net al., 2021) have solved the hardest Path-X task in the Long Range Arena benchmark (Tay\net al., 2021a).\n\nIt should be exciting to see how a model such as S4 would perform at scale,\nand under pretrained conditions. As the year comes to a close and as we reflect back on the amazing advances made by\nthe community, we begin to ponder about the future of efficient transfomers and what the\nideal transformer model should look like. We think that the ideal xformer should hopefully\ntake care of the quadratic memory problem, while retaining universality (e.g., do well on\nmost tasks and not only on long range tasks). The ideal xformer should also not trade-off\nspeed for memory and should not sacrifice the ability to be TPU-packed and/or causal\nmasked. It should ideally be simple and not make use of rigid hard-coding or over-excessive\nengineering, i.e., it should be elegant and scale well. Ideally, efficiency would be baked right\ninto the next generation of Transformers instead of always having a side variant that one\ncould use for long context tasks.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 128,
+   "page": 30,
+   "content": "Ideally, efficiency would be baked right\ninto the next generation of Transformers instead of always having a side variant that one\ncould use for long context tasks.\n\nWhile we cannot explicitly point at any of the xformer\nvariants as the definitive one that have solved the efficiency problem in Transformers, we are\noptimistic that, given about the pace of advance, the true xformer will emerge eventually. It is then a question of whether that new xformer will still be a Transformer.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 129,
+   "page": 30,
+   "content": "5. Conclusion\n\nIn this paper we surveyed the literature on efficient Transformer models especially pertaining to the quadratic complexity of the self-attention module. We provided a taxonomy\nand high-level abstraction of the core techniques employed in these class of new models.\nWe characterized the existing models based on techniques and provided a comprehensive\nwalkthrough of several of the efficient Transformer models. Finally, we discussed the eval-",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 130,
+   "page": 31,
+   "content": "uation landscape of these models along with the design trends of these models. We ended\nof with a brief discussion of other parallel orthogonal efforts that may improve the efficiency of Transformer models in general. Note: This survey may be revised again biannually or annually. Feel free to send feedback to our email address. While we may\nnot reply to all, we certainly would read them. We also welcome anonymous feedback to\nhttps://forms.gle/kqjmhSDEQrmL4Egk6.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 131,
+   "page": 31,
+   "content": "Acknowledgments\n\nThe authors would like to send the numerous authors who send us feedback via email. We\ntried our best to incorporate most of the suggestions as we sat fit. We also thank Tamas\nSarlos for feedback on this manuscript.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 132,
+   "page": 32,
+   "content": "References\n\nRyan Prescott Adams and Richard S Zemel. Ranking via sinkhorn propagation. arXiv\npreprint arXiv:1106.1925, 2011.\nKarim Ahmed, Nitish Shirish Keskar, and Richard Socher. Weighted transformer network\nfor machine translation. arXiv preprint arXiv:1711.02132 , 2017.\nJoshua Ainslie, Santiago Ontanon, Chris Alberti, Philip Pham, Anirudh Ravula, and Sumit\nSanghai. Etc: Encoding long and structured data in transformers.Proceedings of EMNLP,\n2020.\nAnonymous. Remixers: A mixer-transformer architecture with compositional operators for\nnatural language understanding. ACL RR 2021 September Submission , 2021a.\nAnonymous. Scaling laws vs model architectures: How does inductive bias influence scaling?\nan extensive empirical study on language tasks. ACL Rolling Review, September , 2021b.\nJimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv\npreprint arXiv:1607.06450, 2016.\nIz Beltagy, Matthew E Peters, and Arman Cohan. Longformer: The long-document transformer. Proceedings of EMNLP, 2020.\nTom B Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla\nDhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al.\nLanguage models are few-shot learners. arXiv preprint arXiv:2005.14165 , 2020.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 133,
+   "page": 32,
+   "content": "Nicolas Carion, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander Kirillov,\n\nand Sergey Zagoruyko. End-to-end object detection with transformers. arXiv preprint\narXiv:2005.12872, 2020.\nBeidi Chen, Tri Dao, Eric Winsor, Zhao Song, Atri Rudra, and Christopher Ré. Scatterbrain: Unifying sparse and low-rank attention. In Thirty-Fifth Conference on Neural\nInformation Processing Systems, 2021.\nRewon Child, Scott Gray, Alec Radford, and Ilya Sutskever. Generating long sequences\nwith sparse transformers. arXiv preprint arXiv:1904.10509 , 2019.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 134,
+   "page": 32,
+   "content": "Krzysztof Choromanski, Valerii Likhosherstov, David Dohan, Xingyou Song, Jared Davis,\n\nTamas Sarlos, David Belanger, Lucy Colwell, and Adrian Weller. Masked language modeling for proteins via linearly scalable long-context transformers. Proceedings of ICLR,\n2020a.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 135,
+   "page": 32,
+   "content": "Krzysztof Choromanski, Valerii Likhosherstov, David Dohan, Xingyou Song, Andreea Gane,\n\nTamas Sarlos, Peter Hawkins, Jared Davis, Afroz Mohiuddin, Lukasz Kaiser, et al. Rethinking attention with performers. Proceedings of ICLR, 2020b.\nDjork-Arné Clevert, Thomas Unterthiner, and Sepp Hochreiter. Fast and accurate deep\nnetwork learning by exponential linear units (elus). Proceedings of ICLR 2016, 2015.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 136,
+   "page": 33,
+   "content": "Gon¸ calo M Correia, Vlad Niculae, and André FT Martins. Adaptively sparse transformers. Proceedings of EMNLP, 2019. Zihang Dai, Zhilin Yang, Yiming Yang, Jaime Carbonell, Quoc V Le, and Ruslan Salakhutdinov. Transformer-xl: Attentive language models beyond a fixed-length context. Proceedings of ACL, 2019. Zihang Dai, Guokun Lai, Yiming Yang, and Quoc V Le. Funnel-transformer: Filtering out\nsequential redundancy for efficient language processing. Proceedings of NeurIPS, 2020. Mostafa Dehghani, Stephan Gouws, Oriol Vinyals, Jakob Uszkoreit, and Lukasz Kaiser. Universal transformers. Proceedings of ICLR, 2018. Mostafa Dehghani, Anurag Arnab, Lucas Beyer, Ashish Vaswani, and Yi Tay. The efficiency\nmisnomer. arXiv preprint arXiv:2110.12894 , 2021. Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li Fei-Fei. Imagenet: A largescale hierarchical image database. In 2009 IEEE conference on computer vision and\npattern recognition, pages 248–255. Ieee, 2009.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 137,
+   "page": 33,
+   "content": "Imagenet: A largescale hierarchical image database. In 2009 IEEE conference on computer vision and\npattern recognition, pages 248–255. Ieee, 2009.\n\nJacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training\nof deep bidirectional transformers for language understanding. Proceedings of NAACL,\n2018. Nan Du, Yanping Huang, Andrew M. Dai, Simon Tong, Dmitry Lepikhin, Yuanzhong Xu,\nMaxim Krikun, Yanqi Zhou, Adams Wei Yu, Orhan Firat, Barret Zoph, Liam Fedus,\nMaarten Bosma, Zongwei Zhou, Tao Wang, Yu Emma Wang, Kellie Webster, Marie\nPellat, Kevin Robinson, Kathy Meier-Hellstern, Toju Duke, Lucas Dixon, Kun Zhang,\nQuoc V Le, Yonghui Wu, Zhifeng Chen, and Claire Cui. Glam: Efficient scaling of\nlanguage models with mixture-of-experts, 2021. Angela Fan, Pierre Stock, Benjamin Graham, Edouard Grave, Remi Gribonval, Herve Jegou, and Armand Joulin. Training with quantization noise for extreme fixed-point compression. arXiv preprint arXiv:2004.07320 , 2020. William Fedus, Barret Zoph, and Noam Shazeer.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 138,
+   "page": 33,
+   "content": "Training with quantization noise for extreme fixed-point compression. arXiv preprint arXiv:2004.07320 , 2020. William Fedus, Barret Zoph, and Noam Shazeer.\n\nSwitch transformers: Scaling to trillion\nparameter models with simple and efficient sparsity. arXiv preprint arXiv:2101.03961 ,\n2021. Albert Gu, Karan Goel, and Christopher Ré. Efficiently modeling long sequences with\nstructured state spaces. Proceedings of NeurIPS, 2021. Qipeng Guo, Xipeng Qiu, Pengfei Liu, Yunfan Shao, Xiangyang Xue, and Zheng Zhang. Star-transformer. Proceedings of NAACL, 2019a. Yong Guo, Yin Zheng, Mingkui Tan, Qi Chen, Jian Chen, Peilin Zhao, and Junzhou Huang. Nat: Neural architecture transformer for accurate and compact architectures. InAdvances\nin Neural Information Processing Systems , pages 737–748, 2019b.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 139,
+   "page": 34,
+   "content": "Geoffrey Hinton, Oriol Vinyals, and Jeff Dean. Distilling the knowledge in a neural network.\narXiv preprint arXiv:1503.02531 , 2015.\nJonathan Ho, Nal Kalchbrenner, Dirk Weissenborn, and Tim Salimans. Axial attention in\nmultidimensional transformers. arXiv preprint arXiv:1912.12180 , 2019.\nNeil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin De Laroussilhe, Andrea Gesmundo, Mona Attariyan, and Sylvain Gelly. Parameter-efficient transfer\nlearning for nlp. Proceedings of ICML, 2019.\nZilong Huang, Xinggang Wang, Lichao Huang, Chang Huang, Yunchao Wei, and Wenyu Liu.\nCcnet: Criss-cross attention for semantic segmentation. In Proceedings of the IEEE/CVF\nInternational Conference on Computer Vision , pages 603–612, 2019.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 140,
+   "page": 34,
+   "content": "Andrew Jaegle, Sebastian Borgeaud, Jean-Baptiste Alayrac, Carl Doersch, Catalin Ionescu,\n\nDavid Ding, Skanda Koppula, Daniel Zoran, Andrew Brock, Evan Shelhamer, et al.\nPerceiver io: A general architecture for structured inputs & outputs. arXiv preprint\narXiv:2107.14795, 2021.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 141,
+   "page": 34,
+   "content": "Sebastian Jaszczur, Aakanksha Chowdhery, Afroz Mohiuddin, Lukasz Kaiser, Wojciech\n\nGajewski, Henryk Michalewski, and Jonni Kanerva. Sparse is enough in scaling transformers. Advances in Neural Information Processing Systems , 34, 2021.\nXiaoqi Jiao, Yichun Yin, Lifeng Shang, Xin Jiang, Xiao Chen, Linlin Li, Fang Wang, and\nQun Liu. Tinybert: Distilling bert for natural language understanding. arXiv preprint\narXiv:1909.10351, 2019.\nMandar Joshi, Eunsol Choi, Daniel S. Weld, and Luke Zettlemoyer. Triviaqa: A large\nscale distantly supervised challenge dataset for reading comprehension. In Proceedings of\nthe 55th Annual Meeting of the Association for Computational Linguistics , Vancouver,\nCanada, July 2017. Association for Computational Linguistics.\nLukasz Kaiser, Aidan N Gomez, and Francois Chollet. Depthwise separable convolutions\nfor neural machine translation. Proceedings of ICLR, 2017.\nAngelos Katharopoulos, Apoorv Vyas, Nikolaos Pappas, and Fran¸ cois Fleuret. Transformers are rnns: Fast autoregressive transformers with linear attention. arXiv preprint\narXiv:2006.16236, 2020.\nNikita Kitaev, Lukasz Kaiser, and Anselm Levskaya. Reformer: The efficient transformer. In International Conference on Learning Representations , 2020. URL https:\n//openreview.net/forum?id=rkgNKkHtvB.\nAlex Krizhevsky, Geoffrey Hinton, et al. Learning multiple layers of features from tiny\nimages. 2009.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 142,
+   "page": 34,
+   "content": "Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins, Ankur Parikh,\n\nChris Alberti, Danielle Epstein, Illia Polosukhin, Matthew Kelcey, Jacob Devlin, Kenton\nLee, Kristina N. Toutanova, Llion Jones, Ming-Wei Chang, Andrew Dai, Jakob Uszkoreit,",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 143,
+   "page": 35,
+   "content": "Quoc Le, and Slav Petrov. Natural questions: a benchmark for question answering\nresearch. Transactions of the Association of Computational Linguistics , 2019. Fran¸ cois Lagunas, Ella Charlaix, Victor Sanh, and Alexander M Rush. Block pruning for\nfaster transformers. Proceedings of EMNLP 2021, 2021. Guillaume Lample, Alexandre Sablayrolles, Marc’Aurelio Ranzato, Ludovic Denoyer, and\nHervé Jégou. Large memory layers with product keys.arXiv preprint arXiv:1907.05242,\n2019. Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and\nRadu Soricut. Albert: A lite bert for self-supervised learning of language representations. Proceedings of ICLR, 2019. Juho Lee, Yoonho Lee, Jungtaek Kim, Adam Kosiorek, Seungjin Choi, and Yee Whye Teh. Set transformer: A framework for attention-based permutation-invariant neural networks. In International Conference on Machine Learning , pages 3744–3753, 2019. James Lee-Thorp, Joshua Ainslie, Ilya Eckstein, and Santiago Ontanon.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 144,
+   "page": 35,
+   "content": "In International Conference on Machine Learning , pages 3744–3753, 2019. James Lee-Thorp, Joshua Ainslie, Ilya Eckstein, and Santiago Ontanon.\n\nFnet: Mixing\ntokens with fourier transforms. arXiv preprint arXiv:2105.03824 , 2021. Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen, Orhan Firat, Yanping\nHuang, Maxim Krikun, Noam Shazeer, and Zhifeng Chen. Gshard: Scaling giant models\nwith conditional computation and automatic sharding. arXiv preprint arXiv:2006.16668,\n2020. Mike Lewis, Shruti Bhosale, Tim Dettmers, Naman Goyal, and Luke Zettlemoyer. Base\nlayers: Simplifying training of large, sparse models. arXiv preprint arXiv:2103.16716 ,\n2021. Hanxiao Liu, Zihang Dai, David R So, and Quoc V Le. Pay attention to mlps. Proceedings\nof NeurIPS, 2021a. Peter J Liu, Mohammad Saleh, Etienne Pot, Ben Goodrich, Ryan Sepassi, Lukasz Kaiser,\nand Noam Shazeer. Generating wikipedia by summarizing long sequences. Proceedings\nof ICLR, 2018. Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng Zhang, Stephen Lin, and\nBaining Guo.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 145,
+   "page": 35,
+   "content": "Generating wikipedia by summarizing long sequences. Proceedings\nof ICLR, 2018. Ze Liu, Yutong Lin, Yue Cao, Han Hu, Yixuan Wei, Zheng Zhang, Stephen Lin, and\nBaining Guo.\n\nSwin transformer: Hierarchical vision transformer using shifted windows.\narXiv preprint arXiv:2103.14030 , 2021b. Xuezhe Ma, Xiang Kong, Sinong Wang, Chunting Zhou, Jonathan May, Hao Ma, and Luke\nZettlemoyer. Luna: Linear unified nested attention. In Proceedings of NeurIPS 2021 ,\n2021. Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher. Pointer sentinel\nmixture models. Proceedings of ICLR, 2017. Paul Michel, Omer Levy, and Graham Neubig. Are sixteen heads really better than one? Proceedings of NeurIPS, 2019.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 146,
+   "page": 36,
+   "content": "Myle Ott, Sergey Edunov, Alexei Baevski, Angela Fan, Sam Gross, Nathan Ng, David\nGrangier, and Michael Auli. fairseq: A fast, extensible toolkit for sequence modeling.\narXiv preprint arXiv:1904.01038 , 2019. Niki Parmar, Ashish Vaswani, Jakob Uszkoreit, Lukasz Kaiser, Noam Shazeer, Alexander\nKu, and Dustin Tran. Image transformer. Proceedings of ICML 2018, 2018. Niki Parmar, Prajit Ramachandran, Ashish Vaswani, Irwan Bello, Anselm Levskaya, and\nJon Shlens. Stand-alone self-attention in vision models. In Advances in Neural Information Processing Systems, pages 68–80, 2019. Hao Peng, Nikolaos Pappas, Dani Yogatama, Roy Schwartz, Noah A Smith, and Lingpeng\nKong. Random feature attention. Proceedings of ICLR, 2021. Jonas Pfeiffer, Ivan Vulić, Iryna Gurevych, and Sebastian Ruder. Mad-x: An adapter-based\nframework for multi-task cross-lingual transfer. Proceedings of EMNLP, 2020. Jiezhong Qiu, Hao Ma, Omer Levy, Scott Wen-tau Yih, Sinong Wang, and Jie Tang.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 147,
+   "page": 36,
+   "content": "Proceedings of EMNLP, 2020. Jiezhong Qiu, Hao Ma, Omer Levy, Scott Wen-tau Yih, Sinong Wang, and Jie Tang.\n\nBlockwise self-attention for long document understanding. arXiv preprint arXiv:1911.02972 ,\n2019. Markus N Rabe and Charles Staats. Self-attention does not need o (nˆ 2) memory. arXiv\npreprint arXiv:2112.05682, 2021. Jack W. Rae, Anna Potapenko, Siddhant M. Jayakumar, Chloe Hillier, and Timothy P. Lillicrap. Compressive transformers for long-range sequence modelling. In International\nConference on Learning Representations, 2020. URL https://openreview.net/forum?\nid=SylKikSYDH. Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael\nMatena, Yanqi Zhou, Wei Li, and Peter J Liu. Exploring the limits of transfer learning\nwith a unified text-to-text transformer. Journal of Machine Learning Research, 2020 ,\n2019. Stephen Roller, Sainbayar Sukhbaatar, Arthur Szlam, and Jason Weston. Hash layers for\nlarge sparse models. arXiv preprint arXiv:2106.04426 , 2021. Aurko Roy, Mohammad Saffar, Ashish Vaswani, and David Grangier.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 148,
+   "page": 36,
+   "content": "Hash layers for\nlarge sparse models. arXiv preprint arXiv:2106.04426 , 2021. Aurko Roy, Mohammad Saffar, Ashish Vaswani, and David Grangier.\n\nEfficient contentbased sparse attention with routing transformers. Proceedings of TACL, 2020. Michael S. Ryoo, AJ Piergiovanni, Anurag Arnab, Mostafa Dehghani, and Anelia Angelova. Tokenlearner: Adaptive space-time tokenization for videos. In Advances in Neural Information Processing Systems (NeurIPS) , 2021. Victor Sanh, Lysandre Debut, Julien Chaumond, and Thomas Wolf. Distilbert, a distilled\nversion of bert: smaller, faster, cheaper and lighter. arXiv preprint arXiv:1910.01108 ,\n2019.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 149,
+   "page": 37,
+   "content": "Tal Schuster, Adam Fisch, Tommi Jaakkola, and Regina Barzilay. Consistent accelerated\ninference via confident adaptive transformers. In Proceedings of the 2021 Conference on\nEmpirical Methods in Natural Language Processing , pages 4962–4979, Online and Punta\nCana, Dominican Republic, November 2021. Association for Computational Linguistics. URL https://aclanthology.org/2021.emnlp-main.406. Sheng Shen, Zhen Dong, Jiayu Ye, Linjian Ma, Zhewei Yao, Amir Gholami, Michael W\nMahoney, and Kurt Keutzer. Q-bert: Hessian based ultra low precision quantization of\nbert. 2020. Richard Sinkhorn. A relationship between arbitrary positive matrices and doubly stochastic\nmatrices. The annals of mathematical statistics , 35(2):876–879, 1964. David R So, Chen Liang, and Quoc V Le. The evolved transformer. Proceedings of ICML,\n2019. Asa Cooper Stickland and Iain Murray. Bert and pals: Projected attention layers for efficient\nadaptation in multi-task learning. Proceedings of ICML, 2019.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 150,
+   "page": 37,
+   "content": "Asa Cooper Stickland and Iain Murray. Bert and pals: Projected attention layers for efficient\nadaptation in multi-task learning. Proceedings of ICML, 2019.\n\nSainbayar Sukhbaatar, Edouard Grave, Piotr Bojanowski, and Armand Joulin. Adaptive\nattention span in transformers. arXiv preprint arXiv:1905.07799 , 2019a. Sainbayar Sukhbaatar, Edouard Grave, Guillaume Lample, Herve Jegou, and Armand Joulin. Augmenting self-attention with persistent memory. arXiv preprint\narXiv:1907.01470, 2019b. Raphael Tang, Yao Lu, Linqing Liu, Lili Mou, Olga Vechtomova, and Jimmy Lin. Distilling task-specific knowledge from bert into simple neural networks. arXiv preprint\narXiv:1903.12136, 2019. Yi Tay, Aston Zhang, Luu Anh Tuan, Jinfeng Rao, Shuai Zhang, Shuohang Wang, Jie Fu,\nand Siu Cheung Hui. Lightweight and efficient neural natural language processing with\nquaternion networks. Proceedings of ACL, 2019. Yi Tay, Dara Bahri, Donald Metzler, Da-Cheng Juan, Zhe Zhao, and Che Zheng. Synthesizer: Rethinking self-attention in transformer models. Proceedings of ICML, 2021 ,\n2020a. Yi Tay, Dara Bahri, Liu Yang, Donald Metzler, and Da-Cheng Juan.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 151,
+   "page": 37,
+   "content": "Synthesizer: Rethinking self-attention in transformer models. Proceedings of ICML, 2021 ,\n2020a. Yi Tay, Dara Bahri, Liu Yang, Donald Metzler, and Da-Cheng Juan.\n\nSparse sinkhorn\nattention. Proceedings of ICML, 2020b. Yi Tay, Zhe Zhao, Dara Bahri, Donald Metzler, and Da-Cheng Juan. Hypergrid: Efficient\nmulti-task transformers with grid-wise decomposable hyper projections. Proceedings of\nICLR, 2020c. Yi Tay, Mostafa Dehghani, Samira Abnar, Yikang Shen, Dara Bahri, Philip Pham, Jinfeng\nRao, Liu Yang, Sebastian Ruder, and Donald Metzler. Long range arena: A benchmark\nfor efficient transformers. Proceedings of ICLR, 2021a.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 152,
+   "page": 38,
+   "content": "Yi Tay, Mostafa Dehghani, Jai Gupta, Dara Bahri, Vamsi Aribandi, Zhen Qin, and Donald\nMetzler. Are pre-trained convolutions better than pre-trained transformers? arXiv\npreprint arXiv:2105.03322, 2021b. Yi Tay, Vinh Q Tran, Sebastian Ruder, Jai Gupta, Hyung Won Chung, Dara Bahri, Zhen\nQin, Simon Baumgartner, Cong Yu, and Donald Metzler. Charformer: Fast character\ntransformers via gradient-based subword tokenization. arXiv preprint arXiv:2106.12672,\n2021c. Ilya Tolstikhin, Neil Houlsby, Alexander Kolesnikov, Lucas Beyer, Xiaohua Zhai, Thomas\nUnterthiner, Jessica Yung, Andreas Peter Steiner, Daniel Keysers, Jakob Uszkoreit, et al. Mlp-mixer: An all-mlp architecture for vision. In Thirty-Fifth Conference on Neural\nInformation Processing Systems, 2021. Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N\nGomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. In Advances\nin neural information processing systems , pages 5998–6008, 2017.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 153,
+   "page": 38,
+   "content": "Attention is all you need. In Advances\nin neural information processing systems , pages 5998–6008, 2017.\n\nElena Voita, David Talbot, Fedor Moiseev, Rico Sennrich, and Ivan Titov. Analyzing multihead self-attention: Specialized heads do the heavy lifting, the rest can be pruned. In\nProceedings of the 57th Annual Meeting of the Association for Computational Linguistics,\npages 5797–5808, Florence, Italy, July 2019. Association for Computational Linguistics.\ndoi: 10.18653/v1/P19-1580. URL https://aclanthology.org/P19-1580. Apoorv Vyas, Angelos Katharopoulos, and Fran¸ cois Fleuret. Fast transformers with clustered attention. Proceedings of NeurIPS, 2020. Alex Wang, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel Bowman. GLUE: A multi-task benchmark and analysis platform for natural language understanding. In Proceedings of the 2018 EMNLP Workshop BlackboxNLP: Analyzing\nand Interpreting Neural Networks for NLP , pages 353–355, Brussels, Belgium, November 2018. Association for Computational Linguistics. doi: 10.18653/v1/W18-5446. URL\nhttps://aclanthology.org/W18-5446.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 154,
+   "page": 38,
+   "content": "Association for Computational Linguistics. doi: 10.18653/v1/W18-5446. URL\nhttps://aclanthology.org/W18-5446.\n\nHanrui Wang, Zhanghao Wu, Zhijian Liu, Han Cai, Ligeng Zhu, Chuang Gan, and Song\nHan. Hat: Hardware-aware transformers for efficient natural language processing. arXiv\npreprint arXiv:2005.14187, 2020a. Shuohang Wang, Luowei Zhou, Zhe Gan, Yen-Chun Chen, Yuwei Fang, Siqi Sun, Yu Cheng,\nand Jingjing Liu. Cluster-former: Clustering-based sparse transformer for long-range\ndependency encoding. Proceedings of ACL-IJCNLP (Findings), 2020b. Sinong Wang, Belinda Li, Madian Khabsa, Han Fang, and Hao Ma. Linformer: Selfattention with linear complexity. arXiv preprint arXiv:2006.04768 , 2020c. Dirk Weissenborn, Oscar Täckström, and Jakob Uszkoreit. Scaling autoregressive video\nmodels. Proceedings of ICLR, 2019.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 155,
+   "page": 39,
+   "content": "Genta Indra Winata, Samuel Cahyawijaya, Zhaojiang Lin, Zihan Liu, and Pascale Fung. Lightweight and efficient end-to-end speech recognition using low-rank transformer. In\nICASSP 2020-2020 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), pages 6144–6148. IEEE, 2020. Wenhan Xiong, Barlas O˘ guz, Anchit Gupta, Xilun Chen, Diana Liskovich, Omer Levy,\nWen-tau Yih, and Yashar Mehdad. Simple local attentions remain competitive for longcontext tasks. arXiv preprint arXiv:2112.07210 , 2021a. Yunyang Xiong, Zhanpeng Zeng, Rudrasis Chakraborty, Mingxing Tan, Glenn Fung, Yin\nLi, and Vikas Singh. Nystr\\” omformer: A nystr\\” om-based algorithm for approximating\nself-attention. Proceedings of AAAI, 2021b. Chulhee Yun, Yin-Wen Chang, Srinadh Bhojanapalli, Ankit Singh Rawat, Sashank J Reddi,\nand Sanjiv Kumar. o(n) connections are expressive enough: Universal approximability\nof sparse transformers. Proceedings of NeurIPS, 2020.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 156,
+   "page": 39,
+   "content": "Ankit Singh Rawat, Sashank J Reddi,\nand Sanjiv Kumar. o(n) connections are expressive enough: Universal approximability\nof sparse transformers. Proceedings of NeurIPS, 2020.\n\nManzil Zaheer, Satwik Kottur, Siamak Ravanbakhsh, Barnabas Poczos, Russ R Salakhutdinov, and Alexander J Smola. Deep sets. In Advances in neural information processing\nsystems, pages 3391–3401, 2017. Manzil Zaheer, Guru Guruganesh, Avinava Dubey, Joshua Ainslie, Chris Alberti, Santiago Ontanon, Philip Pham, Anirudh Ravula, Qifan Wang, Li Yang, et al. Big bird:\nTransformers for longer sequences. Proceedings of NeurIPS, 2020. Hang Zhang, Yeyun Gong, Yelong Shen, Weisheng Li, Jiancheng Lv, Nan Duan, and Weizhu\nChen. Poolingformer: Long document modeling with pooling attention. Proceedings of\nICML, 2021. Chen Zhu, Wei Ping, Chaowei Xiao, Mohammad Shoeybi, Tom Goldstein, Anima Anandkumar, and Bryan Catanzaro. Long-short transformer: Efficient transformers for language\nand vision. Advances in Neural Information Processing Systems , 34, 2021. Barret Zoph, Irwan Bello, Sameer Kumar, Nan Du, Yanping Huang, Jeff Dean, Noam\nShazeer, and William Fedus.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  },
+  {
+   "chunk_index": 157,
+   "page": 39,
+   "content": "Advances in Neural Information Processing Systems , 34, 2021. Barret Zoph, Irwan Bello, Sameer Kumar, Nan Du, Yanping Huang, Jeff Dean, Noam\nShazeer, and William Fedus.\n\nDesigning effective sparse expert models. arXiv preprint\narXiv:2202.08906, 2022.",
+   "document_id": "1b108cfc718d4af8a5b4e684d44e3253"
+  }
+ ]
+}

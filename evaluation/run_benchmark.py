@@ -125,10 +125,27 @@ def _versions() -> Dict[str, str]:
     return versions
 
 
-def _load() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
-    dataset = json.loads(DATASET.read_text(encoding="utf-8"))
-    chunks = json.loads(CHUNKS.read_text(encoding="utf-8"))["chunks"]
-    return dataset["questions"], chunks, dataset
+def _load(dataset_path: Path, include_drafts: bool):
+    """Questions, corpora and dataset metadata.
+
+    Each question may name its corpus file ("document"); questions without
+    one use the original single-document corpus. Questions whose "status" is
+    not "verified" (e.g. "draft") are skipped unless include_drafts is set,
+    so unreviewed gold labels never reach reported numbers.
+    """
+    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    questions = []
+    skipped = 0
+    for q in dataset["questions"]:
+        status = q.get("status", "verified")
+        if status == "verified" or (include_drafts and status == "draft"):
+            questions.append({**q, "document": q.get("document", CHUNKS.name)})
+        else:
+            skipped += 1
+    corpora: Dict[str, List[Dict[str, Any]]] = {}
+    for name in sorted({q["document"] for q in questions}):
+        corpora[name] = json.loads((CHUNKS.parent / name).read_text(encoding="utf-8"))["chunks"]
+    return questions, corpora, dataset, skipped
 
 
 def _classifier_accuracy(retriever, questions) -> float:
@@ -138,14 +155,17 @@ def _classifier_accuracy(retriever, questions) -> float:
     return correct / len(questions)
 
 
-def evaluate(config_names: List[str], gold_query_type: bool) -> Path:
+def evaluate(config_names: List[str], gold_query_type: bool,
+             dataset_path: Path = DATASET, include_drafts: bool = False) -> Path:
     from src.services.document_rag.document_retriever import DocumentRetriever
     from src.services.github_rag.embedding_provider import (
         RERANKER_MODEL_NAME,
         create_embedding_provider,
     )
 
-    questions, chunks, dataset = _load()
+    questions, corpora, dataset, skipped = _load(dataset_path, include_drafts)
+    if not questions:
+        raise SystemExit("No verified questions to evaluate (use --include-drafts to test drafts).")
     retriever = DocumentRetriever(reranker_enabled=True)
     retrievers: Dict[str, Any] = {}
 
@@ -167,7 +187,7 @@ def evaluate(config_names: List[str], gold_query_type: bool) -> Path:
         start = time.perf_counter()
         for q in questions:
             ranked = config_retriever.retrieve_ranked(
-                q["question"], chunks,
+                q["question"], corpora[q["document"]],
                 query_type=q["query_type"] if gold_query_type else None,
                 k=K, components=components,
             )
@@ -175,6 +195,7 @@ def evaluate(config_names: List[str], gold_query_type: bool) -> Path:
             rows.append({
                 "config": name,
                 "id": q["id"],
+                "document": q["document"],
                 "query_type": q["query_type"],
                 "predicted_type": retriever._query_type(q["question"]),
                 "retrieved_pages": [c.get("page") for c in ranked],
@@ -188,9 +209,13 @@ def evaluate(config_names: List[str], gold_query_type: bool) -> Path:
     provider = create_embedding_provider()
     run = {
         "run_id": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-        "dataset": {"path": str(DATASET.relative_to(ROOT)), "sha256": _sha256(DATASET),
-                    "questions": len(questions), "name": dataset.get("name")},
-        "corpus": {"path": str(CHUNKS.relative_to(ROOT)), "sha256": _sha256(CHUNKS), "chunks": len(chunks)},
+        "dataset": {"path": str(dataset_path.relative_to(ROOT)), "sha256": _sha256(dataset_path),
+                    "questions": len(questions), "skipped_unverified": skipped,
+                    "includes_drafts": include_drafts, "name": dataset.get("name")},
+        "corpora": [{"path": str((CHUNKS.parent / name).relative_to(ROOT)),
+                     "sha256": _sha256(CHUNKS.parent / name), "chunks": len(chunks),
+                     "questions": sum(1 for q in questions if q["document"] == name)}
+                    for name, chunks in corpora.items()],
         "query_types": "gold labels" if gold_query_type else "production classifier",
         "classifier_accuracy": _classifier_accuracy(retriever, questions),
         "k": K,
@@ -228,7 +253,7 @@ def _write_csvs(out: Path, per_query, config_names) -> None:
     metric_names = ["mrr"] + [f"{m}@{k}" for k in K_VALUES for m in ("recall", "precision", "ndcg", "hit")]
 
     with open(out / "per_query.csv", "w", newline="", encoding="utf-8") as handle:
-        fields = ["config", "id", "query_type", "predicted_type", "first_relevant_rank",
+        fields = ["config", "id", "document", "query_type", "predicted_type", "first_relevant_rank",
                   "retrieved_pages"] + metric_names
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
@@ -265,9 +290,12 @@ def _report(run, per_query, config_names) -> str:
         f"# Retrieval benchmark — run {run['run_id']}",
         "",
         f"* Dataset: `{run['dataset']['path']}` ({run['dataset']['questions']} questions, "
-        f"sha256 `{run['dataset']['sha256'][:12]}`)",
-        f"* Corpus: `{run['corpus']['path']}` ({run['corpus']['chunks']} chunks, "
-        f"sha256 `{run['corpus']['sha256'][:12]}`)",
+        f"sha256 `{run['dataset']['sha256'][:12]}`; "
+        f"{run['dataset']['skipped_unverified']} unverified questions skipped)"
+        + (" — **INCLUDES UNVERIFIED DRAFT QUESTIONS; not for reporting**"
+           if run['dataset']['includes_drafts'] else ""),
+        *[f"* Corpus: `{c['path']}` ({c['chunks']} chunks, {c['questions']} questions, "
+          f"sha256 `{c['sha256'][:12]}`)" for c in run["corpora"]],
         f"* Query types: {run['query_types']} (classifier accuracy "
         f"{run['classifier_accuracy']:.4f} on this dataset)",
         f"* Embedding: {run['models']['embedding']} ({run['models']['embedding_provider']}); "
@@ -315,6 +343,24 @@ def _report(run, per_query, config_names) -> str:
             lines.append(f"| {CONFIGS[name][0]} | " + " | ".join(cells) + " |")
         lines += ["", "`*` = 95% CI excludes 0."]
 
+    documents = sorted({r["document"] for r in per_query[config_names[0]]})
+    if len(documents) > 1:
+        lines += ["", "## By document (Recall@5 / MRR / nDCG@10)", ""]
+        doc_counts = defaultdict(int)
+        for r in per_query[config_names[0]]:
+            doc_counts[r["document"]] += 1
+        lines.append("| Configuration | " + " | ".join(
+            f"{d.replace('_chunks_v1.json', '')} (n={doc_counts[d]})" for d in documents) + " |")
+        lines.append("|---|" + "---|" * len(documents))
+        for name in config_names:
+            cells = []
+            for d in documents:
+                rows = [r for r in per_query[name] if r["document"] == d]
+                cells.append(f"{_fmt(mean([r['recall@5'] for r in rows]))} / "
+                             f"{_fmt(mean([r['mrr'] for r in rows]))} / "
+                             f"{_fmt(mean([r['ndcg@10'] for r in rows]))}")
+            lines.append(f"| {CONFIGS[name][0]} | " + " | ".join(cells) + " |")
+
     lines += ["", "## By query type (Recall@5 / MRR)", ""]
     types = sorted({r["query_type"] for r in per_query[config_names[0]]})
     counts = defaultdict(int)
@@ -358,6 +404,10 @@ def main() -> None:
     parser.add_argument("--gold-query-type", action="store_true",
                         help="pass gold query types instead of the classifier's predictions")
     parser.add_argument("--list", action="store_true", help="list configurations and exit")
+    parser.add_argument("--dataset", type=Path, default=DATASET,
+                        help="benchmark JSON (default: the original 32-question dataset)")
+    parser.add_argument("--include-drafts", action="store_true",
+                        help="also evaluate questions with status 'draft' (testing only)")
     args = parser.parse_args()
 
     if args.list:
@@ -368,8 +418,9 @@ def main() -> None:
     names = args.config or ABLATION_ORDER
     if REFERENCE not in names and len(names) > 1:
         names = names + [REFERENCE]
-    print(f"Running {len(names)} configuration(s) on {DATASET.name} ...")
-    out = evaluate(names, args.gold_query_type)
+    dataset_path = args.dataset if args.dataset.is_absolute() else (ROOT / args.dataset)
+    print(f"Running {len(names)} configuration(s) on {dataset_path.name} ...")
+    out = evaluate(names, args.gold_query_type, dataset_path.resolve(), args.include_drafts)
     print(f"\nResults: {out.relative_to(ROOT)}")
     print((out / "report.md").read_text(encoding="utf-8").split("## By query type")[0])
 

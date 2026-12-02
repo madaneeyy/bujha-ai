@@ -1,0 +1,993 @@
+{
+ "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de",
+ "title": "Vision Mamba: A Comprehensive Survey and Taxonomy",
+ "source": "arXiv",
+ "chunker": "UploadedDocumentChunker(target=1000,max=1600,overlap=180) after data-quality fix d7d919c",
+ "pages": 20,
+ "chunks": [
+  {
+   "chunk_index": 0,
+   "page": 1,
+   "content": "Vision Mamba:\nA Comprehensive Survey and Taxonomy\nXiao Liu, Chenxu Zhang, Lei Zhang, Senior Member, IEEE\nAbstract—State Space Model (SSM) is a mathematical model used to describe and analyze the behavior of dynamic systems. This\nmodel has witnessed numerous applications in several fields, including control theory, signal processing, economics and machine\nlearning. In the field of deep learning, state space models are used to process sequence data, such as time series analysis, natural\nlanguage processing (NLP) and video understanding. By mapping sequence data to state space, long-term dependencies in the data\ncan be better captured. In particular, modern SSMs have shown strong representational capabilities in NLP , especially in long\nsequence modeling, while maintaining linear time complexity. Notably, based on the latest state-space models, Mamba [28] merges\ntime-varying parameters into SSMs and formulates a hardware-aware algorithm for efficient training and inference.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 1,
+   "page": 1,
+   "content": "based on the latest state-space models, Mamba [28] merges\ntime-varying parameters into SSMs and formulates a hardware-aware algorithm for efficient training and inference.\n\nGiven its impressive\nefficiency and strong long-range dependency modeling capability, Mamba is expected to become a new AI architecture that may\noutperform Transformer. Recently, a number of works have attempted to study the potential of Mamba in various fields, such as general\nvision, multi-modal, medical image analysis and remote sensing image analysis, by extending Mamba from natural language domain to\nvisual domain. To fully understand Mamba in the visual domain, we conduct a comprehensive survey and present a taxonomy study. This survey focuses on Mamba’s application to a variety of visual tasks and data types, and discusses its predecessors, recent\nadvances and far-reaching impact on a wide range of domains.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 2,
+   "page": 1,
+   "content": "focuses on Mamba’s application to a variety of visual tasks and data types, and discusses its predecessors, recent\nadvances and far-reaching impact on a wide range of domains.\n\nSince Mamba is now on an upward trend, please actively notice us if\nyou have new findings, and new progress on Mamba will be included in this survey in a timely manner and updated on the Mamba\nproject: https://github.com/lx6c78/Vision-Mamba-A-Comprehensive-Survey-and-Taxonomy. Index Terms—State Space Model, Mamba, Computer Vision, Medical Image Analysis, Remote Sensing Image Analysis.\n✦",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 3,
+   "page": 1,
+   "content": "S\n\nINCE the emergence of deep learning, convolutional\nneural networks (CNNs) and Transformers have become prevalent in various visual domain tasks. CNNs have\ngained popularity due to their simple architecture and scalability [52], [40], [93]. However, the introduction of Vision\nTransformer (ViT) [22] has disrupted the landscape. This can\nbe attributed to the self-attention mechanism that enables\nglobal sensory fields and dynamic weights. The emergence\nof foundation models has brought changes and opportunities to AI in recent years. In particular, foundation models based on Transformer architecture with self-attention\nmechanism have an extensive range of applications and\nexciting performance. However, CNNs struggle to longrange dependencies, while Transformers bear the burden of\nsecondary computational complexity. Recently, State Space Model (SSM) has shown significant\neffectiveness of state space transformations in capturing the\ndynamics and dependencies of language sequences.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 4,
+   "page": 1,
+   "content": "Recently, State Space Model (SSM) has shown significant\neffectiveness of state space transformations in capturing the\ndynamics and dependencies of language sequences.\n\n[30]\nintroduces a Structured State Space Sequence Model (S4)\nspecifically designed to model remote dependencies with\nthe advantage of linear complexity, bringing a new impetus\nto the development of natural language understanding. The\n• This work was partially supported by National Key R&D Program of\nChina (2021YFB3100800), National Natural Science Fund of China\n(62271090), Chongqing Natural Science Fund (cstc2021jcyj-jqX0023),\nand National Y outh T alent Project. (Corresponding author: Lei Zhang)\n• Xiao Liu, Chenxu Zhang and Lei Zhang are with the School of\nMicroelectronics and Communication Engineering, Chongqing University, Chongqing 400044, China, and Peng Cheng Lab, Shenzhen, China.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 5,
+   "page": 1,
+   "content": "Zhang and Lei Zhang are with the School of\nMicroelectronics and Communication Engineering, Chongqing University, Chongqing 400044, China, and Peng Cheng Lab, Shenzhen, China.\n\n(E-mail: liuxiao@stu.cqu.edu.cn, zhangchenxu@cqu.edu.cn,\nleizhang@cqu.edu.cn)\nManuscript received April 19, 2005; revised August 26, 2015.\nsuccess of a new variant, formally referred to as Mamba\n[28], has been proven to be capable of higher performance\non actual data with up to a million length sequences. This\nhas made it a hot topic recently. Mamba combines selective\nscanning (S6) and enjoys fast inference with linear scaling of\nsequence lengths. Its computational advantage is more than\nfive times faster than Transformer. Since natural language and computer vision have gradually formed a trend of integration, extending Mamba from\nlarge language model (LLM) with outstanding performance\nto computer vision is an attractive direction. Vim [136] is the\nfirst pure SSM-based model to handle intensive prediction\ntasks and the first application of SSM to a generic backbone in vision.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 6,
+   "page": 1,
+   "content": "Vim [136] is the\nfirst pure SSM-based model to handle intensive prediction\ntasks and the first application of SSM to a generic backbone in vision.\n\nThe framework addresses two challenges\nof Mamba in processing image sequences: modeling unidirectionality and lack of positional awareness. VMamba [68]\nproposes a cross-scan strategy to bridge the gap between 1D\narray and 2D sequence scanning. Mamba-ND [54] aims to\nextend the Mamba architecture to a variety of vision tasks on\nmultidimensional data, including 1D, 2D and 3D data, and\nmore other vision tasks such as image restoration [32], [18],\n[20], [92], infrared small target detection [16], point clouds\n[59], [123], [66], [56], and video modeling [53], [13], [138]. These works explore the potential of Mamba and show\npromise in the field of vision. Extensive work has been done on various aspects of the\nMamba architecture to explore the applications of SSM for\nvertical-domain visual tasks. Specifically, owing to Mamba’s\nexceptional computational efficiency and long-range dependency modeling capability, numerous vertical-domain\nMambas have been rapidly emerged for medical image analysis.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 7,
+   "page": 1,
+   "content": "Mamba’s\nexceptional computational efficiency and long-range dependency modeling capability, numerous vertical-domain\nMambas have been rapidly emerged for medical image analysis.\n\nSince U-net [86] is a popular network architecture in",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 8,
+   "page": 2,
+   "content": "TABLE 1\n\nA Taxonomy of Vision Mamba.\nCategory Sub-category Method Details",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 9,
+   "page": 2,
+   "content": "General Vision\n\nHigh/Mid-level Vision\nBackbone: Vim [136], VMamba [68], Mamba-ND [54],\nLocalMamba [48], EfficientVMamba [108], SiMBA [4],\nPlainMamba [114], [V ]-Mamba [75], DGMamba [70]\nVideo Analysis and Understanding: VideoMamba [53],\nVideo Mamba Suite [13], RhythmMamba [138]\nVertical-domain Vision: Res-VMamba [12],\nInsectMamba [100], MambaAD [38], MiM-ISTD [16],\nMemoryMamba [99]\ndata type: Image, Video\nhighlight: Scanning strategy, Architectural optimization, Transfer learning, Domain generalization\nLow-level Vision\nImage Denoising: UMV-Net [132], FreqMamba [131]\nImage Restoration: MambaIR [32], MMA [18]\nCU-Mamba [20], VmambaIR [92], Retinexmamba [5]\ndata type: Image\nhighlight: Hybrid CNN-\nMamba models, Frequency\ndomain analysis, Attention\nmechanisms, Scanning direction",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 10,
+   "page": 2,
+   "content": "3-D Visual Recognition\n\nPoint Could Analysis: PointMamba [59], PCM [123],\nPoint Mamba [66], 3DMambaComplete [56],\nHyperspectral Imaging Analysis: Mamba-FETrack [46]\ndata type: Point cloud, hyperspectral imaging\nhighlight: Reordering strategy, Z-order, Octree-based\nordering strateg, Hyper-",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 11,
+   "page": 2,
+   "content": "Point Generation, Spectral\n\ndimension analysis\nVisual Generation ZigMa [43], Motion Mamba [128], Gamba [91], Matten [25],\nSMCD [82]\ndata type: Image, Temporal\nsequences\nhighlight: Diffusion models, Attention mechanisms,\nScanning direction, Gaussian splatting",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 12,
+   "page": 2,
+   "content": "Heterologous Stream\n\nMulti-Modal Understanding: MambaTalk [113], ReMamber [118],\nSpikeMba [55]\nMultimodal large language models: VL-Mamba [83], Cobra [129]\ndata type: Text, Image,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 13,
+   "page": 2,
+   "content": "Speech, Video\n\nhighlight: Gesture Synthesis, Large language models,\nVideo grounding, Multi-",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 14,
+   "page": 2,
+   "content": "Homologous Stream Sigma [96], Fusion-Mamba [21]\n\ndata type: infrared image,\nX-modality, RGB image\nhighlight: feature fusion,\nMamba’s gate mechanism,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 15,
+   "page": 2,
+   "content": "Channel-Attention\n\noperation",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 16,
+   "page": 2,
+   "content": "Remote Sensing Image Processing: Pan-Mamba [41],\n\nHSIDMamba [67]\nRemote Sensing Image Classification: RSMamba [15],\nSpectralMamba [119], SS-Mamba [47], S2Mamba [97]\nRemote Sensing Image Change Detection: ChangeMamba [14],\nRSCama [62]",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 17,
+   "page": 2,
+   "content": "Remote Sensing Image Segmentation: Samba [137],\n\nRS3Mamba [74], RS-Mamba [130]\nRemote Sensing Image Fusion: FusionMamba [80], LE- Mamba [11]\ndata type: Remote sensing\nimages\nhighlight: Pan-sharpening,\nPosition embedding, Hybrid Mamba-MLP models,\nSelf-attention, Information\nfusion, Frequency domain\nanalysis, Large language\nmodels, Selective scan",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 18,
+   "page": 2,
+   "content": "Medical Image\n\nMedical Image Segmentation: U-Mamba [72], VM-UNet [87],\nMamba-UNet [105], LightM-UNet [60], LMa-UNet [98],\nVM-UNET-V2 [125], Mamba HUNet [89], TM-UNet [94],\nSwin-UMamba [65], P-Mamba [120], H-vmunet [85],\nSemi-Mamba-UNet [71], Weak-Mamba-UNet [103],\nUltraLight VM-UNet [106], ProMamba [109],\nSegMamba [111], nnMamba [27], T-Mamba [35], Vivim [117]\nPathological Diagnosis: MedMamba [122], MamMIL [23],\nCMViM [115],\nMambaMIL [116], SurvMamba [17]\nDeformable Image Registration: MambaMorph [33],\nVMambaMorph [104]\nMedical Image Reconstruction: FDVM-Net [133], MambaMIR [45],\nFusionMamba [110], MambaDFuse [58]\nOther Medical Tasks: MD-Dose [24], MMH [126]\ndata type: CT: [72], [87],\n[60], [98], [111], [27], [35],\n[33], [110], [58]\nMRI: [72], [65], [105], [98],\n[89], [71], [103], [111], [27],\n[115], [33], [110], [58]\nskin lesion: [87], [125], [85],\n[94], [106]\nEndoscopy images: [65], [125],\n[85], [94], [109], [122], [133],\n[126]\nX-ray images: [60], [122]",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 19,
+   "page": 2,
+   "content": "Video: [117]\n\nWhole slide images: [23],\n[116], [17]\ndose distribution maps: [24]\nhighlight: U-shaped architecture, Hierarchical architecture, Lightweight, Hybrid CNN-Mamba models, pure Mamba models,\nPrompt, Weakly-supervised\nlearning, Sequence reordering, Attention mechanism,\nInformation fusion",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 20,
+   "page": 3,
+   "content": "medical image segmentation, U-Mamba [72] was the first to\ncombine U-net with Mamba as a hybrid CNN-SSM model to\nprocess high-resolution medical image data. This approach\noutperforms state-of-the-art CNNs and Transformer-based\nsegmentation networks in terms of efficiency and performance. Following this, a number of Mamba variants for\nmedical image analysis have been proposed. Additionally,\nthe community has proposed several extensions to explore\nthe boundaries of Mamba’s capabilities in remote sensing\nimage processing, analysis and understanding [41], [15],\n[137], [74], [130], [14], [80], [119], [11], [67]. Our survey stands out from existing ones on Mamba\n[102], [124], [79], [112], showcasing unique strengths. First,\nwe employ a clear and precise taxonomy of Mamba variants, systematically organizing and summarizing Mamba’s\nprogress and applications in computer vision and its vertical\ndomains.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 21,
+   "page": 3,
+   "content": "employ a clear and precise taxonomy of Mamba variants, systematically organizing and summarizing Mamba’s\nprogress and applications in computer vision and its vertical\ndomains.\n\nCompared to current reviews, our taxonomy is\nmore targeted and reader-friendly, facilitating easier understanding and navigation of relevant content for researchers. Second, we provide insightful and rational taxonomy of\neach subcategory, ensuring comprehensive coverage of different vertical domains and issues. This taxonomy not\nonly enhances readers’ understanding of the characteristics and application scenarios of each category but also\nassists researchers in finding the information they need in\nspecific areas. Third, we ensure thorough explanations of\nthe principles and technical details of each method, aiming\nto deepen readers’ understanding of their intentions. Our\nreview article not only offers conceptual explanations but\nalso provides concrete examples and experimental results\nto facilitate readers’ comprehension and application of these\nmethods.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 22,
+   "page": 3,
+   "content": "article not only offers conceptual explanations but\nalso provides concrete examples and experimental results\nto facilitate readers’ comprehension and application of these\nmethods.\n\nFourth, we include two additional sections in the\nsurvey, namely ”data type” and ”highlight” which provide supplementary categorization and explanations for the\nmethods within each category. These additional sections\noffer researchers more references and options, helping them\nquickly locate and understand relevant content. Overall, this work presents a survey and taxonomy of\nstate space models (SSMs) in vision oriented methodologies\nand applications, aiming to help researchers understand\nthe latest advances related to Mamba modeling, while discarding the fragmented work of SSM in language field. To further discuss the progress of Mamba based on the\nlatest SSM, we categorize the Mamba models according to\nthe downstream application scenarios or tasks, as shown\nin Table 1. The main categories include general vision\ntasks, multi-modal tasks and vertical-domain tasks, where\nvertical-domain tasks contain remote sensing image analysis and medical image analysis.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 23,
+   "page": 3,
+   "content": "categories include general vision\ntasks, multi-modal tasks and vertical-domain tasks, where\nvertical-domain tasks contain remote sensing image analysis and medical image analysis.\n\nGeneral vision tasks are\ncomprised of high-level/mid-level vision, low-level vision,\n3D vision and Multiple Types of Data Streams. Since it is\ndifficult to distinguish between Mamba in high-level and\nmid-level vision for the objectives, we lump them together\ninto one category. Typical tasks of low-level vision include\nimage processing, image restoration and image generation. Mamba for 3D vision mainly refers to point cloud analysis\nfor 3-D visual recognition. Mamba’s strong global modeling\ncapabilities and linear computational complexity make it\nwell-suited for handling the intrinsic irregularity and sparsity of point clouds. Given that multi-modal tasks have\nrecently become a popular direction, an introduction of\nMamba in multi-modal tasks is presented. Compared to\ngeneral vision tasks, remote sensing scenarios are more\ncomplex and diverse. The variable spatial-temporal resolution in CNN-based and Transformer-based approaches\npresents challenges for modeling accuracy and memory\nusage.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 24,
+   "page": 3,
+   "content": "The variable spatial-temporal resolution in CNN-based and Transformer-based approaches\npresents challenges for modeling accuracy and memory\nusage.\n\nTherefore, Mamba has attracted researchers’ attention and effort to achieve a commendable balance of performance and efficiency in remote sensing image analysis\ntasks. Another widely-studied category of Mamba is medical image analysis, which is well-suited to adapt Mamba\nin conjunction with other architectures or methodologies in\nhandling high-resolution inputs and detailed information. The rest of the article is structured as follows. Section 2\ndiscusses the basic architecture and principle of SSMs. Section 3 summarises the specific aspects of Mamba in general\nvision domain. Section 4 describes the application of Mamba\nin vision-lanugage multi-modal learning tasks. Additionally, Section 5 analyses the architecture and methodology\nof Mamba in vertical domains including remote sensing\nand medical image analysis. Finally, Section 6 concludes this\nsurvey, discuss several challenges and give some promising\ndirections for Mamba research and application.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 25,
+   "page": 3,
+   "content": "2 F ORMULATION OF MAMBA\n\nState Space Models (SSMs) [30], [31], [34], [57], [78], [28]\nuse an intermediate state variable to achieve sequence-tosequence mapping, allowing for handling long sequences.\nStructured State Space-based models, such as S4 [30], use\nlow-rank corrections to regulate some of the model’s parameters, enabling stable diagonalization and reducing the\nSSMs to a well-studied Cauchy kernel. This approach solves\nthe problem of excessive computation and memory requirements of previous SSM models. S4 is a significant\nimprovement over previous sequence modeling approaches.\nMamba [28] improves SSMs by introducing a selection\nmechanism and hardware-aware algorithm that parameterizes SSMs based on the input sequence. This solves the\ndiscrete modality issue and achieves more straightforward\nprocessing when dealing with long sequences in language\nand genomics.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 26,
+   "page": 3,
+   "content": "2.1 State Space Models\n\nThe primary representation of SSMs is the continuous time\nrepresentation, as illustrated in Fig. 1, which is defined by\nfour parameters ( A, B, C, D). This representation transforms a time-dependent set of inputs x(t)∈ R into a set\nof outputs y(t)∈ R using a hidden state h(t)∈ RN . The\nmapping process can be expressed as follows:\nh′(t) = Ah(t) + Bx(t),\ny(t) = Ch(t) + Dx(t) (1)\nSpecifically, the first equation in Eq. 1, i.e., the state\nequation, is operated by multiplying the matrix B with the\ninputx(t) followed by the matrix A with the previous state\nh(t). Parameter A is the evolution parameter, which stores\nall the previous history information represented by a matrix\nof coefficients and determines the degree of influence of the\nprevious hidden state on the hidden state used to update the\nspatial state of the hidden state at the next moment of time",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 27,
+   "page": 4,
+   "content": "Fig. 1. S4 [30] of the structural block diagram. It consists of three parts:\nstate space models, HiPPO for handling long-range dependencies and\ndiscretization for creating recurrent and convolution representations.\nin A. The projection parameter matrix B that determines\nhow much the input x(t) affects the hidden state. The\nsecond equation in Eq. 1, i.e., the output equation, describes\nhow the hidden state is transformed into output via the\nprojection parameter matrix C and how the input affects\nthe output via the matrix D. In general, the parameter D\nprovides a direct signal from the input to the output, also\nknown as a skip-connection, and a simplification can be\nmade by omitting D, i.e., assuming D = 0. As shown in Fig. 1, S4 is inspired by the continuous\nsystem used for 1D sequences and uses sample timescale\nparameters ∆ to transform from continuous SSM to discrete\nSSM.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 28,
+   "page": 4,
+   "content": "As shown in Fig. 1, S4 is inspired by the continuous\nsystem used for 1D sequences and uses sample timescale\nparameters ∆ to transform from continuous SSM to discrete\nSSM.\n\nThus, the mapping from continuous signal input x(t)\nto output y(t) is transformed into a sequence-to-sequence\nmapping: xk → yk, which facilitates the processing of\ndiscrete token input, such as images and texts. There are two stages in this sequence-to-sequence process. The first stage is discretization, which serves as the\nprincipled foundation of heuristic gating mechanisms. The\ncontinuous parameters (A, B) are converted to discrete parameters (A, B) using sample timescale parameters ∆. This\nconversion is usually done using zero-order hold (ZOH),\nresulting in discrete formulas:\nA =e∆A,\nB = (∆A)−1(e∆A−I)· ∆B,\nhk = Ahk−1 + Bxk,\nyk = Chk−1\n(2)\nwhere A∈ RN×N , B∈ RN×1 and C∈ R1×N . The second stage is computation, where the model computes the output by global convolution:\nK = (CB, CAB,..., CA",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 29,
+   "page": 4,
+   "content": "B),\n\ny =x∗ K\n(3)\nwhereL is the length of the input sequence x, and K∈ RL\nis a structured convolutional kernel. Since three of the discrete parameters A, B and C are\nconstants when the inputs are constants and the convolutional kernel K is static, the process of recomputing the\ninputs to states and states to outputs is avoided, and it can\nbe realized to train in parallel like a convolutional neural\nnetwork for efficient computation. In order to fully utilize\nthe respective advantages of the convolution and recurrent\nmodes, SSMs employ parallel training using convolution\nmode in the training phase and efficient autoregressive inference using the recurrent mode. This is because generating\nthe output of the next time step requires only the state of\nthe current time step rather than the entire input history. However, in recurrent mode, the recurrent neural networks\n(RNNs) tends to forget a certain information over time.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 30,
+   "page": 4,
+   "content": "However, in recurrent mode, the recurrent neural networks\n(RNNs) tends to forget a certain information over time.\n\nTo solve this problem, Linear State Space Layer (LSSL)\n[31] uses HiPPO Continuous Time Memory Theory [29],\nwhich attempts to compress all currently observed input\nsignals into a vector of coefficients. It uses matrix A to build\na state representation that captures recent tokens well and\ndecays older tokens. The A matrix constructed by HiPPO\ncontains N polynomial compressors, used to compress the\ncontinuously growing historical data and adjust the specific\nvalues of the coefficients during training process. However,\nthe continuously increasing order causes dimensionality explosion, so the authors transform the hidden states obtained\nfrom the state equations in Eq. 1 into outputs through linear\ncombination, i.e., using the projection parameter matrix C\nof the output equations. Furthermore, to address the complexity issue arising\nfrom the discrete-time SSM due to the repeated matrix\nmultiplications with A, S4 proposes a practical solution.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 31,
+   "page": 4,
+   "content": "Furthermore, to address the complexity issue arising\nfrom the discrete-time SSM due to the repeated matrix\nmultiplications with A, S4 proposes a practical solution.\n\nIt\nenhances matrix A by leveraging a structural result to simplify the SSMs. Specifically, the author employs the Normal\nPlus Low-Rank (NPLR) approach to HiPPO matrix decomposition. This approach allows for stable diagonalization\nand significantly simplifies the computation of a Cauchy\nkernel, making the method more practical and applicable in\nreal-world scenarios.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 32,
+   "page": 4,
+   "content": "1) Selective Mechanism. The previous linear time-invariant\n\nstate-space model, due to the lack of content awareness,\ncannot achieve selective tasks based on input content, which\nleads S4 to spend equal attention on all tokens. However,\nin reality, the importance of tokens is different, and the\ndegree of importance changes dynamically with the training\nprocess. Therefore, spending more effort on the important\ncontent and dynamically adjusting the importance level to\nmatch the complex input content is more effective.\nBased on the above considerations, Mamba merges the\nselectivity mechanism into the state space model to obtain\nSelective State Space Models (S6). Specifically, in order to\noperate on an input sequence with batch size B, length L\nandD channels, Mamba aims to apply SSM independently\nfor each channel. In Mamba [28], the matrices B, matrix C,\nand ∆ in S4 are functions of the inputs, allowing the model\nto adaptively adjust its behavior according to the inputs.\nThe discretization process after incorporating the selection\nmechanism into the model is as follows:\nB =sB(x),\nC =sC(x),\n∆ =τA(Parameter +sA(x))\n(4)\nwhere B ∈ RB×L×N , C ∈ RB×L×N and ∆∈ RB×L×D.\nsB(x) andsC(x) are linear functions that project the input\nx into a N-dimensional space, while sA(x) projects the",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 33,
+   "page": 5,
+   "content": "Sequence\n\ntransformation",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 34,
+   "page": 5,
+   "content": "Nonlinearity\n\n(activation or\nmultiplication)\nH3 ⨂ GatedMLP Mamba",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 35,
+   "page": 5,
+   "content": "Fig. 2. Architecture of Mamba block (image from [28])\nhidden state dimension D linearly into the desired dimension, connected to the RNN gating mechanism. Through the\nabove computations, the parameters ∆, B, C become input\nfunctions with length L, transforming the time-invariant\nmodel into a time-varying model, thus achieving selectivity. The size of ∆ has been changed from D to (B,L,D ),\nmeaning that for each token in a batch (there are a total of\nB×L), there is a unique ∆ for input data dependency and\nmore fine-grained control functions. The larger the step size\nof ∆, the more the model focuses on the inputs, rather than\nthe stored state. Instead, the smaller the step size, the more\nthe model will ignore the specific inputs, and thus focus\nmore on the stored state. ParametersB and C become input\ndata dependent on the function of S4, thus allowing finer\ncontrol over whether input x goes to state h or state h goes\nto outputy.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 36,
+   "page": 5,
+   "content": "ParametersB and C become input\ndata dependent on the function of S4, thus allowing finer\ncontrol over whether input x goes to state h or state h goes\nto outputy.\n\nParameter A does not become data dependent,\nbut after the discretization operation of SSM, it is possible to\nmake A relevant to the input through the data dependency\nof ∆. Meanwhile, since the parameter A has dimension N,\nit has different roles in each SSM dimension, thus achieving\nan accurate generalization of all the previous contents rather\nthan a simple compression. 2) Hardware-Aware State Expansion. The selectivity mechanism overcomes the limitations of previous linear time-invariant state-space models. However, the timevarying nature poses a computational challenge. In Mamba,\nsince the input and output at this time are not simply static\nmapping relationships, efficient convolutional computation\nwith fixed convolutional kernels cannot be used. So, the\nresearchers designed a hardware-aware parallel algorithm\nin cyclic mode. The model is computed by scanning instead\nof convolution. Mamba’s scanning algorithm avoids the\npitfalls of RNNs that cannot be performed in parallel.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 37,
+   "page": 5,
+   "content": "The model is computed by scanning instead\nof convolution. Mamba’s scanning algorithm avoids the\npitfalls of RNNs that cannot be performed in parallel.\n\nSince\nthe new state in the scan operation needs previous state to\nbe computed, parallel scanning cannot be achieved by using\nloop computation directly. Researchers found that each state\nis actually the whole compression of the previous states,\nthat is, the previous states can be directly used to compute\nthe new state. Then it can be assumed that the order of the\nexecution of the operation is independent of the associated\nattributes. Therefore, Mamba implements the selective scan\nalgorithm by calculating sequences in segments and combining them iteratively, together with the parameters on\nwhich the input data depends. On the other hand, since GPUs have many processors\nand can perform highly parallel computations, Mamba takes\nadvantage of the GPU’s HBM and fast SRAM IOs to avoid\nfrequent SRAM writes to the HBM by using kernel fusion. Specifically, Mamba performs discretization and recursive\noperations in the higher-speed SRAM memory and then\nwrites the output back to the HBM.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 38,
+   "page": 5,
+   "content": "Specifically, Mamba performs discretization and recursive\noperations in the higher-speed SRAM memory and then\nwrites the output back to the HBM.\n\nWhen inputs are loaded\nfrom the HBM to the SRAM, the intermediate state is not\npreserved but is recomputed in backpropagation. As shown in Fig. 2, Mamba combines the base blocks\nof SSM with the MLP blocks prevalent in modern neural\nnetworks to form a new Mamba block, which is stacked\nand combined with normalization and residual connection\nto form the Mamba network architecture.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 39,
+   "page": 5,
+   "content": "2.3 Discussion and Summary\n\nThe selective mechanism enables the Mamba to possess\nlinear computational complexity and long-range dependencies modeling capabilities, and the hardware-aware state\nexpansion makes it memory efficient. With these two key\ntechniques, Mamba shows great potential in various applications beyond previous state space models.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 40,
+   "page": 5,
+   "content": "3 M AMBA IN GENERAL VISION TASKS\n\nThis section reviews the application of Mamba and its\nvariants to general vision, including high-level/mid-level\nVision, Low-level Vision and 3D vision. In the following\nsubsections, we introduce Mamba variants redesigned for\neach task. Considering the importance of selective scanning\nstrategies in vision tasks, we further summarise the existing\nclassical 2D scanning mechanisms in Fig. 3.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 41,
+   "page": 5,
+   "content": "3.1.1 Vision Backbone with Mamba\n\nThe success in language modeling has motivated researchers to design generic and efficient visual backbones\nusing advanced Mamba model.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 42,
+   "page": 6,
+   "content": "(a) BiDirectional Scan [136]\n (b) Cross Scan [68]\n (c) Continuous 2D Scanning\n[114]\n(d) Hilbert scanning [38]\n(e) Local Scan\n[48]\n14\n 16",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 43,
+   "page": 6,
+   "content": "11 13\n\n6 8\n1 3\n13\n 15\n10\n 12\n5 7\n2\n 4\n(f) Efficient 2D Scanning [108]",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 44,
+   "page": 6,
+   "content": "T\n\n(g) Spatiotemporal Selective",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 45,
+   "page": 6,
+   "content": "Scan [53]\n\n(h) Zigzag Scan [43]\nFig. 3. Comparison of different selective scan methods in Vim, VMamba, Plain Mamba, MambaAD, LocalMamba, EfficientVMamba, VideoMamba\nand ZigMa. Vim [136] presents the first pure SSM-based model to\nhandle intensive prediction tasks. The authors claim that\nSSM has two challenges in vision application: modeling\nunidirectionality and lack of location awareness. For this\nreason, Vim employs the technique of bidirectional SSM\nand positional embedding. As shown in Fig. 5, to handle\nthe vision task, it first transforms the multi-dimensional\nimage t∈ RH×W×C into a spread two-dimensional block\nxp∈ RJ×(P 2·C), where (H,W ) is the size of the input image,\nC is the number of channels and P is the size of the image\nblock.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 46,
+   "page": 6,
+   "content": "t∈ RH×W×C into a spread two-dimensional block\nxp∈ RJ×(P 2·C), where (H,W ) is the size of the input image,\nC is the number of channels and P is the size of the image\nblock.\n\nSimilar to the Transformer’s position embedding\napproach, Vim linearly projectsxp to a vector of size D and\nadds position embeddingEpos∈ R(J+1)×D, which provides\na sense of the spatial information and also uses class token\n(CLS) to represent the entire patch sequence. Finally, the\ntoken sequence is fed into layer l of the Vim encoder,\nand the output T is obtained. In contrast to the normal\nMamba block, Vim uses a bidirectional SSM block, where\nthe inputs of the SSM block are processed from the forward\nand backward directions, respectively. The outputs of the\nforward and backward processes are computed through\nSSM. Then, the outputs y of the two parts are selected by\nthe gating signal z and added together to obtain the output\ntoken sequenceT . In Vim [136], experiments are conducted\non ImageNet image classification, COCO object detection,\nand ADE20k semantic segmentation tasks, respectively. The\nresults show that Vim outperforms the highly optimized ViT\nvariant at different scales.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 47,
+   "page": 6,
+   "content": "The\nresults show that Vim outperforms the highly optimized ViT\nvariant at different scales.\n\nVim also outperforms the traditional ResNet network and DeiT in terms of performance,\ncomputational efficiency and memory consumption in a\nvariety of visual tasks, indicating that Vim has a great potential for high-resolution downstream visual applications\nand long-sequence multi-modal applications. Due to the non-causal nature of visual data, directly\napplying Mamba to patches and flat images will inevitably",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 48,
+   "page": 6,
+   "content": "Linear\n\nFig. 4. Visual state space (VSS) block (image from [68]).\nlead to a restricted receptive field, as the relationship to unscanned patches cannot be estimated. VMamba [68] refers to\nthis problem as direction-sensitive. In this case, the approach\nneeds to consider the spatial structure and global relevance\nof the data rather than focusing only on the order of data. As\nshown in Fig. 3(b), a Cross Scan Module (CSM) is designed\nto traverse the spatial domain and convert any non-causal\nvisual image into a sequence of sequential patches using a\nfour-way scanning strategy. Specifically, image blocks are",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 49,
+   "page": 7,
+   "content": "EmbeddedPatches Norm",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 50,
+   "page": 7,
+   "content": "Vision Mamba Encoder\n\nFlatten and Linear Projection\n* 0 1 2 3 4 5 6 7 8 9\nMLPProjection Layer",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 51,
+   "page": 7,
+   "content": "0 1 Position Embed.\n\n*",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 52,
+   "page": 7,
+   "content": "Vision Mamba (Vim) Vision Mamba Encoder\n\nEmbeddedPatches Norm",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 53,
+   "page": 7,
+   "content": "Vision Mamba Encoder\n\nFlatten and Linear Projection\n* 0 1 2 3 4 5 6 7 8 9\nMLPProjection Layer",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 54,
+   "page": 7,
+   "content": "0 1 Position Embed.\n\n*",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 55,
+   "page": 7,
+   "content": "Vision Mamba (Vim) Vision Mamba Encoder\n\nFig. 5. An overview of the first vision Mamba framework (Vim) (image from [136]).\nchosen to be expanded into sequences along rows and\ncolumns, and then scanned in four different directions: from\nleft to bottom right, from bottom right to top left, from top\nright to bottom left, and from bottom left to top right. Then,\neach sequence is reshaped into a single image, and all the\nsequences are combined into a new sequence, i.e., scanned\nin a sequence from the four corners of the feature map\nto the opposite position to integrate the information from\nall other pixels in different directions. VMamba chooses to\nintegrate S6 with CSM owing to its linear complexity of the\nselective scanning, and preserves the global receptive field\nas a core element in the construction of a visual state space\n(VSS) block, called SS2D, as illustrated Fig. 4. Besides, since\nsome convolutional structures in Mamba naturally take\ninto account local spatial relations between pixels, VMamba\nuses a hierarchical structure, unlike Vim, and does not use\nposition embedding bias.\nThe overall flow of VMamba [68] is as follows:\n• Divide the input image into patches using a ViTlike Stem module, which generates a feature map of\ndimension: H",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 56,
+   "page": 7,
+   "content": "4 ×C1.\n\n• Divide the whole network into four stages, stacking\nseveral VSS blocks in each stage and keeping the\nsame dimensionality.\n• Downsample the features from the previous stage by\na patch merger operation and used as input features\nfor the next stage.\n• Repeat this process to create separate features with\ndifferent resolutions for each of the four different\nscales produced. Experimental results show that VMamba outperforms\nestablished benchmarks and performs well in vision tasks. All model-size variants of VMamba outperform all competing pairs, including ResNet, DeiT, Swin and ConvNeXt. VMamba also outperforms Vim on the three basic tasks of\nclassification, detection and semantic segmentation. Pei et al. [108] propose Efficient VMamba model, which\nemploys an atrous-based selective scanning strategy to\nachieve a lightweight model design. As shown in Fig.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 57,
+   "page": 7,
+   "content": "Pei et al. [108] propose Efficient VMamba model, which\nemploys an atrous-based selective scanning strategy to\nachieve a lightweight model design. As shown in Fig.\n\n3(f),\nthe authors proposed Efficient 2D Scanning (ES2D) to reduce the complexity of scanning by skipping the sampling\nof each patch on the feature map. This procedure decomposes the global scanning method into local and global\nsparse forms. Skip sampling of local receptive fields reduces\ncomputational complexity and improves feature extraction\nefficiency by selectively scanning smaller blocks of the\nfeature map. Global information extraction is achieved by\ncombining the processed patches to reorganize the feature\nmap. Between each ES2D block, additional convolutional\nbranches are introduced as a complement to the original\nglobal SSM branches, which contains channel attention\nmodule i.e., SE [44] to adjusts the trade-off between local\nand global information.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 58,
+   "page": 7,
+   "content": "as a complement to the original\nglobal SSM branches, which contains channel attention\nmodule i.e., SE [44] to adjusts the trade-off between local\nand global information.\n\nMore importantly, compared to Vim\nand VMamba, the authors observe from the results that the\npipeline in this paper significantly reduces complexity and\nsuggests that hybrid models of SSM, convolution and fusion\noperations may benefit from extensive detailed information\nfor more diverse features. Similarly, LocalMamba [48] shows that improvements in\nscanning algorithms are vital to improving the performance\nof vision mamba. Therefore, a windowed selective scan is\nproposed, as shown in Fig. 3(e). The image is divided into\nseveral different local windows, where independent scans\nare performed to maintain the dependence of the original\nneighboring tokens. In addition to the windowed selective scan, the authors also consider horizontal and vertical\nscans. However, directly using different scanning methods\nin each layer will significantly increase the computational\nrequirements.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 59,
+   "page": 7,
+   "content": "However, directly using different scanning methods\nin each layer will significantly increase the computational\nrequirements.\n\nTo solve this problem, the authors define the\nscanning direction searched in each layer as a search space\nbased on the principle of DARTS [63]. PlainMamba [114] further explores the improvement of\nselective scanning algorithms in non-hierarchical networks. As shown in Fig. 3(c), the model uses a continuous 2D\nscanning process to ensure the spatial adjacency of tokens. More importantly, the direction-aware updating technique\nis proposed to encode direction information to distinguish\nthe token for the next scanning. Finding a generic design for extending the Mamba architecture to arbitrary multi-dimensional data is also a meaningful problem. In order to accommodate inputs of different\ndimensions, Mamba-ND [54] employs some bidirectional\nor multi-directional scanning order design. Given there are\nmany ways to order multidimensional data, Mamba-ND\nperforms SSM calculations only along the forward or backward direction of various dimensional axes.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 60,
+   "page": 7,
+   "content": "Given there are\nmany ways to order multidimensional data, Mamba-ND\nperforms SSM calculations only along the forward or backward direction of various dimensional axes.\n\nThen it uses the\nabove mentioned method to arrange these Mamba layers. Numerous experiments have shown that uses the standard",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 61,
+   "page": 8,
+   "content": "1D-SSM layer and an alternating directional scanning is not\nonly simple but also superior to more complex designs. In addition to changes directly in the selective scanning approach, generic visual models combined with other\nmethodologies are equally attractive. Patro et al. [4] point\nout that Mamba is unstable when scaled up to large networks. Therefore, SiMBA is proposed that a Mamba structure similar to a hierarchical Transformer, i.e., a combination\nof a Mamba block and a multi-layer perceptron (MLP). This\nstudy bridges the performance gap in small-scale networks\nby using a nonlinear channel combination approach with\nMLP . Further, the model combines Mamba with EinFFT\nto solve the stability problems in both small and large\nnetworks. It is worth noting that the application of learnable\nFourier transformation aims to comply with the conditions\nfor the stability of linear state space models. In [75] and [70], the potential of generic Mamba models\nfor transfer learning is explored.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 62,
+   "page": 8,
+   "content": "In [75] and [70], the potential of generic Mamba models\nfor transfer learning is explored.\n\n[V]-Mamba [75] exploits\nthe migration mechanisms of Linear Probing (LP) and Visual\nPrompting (VP) methods. By comparing with the classical\nTransformer model ViT, the model reveals a weak positive\ncorrelation between model size and performance on both LP\nand VP approaches, respectively. DGMamba [70] explores\nthe generalization of Mamba to unseen domains. It avoids\nthe corruption of domain invariant feature learning by reducing the non-semantic information in the hidden state. In other words, the authors argue that such non-semantic\ninformation is accumulated and amplified with propagation, which hampers the generalization performance of the\nmodel. The process is represented as follows:\nyt = Cht,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 63,
+   "page": 8,
+   "content": "C = C×M,\n\nM = (∆A>α) + (1− (∆A>α))∆A.\n(5)\nwhere α is the confidence threshold and the coefficient\nparameters for ∆A≤α will be suppressed.\nFor the samples with the highest confidence percentage,\nDGMamba replaces background patches of input exhibiting\nlow Grad-CAM scores [90] with counterparts from diverse\ndomains. This process reduces the overfitting of the model\nto simple samples. Then for the remaining samples, it\napplies Prior-Free Scanning to randomly shuffle the background patches. The average generalization performance of\nDGMamba on the PACS dataset is 2.7% higher than the\nSOTA method, which achieves the SOTA performance on\nthe Office-Home dataset in all scenarios. On VLCS dataset,\nDGMamba exhibits excellent average generalization performance compared to the SOTA method.\nWe summarise the results of these models in Table 2,\nTable 3 and Table 4 for comparisons in terms of backbone\nnetwork development.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 64,
+   "page": 8,
+   "content": "3.1.2 Video Analysis and Understanding\n\nMamba’s ability to process long sequences is ideally suited\nfor video analysis and understanding tasks, where complete\ncontextual information needs to be mined. Its advantages in\nefficiency and performance trigger Mamba to several video\nbased vision tasks, such as video understanding [53], [13]\nand remote physiological estimation [138]. VideoMamba [53] introduces self-distillation into the\nnon-hierarchical Vim architecture. It aims to address the\ndual challenges of local redundancy and global dependency\nin video understanding. Initially, the spatiotemporal scanning applies bi-directional Mamba block layers to the temporal and spatial dimensions. Then different scanning variants extend the original 2D scan to a various bi-directional\n3D scan, as shown in Fig. 3(g). Experimentally, it is found\nthat the spatial-first-based bi-directional scanning is optimal\nby comparing to temporal-first and spatiotemporal scanning\nstrategies.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 65,
+   "page": 8,
+   "content": "3(g). Experimentally, it is found\nthat the spatial-first-based bi-directional scanning is optimal\nby comparing to temporal-first and spatiotemporal scanning\nstrategies.\n\nBy evaluating on ImageNet-1K, compared to the\nrecent Mamba work such as Vim and VMamba and the traditional Transformer-based approach such as TimeSformer\n[8] and ViViT [3], it has shown significant progress in\nprocessing speed and performance. Chen et al. [13] consider\nthe Vim’s forward SSM and backward SSM as two separated\nbranches. The technique uses the inverse design and shares\nthe weights of the two SSM branches, which allows the\ninput features to capture joint spatiotemporal information. It is evaluated with the temporal model, multi-modal interaction network and spatial-temporal model on 12 video\ncomprehension tasks. The experimental results showcases\nthe strong potential of Mamba for both video-only and\nvideo-language tasks. Different from the previous Transformer and Mamba\nbased methods in video understanding, RhythmMamba\n[138] is designed to enhance the Mamba’s capability of different length video.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 66,
+   "page": 8,
+   "content": "Different from the previous Transformer and Mamba\nbased methods in video understanding, RhythmMamba\n[138] is designed to enhance the Mamba’s capability of different length video.\n\nFirstly, the input features are segmented\ninto fragments of different time lengths and computed\nseparately using SSM. Secondly, the extraction of spatial\ninformation is achieved by using diffusion, self-attention\nand frame average pooling techniques before the Mamba\nblock. In order to effectively focus on the periodic nature\nof the weak signal rPPG, the channel swapping is used in\nthe frequency domain after SSM modeling of the features. Finally, the rPPG features are exploited for prediction.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 67,
+   "page": 8,
+   "content": "3.1.3 Vertical-domain Vision\n\nMamba can also assist in many vertical-domain vision problems, such as food detection and classification, etc. This",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 68,
+   "page": 8,
+   "content": "section focuses on vision Mamba’s variants and applications\n\nin several specific scenarios.\nRes-VMamba [12] is a model specifically designed for\nfood classification tasks. It uses a global residual mechanism\nin the first three stages of the VMamba structure. During\ntraining, Res-VMamba utilises both the local detail information obtained from each VSS block and the global information. In addition, [100] integrates SSM/MSA/CNN/MLP\ninto Mamba to cope with the challenges of high artefacts\nand species diversity. It uses MLP and Softmax to obtain the\nweight factors with respect to various coded features featuring selective adaptive aggregation. [38] proposes a Hilbert\nscanning method mixed with other scanning methods in\nthe Hybrid State Space Block instead of the plain Mamba\nblock, which significantly improves the feature sequence\nmodeling. Moreover, comprehensive experiments on six\ndifferent anomaly detection datasets and seven evaluation\nmetrics demonstrate the state-of-the-art performance.\nRecently, MiM-ISTD [16] explores the possibility of\nMamba in infrared small target detection (ISTD). Because\nMamba is not good at capturing these critical local features,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 69,
+   "page": 9,
+   "content": "TABLE 2\n\nComparison Between Vision Backbones with Mamba on ImageNet-1K [52] datasets for Image Classification.† represents Vim model is fine-tuned\nwith long sequence setting.∗ represents LocalVim model without scan direction search.\nMethod Image size #Params (M). FLOPs (G) Top-1 ACC (%).\nCNN\nResNet-101 [39] 2242 45 - 77.4\nResNet-152 [39] 2242 39 - 78.3\nRefNetY-4G [84] 2242 21 4.0 80.0\nRefNetY-8G [84] 2242 39 8.0 81.7\nRefNetY-16G [84] 2242 84 16.0 82.9\nConvNet-T 2242 29 4.5 82.1",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 70,
+   "page": 9,
+   "content": "Transformer\n\nViT-B/16 [22] 3842 86 55.4 77.9\nViT-L/16 [22] 3842 307 190.7 76.5\nDieT-S [95] 2242 22 4.6 79.8\nDieT-B [95] 2242 86 17.5 81.8\nDieT-B [95] 3842 86 55.4 83.1",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 71,
+   "page": 9,
+   "content": "Vim-S† [136] 2242 26 - 81.6\n\nVMamba-T [68] 2242 22 4.5 82.2\nVMamba-S [68] 2242 44 9.1 83.5\nVMamba-B [68] 2242 75 15.2 83.2",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 72,
+   "page": 9,
+   "content": "Mamba-2D-B [54] 2242 92 - 83.0\n\nLocalVim-T∗ [48] 2242 8 1.5 75.8\nLocalVim-T [48] 2242 8 1.5 76.2\nLocalVim-S∗ [48] 2242 28 4.8 81.0\nLocalVim-S [48] 2242 8 4.8 81.2\nLocalVMamba-T [48] 2242 26 5.7 82.7\nLocalVMamba-S [48] 2242 50 11.4 83.7\nEfficientVMamba-T [108] 2242 6 0.8 76.5\nEfficientVMamba-S [108] 2242 11 1.3 78.7\nEfficientVMamba-B [108] 2242 33 4.0 81.8\nSiMBA-S(Monarch) [4] 2242 18.5 3.6 81.1\nSiMBA-S(EinFFT) [4] 2242 15.3 2.4 81.7\nSiMBA-S(MLP) [4] 2242 26.5 5.0 84.0\nSiMBA-B(Monarch) [4] 2242 26.9 5.5 82.6\nSiMBA-B(EinFFT) [4] 2242 22.8 4.2 83.0\nSiMBA-B(MLP) [4] 2242 40.0 9.0 84.7\nSiMBA-L(Monarch) [4] 2242 42 8.7 83.8\nSiMBA-L(EinFFT) [4] 2242 36.6 7.6 83.9\nSiMBA-L(MLP)† [4] 2242 66.6 16.3 49.4\nPlainMamba-L1 [114] 2242 7 3.0 77.9\nPlainMamba-L2 [114] 2242 25 8.1 81.6\nPlainMamba-L3 [114] 2242 50 14.4 82.3\nMiM-ISTD considers local patches as visual sentences and\nuses an outer layer of Mamba to explore global information.\nThen, each visual sentence is decomposed into sub-patches\nas visual words, and the inner Mamba is used between\nvisual words. The encoder of MiM-ISTD is hierarchically\nstructured with four stages, each consisting of multiple MiM\nblocks to process word-level and sentence-level features.\nCorrespondingly, its decoder and encoder have the same\nnumber of stages in the resnet block composition.\nMemoryMamba [99] is the first attempt for defect recognition in industrial applications, which designs Mem-SSM\nblocks with coarse- and fine-grained memory encoding to\ncapture and utilize historical defect-related data efficiently.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 73,
+   "page": 9,
+   "content": "3.2 Mamba for Low-level Vision\n\nThe potential of Mamba in low-level Vision tasks is presented and discussed, even in the primary stages. Such\ntasks are usually characterized by the fact that the input\nand output of the model are images.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 74,
+   "page": 10,
+   "content": "TABLE 3\n\nComparison Between Vision Backbone with Mamba using Mask-RCNN detector on COCO Dataset [61] for Object Detection and Instance\nSegmentation.\nMethod AP b APb",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 75,
+   "page": 10,
+   "content": "75 #Params (M). FLOPs (G)\n\nCNN\nResNet-101 [39] 38.2 58.8 41.4 34.7 55.7 37.2 44 260\nConvNeXt-T [2] 44.7 65.8 48.3 40.1 63.3 42.8 48 262\nConvNeXt-S [2] 45.4 67.9 50.0 41.8 65.2 45.1 70 400",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 76,
+   "page": 10,
+   "content": "Swin-S [69] 44.8 66.6 48.9 40.9 63.2 44.2 69 354\n\nPVTv2-B3 [101] 47.0 68.1 51.7 42.5 65.7 45.7 65 397",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 77,
+   "page": 10,
+   "content": "Vim-Ti [136] 45.7 63.9 49.6 39.2 60.9 41.7 - -\n\nVMamba-T [68] 46.5 68.5 50.7 42.1 65.5 45.3 42 262\nVMamba-S [68] 48.2 69.7 52.5 43.0 66.6 46.4 64 357\nVMamba-B [68] 48.5 69.6 53.0 43.1 67.0 46.4 96 482\nLocalVMamba-T [48] 46.7 68.7 50.8 42.2 65.7 45.5 45 291\nLocalVMamba-S [48] 48.4 69.9 52.7 43.2 66.7 46.5 69 414\nEfficientVMamba-T [108] 37.5 57.8 39.6 - - - 13 -\nEfficientVMamba-S [108] 39.1 60.3 41.2 - - - 19 -\nEfficientVMamba-B [108] 42.8 63.9 45.8 - - - 44 -\nSiMBA-S [4] 46.9 68.6 51.7 42.6 65.9 45.8 60 382\nPlainMamba-Adapter-L1 [114] 44.1 64.8 47.9 39.1 61.6 41.9 31 388\nPlainMamba-Adapter-L2 [114] 46.0 66.9 50.1 40.6 63.8 43.6 53 542\nPlainMamba-Adapter-L3 [114] 46.8 68.0 51.1 41.2 64.7 43.9 79 696",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 78,
+   "page": 10,
+   "content": "3.2.1 Image Denoising\n\nZheng et al. [132] proposes a classical U-shaped architecture\nbased Mamba for image denoising, which can effectively\ncapture local features and remote information. Its base block\ncontains two consecutive convolutional blocks, and then the\nfeatures are flattened and transposed to make them suitable\nto the input shapes for SSM. A two-branch Mamba structure\nis sequentially used to establish long-range dependencies in\nthe sequence length and channel dimensions. Experiments\non the RESIDE dataset, the low light enhancement task on\nthe LOL dataset, the MIT-Adobe FiveK and the Deraining\ntask on the Rain13K dataset show the effectiveness. Freq-\nMamba [131] introduces frequency domain information into\nthe Mamba model for image deraining. It takes into account\nthe complex coupling of the raindrops to the background\nand the loss of important perceptual frequency information. Therefore, the models uses the Fourier transformation\nbranch to provide frequency modeling and the wavelet\npacket transformation as a transition between the spatial\nMamba branch and the Fourier Mamba branch. Finally, the\noutputs of the three parts are reconciled by concatenating\nthe output features of the three branches and applying a\n1× 1 convolution operation.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 79,
+   "page": 10,
+   "content": "3.2.2 Image Restoration\n\nMambaIR [32] uses VMamba architecture to explore the\npotential of Mamba in image restoration tasks. It feeds\nshallow feature into Residual State Space Blocks (RSSBs),\nwhich is a structure that adds a convolutional structure to\nVMamba’s blocks for learning spatial local information. Furthermore, MambaIR introduces the Channel-Attention layer\n[42] to enhance the interaction between channels. Experiments are conducted on different image restoration tasks,\nincluding image super-resolution and real image denoising,\nand demonstrate the superiority of the method. Cheng et\nal. [18] propose to incorporate Vim into a MetaFormerstyle block [121] for single-image super-resolution (SISR). To further expand the overall activation area, this paper\nintroduces a complementary attention mechanism to process features in parallel with the Vim block.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 80,
+   "page": 10,
+   "content": "To further expand the overall activation area, this paper\nintroduces a complementary attention mechanism to process features in parallel with the Vim block.\n\nExperiments on\nvarious benchmark data demonstrate that it exhibits competitive and even superior performance compared to the\nstate-of-the-art SISR methods while maintaining relatively\nlow memory and computational overheads. The application of U-shaped Mamba networks in image\nrestoration has received attention. CU-Mamba [20] applies\nspatial and channel SSM blocks to learn global context and\nchannel features with only linear complexity. The model\nconsists of three stages, each containing a CU-Mamba block\nand a down-sampling or up-sampling layer. In the internal\nstructure, CU-Mamba contains a spatial SSM block followed\nby a channel SSM block. CU-Mamba follows the U-net\nsetup, passes the feature outputs of the encoder stages to the\ndecoder, and connects the encoder and decoder. In VmambaIR [92], the encoder and decoder consist of an Omni Selective Scan (OSS) block.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 81,
+   "page": 10,
+   "content": "In VmambaIR [92], the encoder and decoder consist of an Omni Selective Scan (OSS) block.\n\nSpecifically, the Omni Selective Scan\nMechanism performs a pooling operation after scanning the\nspatial dimension in four directions. Then, it scans features\nin both forward and backward directions along the channel\ndimension. It also analyzes the ability of the Efficient Feed-\nForward Network (EFFN) to perform layer normalization\non features to mitigate pattern collapse and thus manage\nthe information flow at each level more finely. Retinexmamba [5] introduces Mamba on the basis of\nRetinexformer [9] to build a novel Damage Restorer for\nlow-light image enhancement output. Unlike Retinexformer,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 82,
+   "page": 11,
+   "content": "TABLE 4\n\nComparison Between Vision Backbones with Mamba on ADE20K Dataset [134] for Semantic Segmentation using UperNet [107].\nBackbone Image size mIoU (SS) mIoU (MS) FLOPs (G) #Params (M).\nCNN\nResNet-101 [39] 38.2 58.8 41.4 34.7 55.7\nConvNeXt-T [2] 44.7 65.8 48.3 40.1 63.3\nConvNeXt-S [2] 45.4 67.9 50.0 41.8 65.2",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 83,
+   "page": 11,
+   "content": "Swin-S [69] 44.8 66.6 48.9 40.9 63.2\n\nPVTv2-B3 [101] 47.0 68.1 51.7 42.5 65.7",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 84,
+   "page": 11,
+   "content": "Vim-S [136] 5122 44.9 - 46 -\n\nVMamba-T [68] 5122 47.3 48.3 55 939\nVMamba-S [68] 5122 49.5 50.5 76 1037\nVMamba-B [68] 5122 50.0 51.3 110 1167\nVMamba-S [68] 6402 50.8 50.8 76 1620\nLocalVim-T [48] 5122 43.4 44.4 36 181\nLocalVim-S [48] 5122 46.4 47.5 58 297\nLocalVMamba-T [48] 5122 47.9 49.1 57 970\nLocalVMamba-S [48] 5122 50.0 51.0 81 1095\nEfficientVMamba-T [108] 5122 38.9 39.3 14 230\nEfficientVMamba-S [108] 5122 41.5 42.1 29 505\nEfficientVMamba-B [108] 5122 46.5 47.3 62 930\nSiMBA-S [4] 5122 49.0 49.6 62 1040\nPlainMamba-Adapter-L1 [114] 5122 44.1 - 35 174\nPlainMamba-Adapter-L2 [114] 5122 46.8 - 55 285\nPlainMamba-Adapter-L3 [114] 5122 49.1 - 81 419\nthe encoder and decoder units of Retinexmamba’s damage\nrestorer are composed of the proposed novel Illumination\nFusion State Space Model (IFSSM) which uses SS2D and a\ncross-attention mechanism to fuse illumination features and\nthe input vector.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 85,
+   "page": 11,
+   "content": "3.3.1 Point Cloud Analysis\n\nThe point cloud is a collection of data consisting of a\nlarge number of points in 3D space, each with coordinates\ninformation and possibly other attributes such as color\nand intensity. Mamba exhibits powerful global modeling\ncapabilities and linear computational complexity, which\nmakes it attractive for point cloud analysis. However, due\nto Mamba’s causality requirements and the disordered and\nirregular nature of point clouds, further modification of\nMamba needs to be made in 3D point cloud tasks. PointMamba [59] employs the lightweight PointNet [81]\nto embed point patches and generate point tokens. Subsequently, a simple but effective reordering strategy is applied\nto an order. It connects the point tokens along x, y and z\naxes based on the geometric coordinates of their clustering\ncenters. However, it triples the length of the point tokens. Point Could Mamba [123] further investigates the order.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 86,
+   "page": 11,
+   "content": "However, it triples the length of the point tokens. Point Could Mamba [123] further investigates the order.\n\nThe point cloud data is fed into the Mamba by utilizing\nConsistent Traverse Serialisation(CTS) to the point cloud\ndata. Specifically, CTS yields six variants by sequencing the\ncoordinates to provide different views of the point cloud. A\ncoding function is also designed to address the problem of\nlarge spatial distances between any two neighboring points. In addition, several learnable embeddings are added to\nthe point cloud sequence at the beginning and end of the\nsequence to inform Mamba the order rules. Point Mamba\n[66] is based on an octree sorting scheme. In contrast to\nPointMamba, the ordering strategy in this paper is used\ndirectly on the original input points instead of the clustering\ncenters. The octree sorting scheme is able to sort the point\ncloud data stored in the octree nodes by shuffled keys to\nform a z-order based sequence.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 87,
+   "page": 11,
+   "content": "The octree sorting scheme is able to sort the point\ncloud data stored in the octree nodes by shuffled keys to\nform a z-order based sequence.\n\nCompared to Transformerbased methods, Point Mamba achieves the state-of-the-art\nperformance with 93.4% accuracy and 75.7 mIOU on the\nModelNet40 classification dataset and the ScanNet semantic\nsegmentation dataset, respectively. 3DMambaComplete [56]\nuses plain Mamba blocks for input point cloud feature\nextraction and enhances the relationship between point\nfeatures using Mamba’s selectivity mechanism. Multi-head\ncross-attention and learnable offsets are introduced to predict the hyperpoints, which simultaneously avoids concentrating in a specific region.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 88,
+   "page": 11,
+   "content": "3.3.2 Hyperspectral Imaging Analysis\n\nThe hyperspectral (HS) imaging system enables the simultaneous capture of spatial and spectral information\nby measuring the energy spectrum of each pixel. In HS\ndata analysis, pixels and their corresponding spectral information must be accurately modeled. By analyzing these\nspectral signatures, hyperspectral imaging enables various\napplications such as material identification, classification\nand quantitative analysis. The emergence of Mamba has",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 89,
+   "page": 12,
+   "content": "enhanced the utility of large-scale HS, and it is important\nto explore efficient Mamba frameworks for HS data.\nMamba-FETrack [46] is a Frame-Event tracking framework that utilizes Vim to construct modality-specific backbone networks for extracting features of RGB frames and\nEvent streams, respectively, and employs a FusionMamba\nblock to facilitate the interaction and fusion of the features\neffectively. It achieves comparable performance on the FELT\nand FE108 datasets and shows huge advantages over ViTbased methods in terms of FLOPs and parameters.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 90,
+   "page": 12,
+   "content": "3.4 Mamba for Visual Generation\n\nFor visual generation tasks, ZigMa [43] incorporates Mamba\nstructures into the diffusion model. Observing that various\nscanning strategies of previous Mamba approaches introduce additional parameters and GPU memory burdens,\nZigMa spreads the complexity of Mamba to each layer. Its\nnovelty lies in the assignment strategy of the eight scanning\nmodes, as shown in Fig. 3(h), denoted as Sj (j ∈ [0, 7]). The Ωi = Si%8 rule is used to assign these eight scanning\nmodalities to the layers, where Ω is the arrangement of the\ntokens in layeri. Motion Mamba [128] points out that the speed of classical diffusion model-based approaches in motion generation\ntasks is still affected by the quadratic complexity and leads\nto inefficiency. Therefore, Mamba is considered to address\nthe complexity of long sequence generation. The Motion\nMamba model is a motion generative system specifically designed to incorporate the diffusion of SSMs.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 91,
+   "page": 12,
+   "content": "The Motion\nMamba model is a motion generative system specifically designed to incorporate the diffusion of SSMs.\n\nIt uses a denoising U-Net architecture to construct Hierarchical Temporal\nMamba (HTM) and Bidirectional Spatial Mamba (BSM) in\ndenoiser block based on SSM. Notably, this type of Mamba\nblock employs multiple sub-SSMs in descending order of\ncomplexity, ensuring that the processing power is evenly\ndistributed throughout the encoder-decoder architecture. Motion Mamba achieves up to 50% improvement in FID\non HumanML3D and KIT-ML datasets. SMCD [82] tackles\nmotion style transfer task, which introduces motion style\nMamba module for better temporal information extraction\nand long-term dependencies modeling. Gamba [91] is an efficient feed-forward model that combines Gaussian splatting with Mamba for single-view 3D\nreconstruction. DINO v2 [77] is used as the image tokenizer to obtain camera embedding, reference image tokens\nand a set of learnable 3D Gaussian Splatting embeddings. Subsequently, the Gamba block introduces cross-attention\nbetween them to facilitate context-dependent reasoning.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 92,
+   "page": 12,
+   "content": "Subsequently, the Gamba block introduces cross-attention\nbetween them to facilitate context-dependent reasoning.\n\nIn addition, this paper also scrutinizes the failure case of\nGamba. For example, the authors found that it is difficult\nfor Gamba to generate clear textures for occluded regions. Gao et al. proposed Matten [25] for Video Generation\nusing Mamba-Attention architecture. The core of Matten lies\nin Global-Sequence Mamba Block with Spatial-Temporal Attention Interleaved, which uses spatiotemporal attention to\nmodel within a single frame, and uses bidirectional Mamba\nto model content between consecutive frames. Extensive experiments show that Matten not only embodies considerable\ncomputational efficiency, but can effectively capture global\nand local information existing in the video latent space.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 93,
+   "page": 12,
+   "content": "3.5 Discussion and Summary\n\nVarious scanning mechanisms allow Mamba-based approaches to capture visual features sufficiently, and the\nextensibility and versatility of Mamba allow it to combine\nwith other architectures and methodologies for wider vision\nchallenges and applications from low-level to high-level, 2D\nto 3D, and discriminative to generative tasks.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 94,
+   "page": 12,
+   "content": "4 M AMBA IN MULTI -M ODAL LEARNING TASKS\n\nMultiple different modalities (e.g., image, text, and audio)\nin performing specific tasks aimed at achieving more comprehensive and accurate data understanding and analysis.\nThese tasks can cover multiple domains, such as natural language processing, computer vision and speech recognition.\nBy integrating information from multiple modalities, the\nperformance and robustness of the system can be improved.\nMamba’s global modeling capabilities have also shown\npotential in multi-modal tasks. This section introduces the\nperformance of Mamba in multi-modal tasks from two\naspects: heterologous stream and homologous stream. The\nheterologous stream is mainly concerned with the Mamba\nmodel of image interaction with other non image modalities,\nand the homologous stream is mainly concerned with the\nmulti-modal fusion task of different types of images.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 95,
+   "page": 12,
+   "content": "4.1 Heterologous Stream\n\nReMamba [118] refers to image segmentation task. However, Mamba’s inability to capture textual information and\ninteractions across modalities is a significant challenge. To\ncompensate for it, the authors propose a novel Mamba\nTwister, consisting of several layers of visual state space\n(VSS) and a twisting layer. By constructing a hybrid multimodal feature cube, the twisting layer can fuse effectively\ntextual and visual features in both channel and spatial\ndimensions. In addition, by comparing with the current\npopular Transformer-based methods, the authors points out\nit is necessary to consider the essential differences between\nMamba and Transformer. VL-Mamba [83] uses a pre-trained Mamba as the backbone language model and the Vision Transformer (ViT)\narchitecture as the visual encoder. In order to align noncausal visual data with causal 1D sequence data, the visual\nsequences are fed into a Multi-Modal Connector (MMC)\nwith 2D vision selective scanning mechanisms.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 96,
+   "page": 12,
+   "content": "In order to align noncausal visual data with causal 1D sequence data, the visual\nsequences are fed into a Multi-Modal Connector (MMC)\nwith 2D vision selective scanning mechanisms.\n\nThen, this\noutput vector is combined with a tokenized text query\nto generate the corresponding response. Although the approach differs slightly from several SOTA methods in some\ncases, with fewer parameters and limited training data,\nVL-Mamba achieves comparable performance compared to\nsome models with more parameters. Cobra [129] concatenates visual features and text embedding as input into the\nMamba backbone for multi-modal information fusion. The\nentire architecture requires only fine-tuning visual featurerelated projectors and the Mamba backbone. It achieves\nperformance comparable to that of LLaVA [64] with about\n43% of the parameters on six commonly used VLM (visionlanguage model) benchmarks.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 97,
+   "page": 13,
+   "content": "Mamba is also used in other multi-modal tasks such as\nGesture Synthesis and Temporal video grounding. MambaTalk [113] uses audio and text sequences as inputs to codirect four specialized Mamba models for gesture synthesis.\nSpikeMba [55] integrates Spiking Neural Networks and\nSSM to capture the fine-grained relationships between video\nand textual queries. Meanwhile, Spiking Neural Networks\nuse a thresholding mechanism to identify salient objects\nefficiently, suppress noise and prevent the effects of sudden changes. Finally, a new multi-modal Relevant Mamba\nstructure is proposed with a dual-input integration of the\nprocessed video and text features.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 98,
+   "page": 13,
+   "content": "4.2 Homologous Stream\n\nSigma [96] is a Mamba model for multi-modal semantic\nsegmentation. It introduces an attention mechanism in the\nVSS block to select relevant information from each modality. Specifically, Sigma exchanges the C-matrix during SSM\ncomputation of the two modalities to reconstruct the hidden\nstate each other. Given the deficiency of Mamba in learning inter-channel information, the authors use the channelattention operation for step-wise up-sampling in the decoder. In addition, residual connections of scaling parameters are introduced to enable the network to adjust the ratio\nbetween input and output adaptively. Sigma achieves excellent performance in various RGB-X semantic segmentation\nexperiments. However, it only takes part of Mamba’s ability\nto model longer sequences, and the four-direction scanning\nmechanism incurs high memory consumption. [21] feeds\nimages of two modalities into separate feature extraction\nnetworks. Then the two networks are connected using three\nFusion-Mamba blocks (FMB) proposed for feature fusion.\nThis module involves channel swapping for shallow feature\nfusion. Then the shallow fused features are projected into\nthe hidden state space through a VSS block without gating\nto obtainyRi andyIR i. Clearly, the gating parameters across\nbranches reduce the differences between yRi and yIR i to\nachieve feature enhancement.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 99,
+   "page": 13,
+   "content": "4.3 Discussion and Summary\n\nThe architecture of Mamba enables the model to flexibly\nadapt to different data types as well as task requirements. Its\npowerful scalable sequences modeling capability facilitates\ncross-modal interaction and fusion in multi-modal learning.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 100,
+   "page": 13,
+   "content": "5 M AMBA IN VERTICAL -D OMAIN TASKS\n\nDue to the properties of linear complexity and higher inference throughput than other architectures, Mamba has\nattracted much interest in a variety of downstream tasks.\nThis section provides an overview of Mamba in verticaldomain visual applications, including processing, analysis\nand understanding of remote sensing and medical images.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 101,
+   "page": 13,
+   "content": "5.1.1 Remote Sensing Image Processing\n\nConsidering the effectiveness of the Mamba model in global\ninformation modeling, Pan-Mamba [41] first attempts to\nintroduce Mamba to the pan-sharpening task. Its network\narchitecture consists of three key components: the Mamba\nblock for extracting features and modeling long-range dependencies, the channel swapping Mamba block for implementing lightweight feature interactions across modalities\nand initiating a correlation between them, and the crossmodality Mamba block for facilitating the learning of complementary features while suppressing redundant features\nusing a gating mechanism. HSIDMamba [67] comprises\nmultiple hyperspectral continuous scan blocks, incorporating scale residual, spectral attention mechanisms, and a\nbidirectional continuous scanning mechanism meticulously\ntailored to the nuances of hyperspectral images to capture\nspatial-spectral dependencies for hyperspectral image denoising effectively.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 102,
+   "page": 13,
+   "content": "5.1.2 Remote Sensing Image Classification\n\nRSMamba [15] is designed based on SSM and Mamba\nto enhance the whole-image comprehension for remote\nsensing image classification while exploiting a positionsensitive dynamic multi-path activation mechanism to extend Mamba for 2D non-causal data. SpectralMamba [119]\nis a lightweight state space model for hyperspectral image\nclassification that utilizes a piece-wise sequential scanning\nstrategy to leverage the reflectance characteristics of different types of ground objects, as well as a gated spatialspectral merging strategy to encode the spatial regularity\nand spectral peculiarity adequately. SS-Mamba [47] stacks\nmultiple spectral-spatial Mamba blocks to construct a hyperspectral image classification framework, where each\nspectral-spatial Mamba block processes the spatial token\nand spectral token separately, and ultimately modulates\nthe spatial and spectral tokens with the information of\nthe central region of the HIS sample for spectral-spatial\ninformation fusion. S2Mamba [97] contains a patch cross\nscanning mechanism and a bi-direction spectral scanning\nmechanism, where the former captures spatial contextual\nfeatures through the interaction of each pixel with its neighboring pixels, and the latter captures spectral contextual\nfeatures by a bi-directional interaction between each band,\nand introduces a spatial-spectral mixture gate for adaptive\nfusion to boost hyperspectral image classification.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 103,
+   "page": 13,
+   "content": "5.1.3 Remote Sensing Image Change Detection\n\nChangeMamba [14] explores the potential of the Mamba\narchitecture for remote sensing change detection tasks, designs different frameworks for binary change detection,\nsemantic change detection, and builds damage assessment,\nrespectively. The encoder is designed with Visual Mamba\narchitecture to learn sufficient global spatial contextual information, and for the change decoder, sequential, cross\nand parallel modeling mechanisms are further exploited,\nthrough which the spatio-temporal interaction of multitemporal features can be achieved. Therefore, more accurate\nchange detection results are obtained. RSCama [62] tackles\nremote sensing image change caption, and its core components are spatial difference-guided SSM and temporal\ntraveling SSM, where the former enhances change perception in spatial features and the latter facilitates bi-temporal\ninteractions through token-wise cross-scanning.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 104,
+   "page": 14,
+   "content": "Segmentation\n\nPreliminary explorations\nof U-shaped Mamba\nImprovements to the\nU-shaped Mamba\nU-shaped Mamba with\nother methodologies\n3D medical image\nsegmentation\nVideo segmentation\nU-Mamba [72], VM-UNet [87], Swin-\nUMamba [65], Mamba-UNet [105]\nLightM-UNet [60], LMa-UNet [98],\nVM-UNET-V2 [125], H-vmunet\n[85], Mamba HUNet [89], TM-UNet\n[94], UltraLight VM-UNet [106]\nSemi-Mamba-UNet [71], Weak-Mamba-UNet\n[103], ProMamba [109], P-Mamba [120]\nSegMamba [111], nn-",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 105,
+   "page": 14,
+   "content": "Vivim [117]\n\nFig. 6. Taxonomy of studies focusing on Mamba in medical image segmentation.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 106,
+   "page": 14,
+   "content": "5.1.4 Remote Sensing Image Segmentation\n\nSamba [137] is a specialized framework for high-resolution\nremote sensing image segmentation based on Mamba,\ndemonstrating unparalleled performance on a range of\npublic datasets and outperforming the state-of-the-art CNN\nand Transformer-based methods. RS3Mamba [74] is a dualbranch network for remote sensing image semantic segmentation, where the auxiliary branch is designed based\non visual state space blocks for providing additional global\ninformation to the CNN-based main branch. In addition,\na collaborative completion module is designed to enhance\nand fuse cross-branch features from both local and global\nperspectives. RS-Mamba [130] focuses on dense prediction\ntasks of very-high-resolution remote sensing images and\nachieves efficient capture of global contextual information.\nIn addition, an omnidirectional selective scan module is\ndesigned to model the image contextual information in different directions globally, considering the spatial direction\ndistribution characteristics of remote sensing images.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 107,
+   "page": 14,
+   "content": "5.1.5 Remote Sensing Image Fusion\n\nFusionMamba [80] is dedicated to image fusion, incorporating Mamba blocks into two U-shaped networks to extract\nspatial and spectral features independently and hierarchically, and designing a fusion module to simulate the gradual\ninjection of spatial information into the spectral feature\nmaps to achieve comprehensive information fusion. LE-\nMamba [11] is a visual Mamba-based multi-scale network\ndesigned for image fusion, equipped with local-enhanced\nvision Mamba blocks to represent and combine local and\nglobal spatial information. The state sharing technique aims\nto reduce information loss and enhance spatial details.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 108,
+   "page": 14,
+   "content": "5.2.1 Medical Image Segmentation\n\nThe related works in medical image segmentation can be\ncategorized into 2D medical image segmentation and multidimensional medical data segmentation. Consider there has\nbeen a number of Mamba models for medical image segmentation, we present a detailed taxonomy in Fig. 6. Preliminary explorations of U-shaped Mamba . U-Mamba\n[72] is a general-purpose medical image segmentation architecture that integrates the merits of CNN for extracting\nlocal features and SSM for capturing global information\nand outperforms CNN-based and Transformer-based architectures. VM-UNet [87], the first pure SSM-based medical\nimage segmentation model with an asymmetrical encoderdecoder structure, demonstrates superior performance on\nISIC17, ISIC18 and Synapse datasets. Swin-UMamba [65]\nis a Mamba-based U-shaped model and demonstrates the\nimportance of ImageNet-based pretraining in improving the\nperformance of Mamba-based models.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 109,
+   "page": 14,
+   "content": "Swin-UMamba [65]\nis a Mamba-based U-shaped model and demonstrates the\nimportance of ImageNet-based pretraining in improving the\nperformance of Mamba-based models.\n\nSwin-UMamba † is\nan enhanced variant that replaces the CNN-based decoder\nwith a Mamba-based decoder, and achieves competitive\nresults while using fewer network parameters and imposing\na lower computational cost than Swin-UMamba. Both architectures demonstrate performance beyond CNN-based,\nTransformer-based and Mamba-based models on Abdomen-\nMRI, Endoscopy and Microscopy datasets. Mamba-UNet\n[105] is also a pure SSM-based medical image segmentation\nmodel, and unlike VM-UNet, the encoder and decoder\nof Mamba-UNet are mirrored, and the bottleneck consists\nof two visual Mamba blocks. Mamba-UNet outperforms\nclassical U-shaped CNN and Transformer architectures on\nACDC MRI Cardiac and Synapse CT Abdomen segmentation datasets. Improvements to the U-shaped Mamba .",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 110,
+   "page": 14,
+   "content": "Mamba-UNet outperforms\nclassical U-shaped CNN and Transformer architectures on\nACDC MRI Cardiac and Synapse CT Abdomen segmentation datasets. Improvements to the U-shaped Mamba .\n\nLightM-UNet [60]\nemploys Mamba as a lightweight strategy of UNet to alleviate the demand for computational resources in real medical\nsettings and further enhances the ability of SSM to model\nlong-range spatial dependencies by utilizing residual connectivity and adjustment factors. Experimental validation\non the LiTs dataset and the Montgomery&Shenzhen dataset\ndemonstrates that LightM-UNet outperforms competing ar-",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 111,
+   "page": 15,
+   "content": "chitectures with fewer network parameters and lower computational overheads. LMa-UNet [98] achieves large spatial\nmodeling by assigning large windows to SSM modules,\ndesigns hierarchical Mamba blocks for location-aware sequence modeling and bidirectional Mamba blocks for pixeland patch-level feature modeling, and possesses excellent\nlocal spatial modeling and efficient global modeling capabilities. Following the framework of UNetV2, VM-UNetV2\n[125] introduces VSS blocks to capture contextual information and a Semantics and Detail Infusion module to facilitate the interaction and fusion of low-level and high-level\nfeatures. VM-UNetV2 achieves competitive performance on\nthe ISIC17, ISIC18, CVC-300, CVC-ClinicDB, Kvasir, CVC\nColonDB and ETIS AribPolypDB datasets by initializing the\nencoder with VMamba pretrained weights and employing\na deep supervision mechanism.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 112,
+   "page": 15,
+   "content": "CVC-300, CVC-ClinicDB, Kvasir, CVC\nColonDB and ETIS AribPolypDB datasets by initializing the\nencoder with VMamba pretrained weights and employing\na deep supervision mechanism.\n\nH-vmunet [85] exploits a\nhigh-order 2D-selective scan to progressively reduce the\nintroduction of redundant information, while keeping a\nsuperior global receptive field and boosting the learning of\nlocal feature information. Mamba-HUNet [89] is a multiscale hierarchical up-sampling network that efficiently captures local features as well as long-range dependencies in\nmedical images by exploiting the linear scaling advantage of\nMamba and the global contextual understanding capability\nof HUNet. TM-UNet [94] uses the residual connection to\nenhance the ability of VSS blocks to extract local and global\nfeatures and uses Triplet Attention-inspired Triplet-SSM as\nthe bottleneck to integrate spatial and channel features. Wu\net al. [106] delve into the key factors affecting the Mamba parameters and propose a parallel vision Mamba method, i.e.,\nUltraLight VM-UNet for processing deep features with low\ncomputational complexity.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 113,
+   "page": 15,
+   "content": "the key factors affecting the Mamba parameters and propose a parallel vision Mamba method, i.e.,\nUltraLight VM-UNet for processing deep features with low\ncomputational complexity.\n\nIt achieves competitive performance for skin lesion segmentation on three public datasets,\nincluding ISIC2017, ISIC2018 and PH2, while significantly\nreducing parameters. U-shaped Mamba with other methodologies . Considering the\ncomputational burden faced by CNNs and ViTs in dealing\nwith long-range dependencies, as well as the high cost\nand even unavailability of expert annotations, Wang et al. [71] proposed Semi-Mamba-UNet, which integrates a visual\nMamba-based UNet architecture with a conventional UNet\nto jointly generate pseudo-labels and cross-supervise each\nother in a semi-supervised learning framework, combined\nwith a self-supervised contrastive learning strategy to boost\nfeature learning.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 114,
+   "page": 15,
+   "content": "pseudo-labels and cross-supervise each\nother in a semi-supervised learning framework, combined\nwith a self-supervised contrastive learning strategy to boost\nfeature learning.\n\nWeak-Mamba-UNet [103] is a weakly supervised learning framework for scribble-based medical\nimage segmentation that combines CNN-based UNet, Swin\nTransformer-based SwinUNet and VMamba-based Mamba-\nUNet to facilitate iterative learning and refinement across\nnetworks using pseudo labels in a collaborative as well\nas a cross-supervised manner. ProMamba [109] is the first\nattempt to introduce prompt and Vision Mamba into the\npolyp segmentation task, where Vision Mamba features\npowerful feature extraction capability, while box prompt\nboosts the generalization ability. P-Mamba [120] is specifically designed to relieve the challenges of the lack of efficiency as well as the background noise interference faced by\npediatric echocardiographic left ventricular segmentation,\nwith DWT-based Perona-Malik diffusion blocks for noise\nsuppression and local feature extraction as well as Vision\nMamba for efficient global dependency modeling. Multi-Dimensional Medical Data Segmentation .",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 115,
+   "page": 15,
+   "content": "diffusion blocks for noise\nsuppression and local feature extraction as well as Vision\nMamba for efficient global dependency modeling. Multi-Dimensional Medical Data Segmentation .\n\nSegMamba\n[111] is the first general 3D medical image segmentation\nframework developed based on Mamba, which integrates a\nU-shaped structure with Mamba to model global features at\nmultiple scales. It exploits a gated spatial convolution module to boost the spatial feature representation before each triorientated Mamba module, which models 3D features from\nthree directions. nnMamba [27] integrates the strengths of\nCNNs and SSMs to model local and global features using\nthe Mamba-In-Convolution with Channel-Spatial Siamese\ninput module and can be used as a backbone for a variety\nof 3D medical image tasks, including 3D image segmentation, classification and landmark detection. T-Mamba [35] is\nproposed for tooth CBCT segmentation, which is the first\nwork to introduce frequency features into visual Mamba.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 116,
+   "page": 15,
+   "content": "T-Mamba [35] is\nproposed for tooth CBCT segmentation, which is the first\nwork to introduce frequency features into visual Mamba.\n\nIt\nboosts spatial position preservation and frequency-domain\nfeature enhancement by integrating shared position coding\nand frequency-based features into the visual Mamba and\ndesigns a gated selection unit adaptively integrating two\nspatial-domain features and one frequency-domain feature. Vivim [117] is the first work to incorporate SSM into the task\nof medical video object segmentation, employing temporal\nMamba blocks to efficiently compress long-term spatiotemporal representations into sequences at different scales, and\nintroduces a boundary-aware constraint to enhance the predicted boundary structure. The core of the temporal Mamba\nblock lies in the structured state space models with spatiotemporal selective scan, which explicitly consider singleframe spatial coherence and cross-frame coherence.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 117,
+   "page": 15,
+   "content": "5.2.2 Pathological Diagnosis\n\nYue et al. [122] proposed MedMamba for medical image\nclassification, which utilizes a designed Conv-SSM module\nthat allows the model to capture long-range dependencies\nwhile extracting local features efficiently. MedMamba aims\nto construct a new baseline for the task of medical image classification and demonstrates considerable competitiveness on multiple datasets. MamMIL [23] introduces\nMamba to multiple instance learning (MIL) and achieves\nefficient whole slide image (WSI) classification. It introduces a bidirectional state space model as well as a 2D\ncontent-aware block based on pyramid-structured convolutions to learn bidirectional instance dependencies with 2D\nspatial relations. MamMIL demonstrates advanced classification performance and consumes less GPU memory than\nTransformer-based methods on Camelyon16 and BRACS\ndatasets. Considering the limitations of existing MIL approaches in facilitating comprehensive and effective interactions between instances, Yang et al.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 118,
+   "page": 15,
+   "content": "Considering the limitations of existing MIL approaches in facilitating comprehensive and effective interactions between instances, Yang et al.\n\n[116] proposed MambaMIL with Sequence Reordering Mamba, which can be\naware of the order and distribution of instances. As the\ncore component to efficiently capture more discriminative\nfeatures, it reduces the risk of overfitting and decreases\nthe computational overhead. Benefiting from long sequence\nmodeling, MambaMIL demonstrates superior performance\non nine public datasets for both survival prediction and\ncancer subtyping tasks. CMViM [115] is the first efficient\nrepresentation learning method for 3D multi-modal data designed for Alzheimer’s disease classification. It combines vision Mamba with the mask autoencoder to efficiently model\nthe intrinsic long-range dependencies of 3D medical data,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 119,
+   "page": 16,
+   "content": "TABLE 5\n\nExperimental results on organ segmentation in abdomen MRI scans, instruments segmentation in endoscopy images, and cell segmentation in\nmicroscopy. Abdomen MRI: The dataset was from the MICCAI 2022 AMOS Challenge [51]. Endoscopy images: The dataset was from the MICCAI",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 120,
+   "page": 16,
+   "content": "2017 EndoVis Challenge [1]. Microscopy images: The datasets was from the NeurIPS 2022 Cell Segmentation Challenge [73].∗ represents the\n\nbest result for the corresponding model.\nOrgan in Abdomen MRI Instruments in Endoscopy Cell in Microscopy\nMethods DSC NSD DSC NSD F1\nCNN\nnnU-Net [49] 0.7450 0.8153 0.6264 0.6412 0.5383\nSegResNet [76] 0.7317 0.8034 0.5820 0.5968 0.5411",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 121,
+   "page": 16,
+   "content": "Transformer\n\nUNTER [37] 0.5474 0.6309 0.5071 0.5168 0.4357\nSwinUNETR [36] 0.7028 0.7669 0.5528 0.5683 0.3967\nnnFormer [135] 0.7279 0.7963 0.6135 0.6228 0.5332",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 122,
+   "page": 16,
+   "content": "U-Mamba∗ [72] 0.7625 0.8327 0.6540 0.6692 0.5607\n\nSwin-UMamba∗ [65] 0.7760 0.8421 0.6783 0.6933 0.5982\nLMa-UNet [98] 0.7735 0.8380 - - -",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 123,
+   "page": 16,
+   "content": "TABLE 6\n\nExperimental results on ISIC17 [7] and ISIC18 [19]. The results are in percentage (%). Note that Acc., Spe. and Sen. mean accuracy, specificity\nand sensitivity, respectively.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 124,
+   "page": 16,
+   "content": "ISIC17 ISIC18\n\nMethods mIoU DSC Acc. Spe. Sen. mIoU DSC Acc. Spe. Sen.\nUNet [86] 76.98 86.99 95.65 97.43 86.82 77.86 87.55 94.05 96.69 85.86\nUTNetV2 [26] 77.35 87.23 95.84 98.05 84.85 78.97 88.25 94.32 96.48 87.60\nTransFuse [127] 79.21 88.40 96.17 97.68 87.14 80.63 89.27 94.66 95.74 91.28\nMALUNet [88] 78.78 88.13 96.18 98.47 84.78 80.25 89.04 94.62 96.19 89.74\nVM-UNet [87] 80.23 89.03 96.29 97.58 89.90 81.35 89.71 94.91 96.13 91.12\nVM-UNET-V2 [125] 82.34 90.31 96.70 97.67 91.89 81.37 89.73 95.06 97.13 88.64\nH-vmunet [85] - 91.72 90.56 98.31 96.80 - - - - -\nTM-UNet [94] 80.51 89.20 96.46 98.28 87.37 81.55 89.84 95.08 96.68 89.98\nUltraLight VM-UNet [106] - 90.91 96.46 97.90 90.53 - 89.40 95.58 97.81 86.80",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 125,
+   "page": 16,
+   "content": "TABLE 7\n\nExperimental results on MRI Cardiac Test Set [6].∗ represents the best result for the corresponding model.\nMethods Dice Acc. Pre. Sen. Spe. HD ASD\nUNet [86] 0.9248 0.9969 0.9157 0.9364 0.9883 2.7655 0.8180\nSwin-UNet [10] 0.9188 0.9968 0.9151 0.9231 0.9857 3.1817 0.9932\nMamba-UNet [105] 0.9281 0.9972 0.9275 0.9289 0.9859 2.4645 0.7677\nSemi-Mamba-UNet∗ [71] 0.9114 0.9964 0.9088 0.9146 0.9821 3.9124 1.1698\nWeak-Mamba-UNet [103] 0.9197 0.9963 0.9095 0.9309 0.9920 3.9597 0.8810\nand exploits intra-modal contrast learning and inter-modal\ncontrast learning for modeling discriminative features of\nthe same modality as well as aligning cross-modal representations, respectively. SurvMamba [17] explores multigrained and multi-modal interactions for survival prediction. It utilizes the hierarchical interaction Mamba module\nto facilitate efficient interactions of intra-modal features at\ndifferent levels of granularity and the Interaction Fusion\nMamba module to facilitate interaction and fusion of intermodal features across different levels.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 126,
+   "page": 16,
+   "content": "5.2.3 Deformable Image Registration\n\nMambaMorph [33] processes the medical MR-CT deformable alignment task, utilizing an alignment module\nthat incorporates Mamba blocks to achieve long-range spatial relationship modeling and reduce the computational\nburden and a fine-grained feature extractor with a Ushaped structure to achieve high-dimensional feature learning. VMambaMorph [104] further redesigns 2D image-based\nVSS blocks for 3D feature processing and employs a recursive registration framework to achieve coarse-to-fine alignment, demonstrating performance beyond MambaMorph.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 127,
+   "page": 16,
+   "content": "5.2.4 Medical Image Reconstruction\n\nFDVM-Net [133] achieves high-quality endoscopic exposure\ncorrection through frequency domain reconstruction. It employs the Mamba and convolutional blocks to design the",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 128,
+   "page": 17,
+   "content": "basic unit for extracting local features and modeling longrange dependencies, based on which a dual-path network\nis designed to process the phase and amplitude information of images separately, with a frequency domain crossattention module to boost performance. Huang et al. [45]\ndeveloped Mamba-based MambaMIR and its GAN variant\nMambaMIR-GAN for medical image reconstruction and uncertainty estimation. In addition, an arbitrary-mask mechanism is applied to adapt Mamba to image reconstruction\neffectively and introduce randomness for subsequent uncertainty estimation. FusionMamba [110] is an efficient Mamba\nmodel for image fusion that integrates the visual state space\nmodel with dynamic convolution and channel attention to\ndynamically enhance local features while reducing channel\nredundancy, and employs a dynamic feature fusion module\nto enhance the detailed texture information and differential\ninformation of the source image as well as to boost a better\ninformation interaction between modalities. MambaDFuse\n[58] is also a model tailored for image fusion, which utilizes\na dual-level feature extractor designed by CNN and Mamba\nblocks to capture long-range features from single-modality\nimages, and introduces a dual-phase feature fusion module\nto obtain fused features with complementary information\nof different modalities via channel exchange and enhanced\nmulti-modal Mamba blocks.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 129,
+   "page": 17,
+   "content": "5.2.5 Other Medical Tasks\n\nFu et al. [24] develops a Mamba-based diffusion model\nMD-Dose for radiation dose prediction, which consists of a\nMamba-structured noise predictor integrated with a Mamba\nencoder to extract structural information. Experimental results on a private dataset show that MD-Dose achieves superior performance while surpassing other diffusion model\nmethods in inference speed. Zhang et al. [126] applies\nMamba to object tracking and motion processing for the first\ntime and designs a Mamba-based motion-guided prediction\nhead to construct motion tokens from long-range temporal\ndependencies to explore the latent information from historical motion sufficiently.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 130,
+   "page": 17,
+   "content": "5.3 Discussion and Summary\n\nThe linear complexity and global modeling capabilities of\nMamba make it naturally suitable for processing highresolution remote sensing images and medical images. It\nshows significant advantages in computational efficiency,\nGPU memory consumption, inference speed, etc., greatly\npromoting the deployment and implementation of deep\nlearning models in practical applications.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 131,
+   "page": 17,
+   "content": "6 C ONCLUSION , C HALLENGE AND OUTLOOK\n\nMamba is receiving an unprecedented attention in the field\nof computer vision and its vertical domains as a new\nalternative of network architecture. Mamba has shown a\ngreat potential in both alternative and composite architectures due to its unique features from popular convolutional\nneural network and Transformer architectures. This article\npresents a comprehensive review of Mamba and its variants deployed to various visual tasks, including general\nvision such as high/mid-level vision, low-level vision, 3D\nVision and visual generation, vision-language multi-modal\nlearning, and vertical domains such as remote sensing intelligence and medical intelligence. Nevertheless, Mamba\nis standing in an early stage, and there is still much room\nfor improvement when compared to those relatively mature\nTransformer-based models. We offer several potential challenges and possible directions for future research to further\nadvance Mamba.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 132,
+   "page": 17,
+   "content": "6.1 New Scanning Mechanism\n\nMamba must obtain the state of the subsequent time point\nbased on the previous time point and hidden state and result\nin causal properties. Visual data has non-causal properties\nand also has certain spatial relationships. It is necessary to\nconsider how to remove the spurious association and retain\nthe necessary image structure information when deploying\nMamba. The earliest visual Mamba backbones formulated\nfrom the perspective of scanning operations, such as Vim\nand VMamba, proposed bidirectional scanning mechanisms\nand cross-scanning mechanisms, respectively. After that, different scanning schemes are proposed to bridge the gap in\nthe input data and adapt it to downstream tasks. Therefore,\nit is necessary to design a reasonable scanning mechanism\nto improve Mamba’s performance in visual tasks.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 133,
+   "page": 17,
+   "content": "6.2 Synergistic Hybrid Architecture\n\nMamba has advantages over Transformers but there are also\nsome essential drawbacks, such as insufficient interactions\nbetween tokens due to the lack of attention mechanism,\nwhich adversely affects the capture of more comprehensive\nand detailed information. Therefore, building hybrid models incorporating Mamba would be a promising direction\nto reduce this inherent shortcoming effectively. Prior to\nMamba, [50] combines the advantages of structured statespace sequences (S4) and self-attention layers to capture\nshort-range intra-camera dependencies and aggregate longrange inter-camera cues. Nevertheless, how to combine\nMamba with Transformer for vision tasks is still a challenge, e.g., [118] experimentally show that the combination\nof the VSS block and cross-attention mechanism does not\nwork well for image segmentation. Hybrid models need\nto consider the fundamental differences between Mamba\nand other architectures. For example, Mamba models are\nstrictly sequential in their predictions and usually do not\nmodeling tokens not appeared in the scan, whereas the\nattention mechanism treats all tokens equally. This essential\ndifference in the way the sequences are modeled easily\nmakes both architectures conflict, and therefore bridging the\ngap is pretty important.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 134,
+   "page": 17,
+   "content": "6.3 Following the Law of Scale\n\nAlthough Mamba has attracted attention for its remarkable\ncomputational efficiency, improving model capacity is still\nessential in the current era of large models following the\nscaling law. Currently, large-scale model with Mamba architecture is not yet appeared. Large-scale models incorporating the advantages of Mamba may be more powerful\nin long-term sequence modeling and another competitive\nvisual foundation model. Moreover, various Mamba tuning\nmethods will emerge as the model scale increases.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 135,
+   "page": 18,
+   "content": "6.4 Integration with Other Methodologies\n\nMamba, as a base architecture, can also serve other methodologies, such as multi-modal information processing, diffusion models, domain generalization, visual-language models, etc. Following Mamba principle, how to work with these\nmethods, still needs to be further explored.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 136,
+   "page": 18,
+   "content": "REFERENCES\n\n[1] M. Allan, A. A. Shvets, T. Kurmann, Z. Zhang, R. Duggal, Y.-\nH. Su, N. Rieke, I. Laina, N. Kalavakonda, S. Bodenstedt, L. C.\nGarc´ıa-Peraza, W. Li, V . I. Iglovikov, H. Luo, J. Yang, D. Stoyanov, L. Maier-Hein, S. Speidel, and M. Azizian, “2017 robotic\ninstrument segmentation challenge,” arXiv, 2019.\n[2] Z. L. andHanzi Mao, C. Wu, C. Feichtenhofer, T. Darrell, and\nS. Xie, “A convnet for the 2020s,” in CVPR, 2022, pp. 11 966–",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 137,
+   "page": 18,
+   "content": "11 976.\n\n[3] A. Arnab, M. Dehghani, G. Heigold, C. Sun, M. Lu ˇcíc, and\nC. Schmid, “Vivit: A video vision transformer,” in ICCV, 2021,\npp. 6836–6846.\n[4] B. N. Patro and Vijay S. Agneeswaran, “Simba: Simplified\nmamba-based architecture for vision and multivariate time series,” arXiv preprint arXiv:2403.15360 , 2024.\n[5] J. Bai, Y. Yin, and Q. He, “Retinexmamba: Retinex-based\nmamba for low-light image enhancement,” arXiv preprint\narXiv:2405.03349, 2024.\n[6] O. Bernard, A. Lalande, C. Zotti, F. Cervenansky, X. Yang, P .-A.\nHeng, I. Cetin, K. Lekadir, O. Camara, M. A. Gonzalez Ballester,",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 138,
+   "page": 18,
+   "content": "G. Sanroma, S. Napel, S. Petersen, G. Tziritas, E. Grinias,\n\nM. Khened, V . A. Kollerathu, G. Krishnamurthi, M.-M. Roh Ã©,\nX. Pennec, M. Sermesant, F. Isensee, P . J?ger, K. H. Maier-Hein,\nP . M. Full, I. Wolf, S. Engelhardt, C. F. Baumgartner, L. M. Koch,\nJ. M. Wolterink, I. I?gum, Y. Jang, Y. Hong, J. Patravali, S. Jain,\nO. Humbert, and P .-M. Jodoin, “Deep learning techniques for\nautomatic mri cardiac multi-structures segmentation and diagnosis: Is the problem solved?” IEEE T ransactions on Medical Imaging,\nvol. 37, no. 11, pp. 2514–2525, 2018. [7] M. Berseth, “Isic 2017 - skin lesion analysis towards melanoma\ndetection,” arXiv preprint arXiv:1703.00523 , 2017. [8] G. Bertasius, H. Wang, and L. Torresani, “Is space-time attention all you need for video understanding?” arXiv preprint\narXiv:2102.05095, 2021. [9] Y. Cai, H. Bian, J. Lin, H. Wang, R. Timofte, and Y. Zhang,\n“Retinexformer: One-stage retinex-based transformer for lowlight image enhancement,” in ICCV, 2023, pp. 12 470–12 479. [10] H. Cao, Y. Wang, J. Chen, D. Jiang, X. Zhang, Q.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 139,
+   "page": 18,
+   "content": "12 470–12 479. [10] H. Cao, Y. Wang, J. Chen, D. Jiang, X. Zhang, Q.\n\nTian, and\nM. Wang, “Swin-unet: Unet-like pure transformer for medical\nimage segmentation,” in ECCV, 2021. [11] Z. Cao, X. Wu, L.-J. Deng, Y. Zhong, and S. A. Novel, “A novel\nstate space model with local enhancement and state sharing for\nimage fusion,” arXiv preprint arXiv:2404.09293 , 2024. [12] C.-S. Chen, G.-Y. Chen, D. Zhou, D. Jiang, and D.-S. Chen, “Resvmamba: Fine-grained food category visual classification using\nselective state space models with deep residual learning,” arXiv\npreprint arXiv:2402.15761, 2024. [13] G. Chen, Y. Huang, J. Xu, B. Pei, Z. Chen, Z. Li, J. Wang, K. Li,\nT. Lu, and L. Wang, “Video mamba suite: State space model as\na versatile alternative for video understanding,” arXiv preprint\narXiv:2403.09626, 2024. [14] H. Chen, J. Song, C. Han, J. Xia, and N. Yokoya, “Changemamba:\nRemote sensing change detection with spatio-temporal state\nspace model,” arXiv preprint arXiv:2404.03425 , 2024. [15] K. Chen, B. Chen, C. Liu, W. Li, Z. Zou, and Z.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 140,
+   "page": 18,
+   "content": "“Changemamba:\nRemote sensing change detection with spatio-temporal state\nspace model,” arXiv preprint arXiv:2404.03425 , 2024. [15] K. Chen, B. Chen, C. Liu, W. Li, Z. Zou, and Z.\n\nShi, “Rsmamba:\nRemote sensing image classification with state space model,”\narXiv preprint arXiv:2404.01705 , 2024. [16] T. Chen, Z. Tan, T. Gong, Q. Chu, Y. Wu, B. Liu, J. Ye, and N. Yu,\n“Mim-istd: Mamba-in-mamba for efficient infrared small target\ndetection,” arXiv preprint arXiv:2403.02148 , 2024. [17] Y. Chen, J. Xie, Y. Lin, Y. Song, W. Yang, and R. Yu, “Survmamba:\nState space model with multi-grained multi-modal interaction for\nsurvival prediction,” arXiv preprint arXiv:2404.08027 , 2024. [18] C. Cheng, H. Wang, and H. Sun, “Activating wider areas in image\nsuper-resolution,” arXiv preprint arXiv:2403.08330 , 2024. [19] N. C. F. Codella, V . M. Rotemberg, P . Tschandl, M. E. Celebi,\nS. W. Dusza, D. Gutman, B. Helba, A. Kalloo, K. Liopyris, M. A. Marchetti, H. Kittler, and A. C. Halpern, “Skin lesion analysis\ntoward melanoma detection 2018: A challenge hosted by the\ninternational skin imaging collaboration (isic),” arXiv preprint\narXiv:1902.03368, 2019. [20] R. Deng and T.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 141,
+   "page": 18,
+   "content": "analysis\ntoward melanoma detection 2018: A challenge hosted by the\ninternational skin imaging collaboration (isic),” arXiv preprint\narXiv:1902.03368, 2019. [20] R. Deng and T.\n\nGu, “Cu-mamba: Selective state space models with channel learning for image restoration,” arXiv preprint\narXiv:2404.11778, 2024. [21] W. Dong, H. Zhu, S. Lin, X. Luo, Y. Shen, X. Liu, J. Zhang,\nG. Guo, and B. Zhang, “Fusion-mamba for cross-modality object\ndetection,” arXiv preprint arXiv:2404.09146 , 2024. [22] A. Dosovitskiy, et al. , “An image is worth 16x16 words: Transformers for image recognition at scale,” in ICLR, 2021, pp. 1–16. [23] Z. Fang, Y. Wang, Z. Wang, J. Zhang, X. Ji, and Y. Zhang,\n“Mammil: Multiple instance learning for whole slide images with\nstate space models,” arXiv preprint arXiv:2403.05160 , 2024. [24] L. Fu, X. Li, X. Cai, Y. Wang, X. Wang, Y. Shen, and Y. Yao, “Mddose: A diffusion model based on the mamba for radiotherapy\ndose prediction,” arXiv preprint arXiv:2403.08479 , 2024. [25] Y. Gao, J. Huang, X. Sun, Z. Jie, Y. Zhong, and L. Ma, “Matten: Video generation with mamba-attention,” arXiv preprint\narXiv:2405.03025, 2024. [26] Y. Gao, M. Zhou, D. Liu, and D.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 142,
+   "page": 18,
+   "content": "Gao, J. Huang, X. Sun, Z. Jie, Y. Zhong, and L. Ma, “Matten: Video generation with mamba-attention,” arXiv preprint\narXiv:2405.03025, 2024. [26] Y. Gao, M. Zhou, D. Liu, and D.\n\nN. Metaxas, “A multi-scale transformer for medical image segmentation: Architectures, model efficiency, and benchmarks,” arXiv preprint arXiv:2203.00131 , 2022. [27] H. Gong, L. Kang, Y. Wang, X. Wan, and H. Li, “nnmamba: 3d\nbiomedical image segmentation, classification and landmark detection with state space model,” arXiv preprint arXiv:2402.03526 ,\n2024. [28] A. Gu and T. Dao, “Mamba: Linear-time sequence modeling with\nselective state spaces,” arXiv preprint arXiv:2312.00752 , 2023. [29] A. Gu, T. Dao, S. Ermon, A. Rudra, and C. R é, “Hippo: Recurrent\nmemory with optimal polynomial projections,” in NeurIPS, 2020,\npp. 1474–1487. [30] A. Gu, K. Goel, and C. R é, “Efficiently modeling long sequences\nwith structured state spaces,” in ICLR, 2022, pp. 1–27. [31] A. Gu, I. Johnson, K. Goel, K. Saab, T. Dao, A. Rudra, and\nC. Ré, “Combining recurrent, convolutional, and continuous-time\nmodels with linear state space layers,” in NeurIPS, 2021, pp. 572–\n585. [32] H. Guo, J. Li, T. Dai, Z.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 143,
+   "page": 18,
+   "content": "Rudra, and\nC. Ré, “Combining recurrent, convolutional, and continuous-time\nmodels with linear state space layers,” in NeurIPS, 2021, pp. 572–\n585. [32] H. Guo, J. Li, T. Dai, Z.\n\nOuyang, X. Ren, and S.-T. Xia, “Mambair:\nA simple baseline for image restoration with state-space model,”\narXiv preprint arXiv:2402.15648 , 2024. [33] T. Guo, Y. Wang, S. Shu, D. Chen, Z. Tang, C. Meng, and X. Bai,\n“Mambamorph: a mamba-based framework for medical mr-ct\ndeformable registration,” arXiv preprint arXiv:2401.13934 , 2024. [34] A. Gupta, A. Gu, and J. Berant, “Diagonal state spaces\nare as effective as structured state spaces,” arXiv preprint\narXiv:2203.14343, 2022. [35] J. Hao, L. He, and K. F. Hung, “T-mamba: Frequency-enhanced\ngated long-range dependency for tooth 3d cbct segmentation,”\narXiv preprint arXiv:2404.01065 , 2024. [36] A. Hatamizadeh, V . Nath, Y. Tang, D. Yang, H. R. Roth, and\nD. Xu, “Swin unetr: Swin transformers for semantic segmentation\nof brain tumors in mri images,” arXiv preprint arXiv:2201.01266 ,\n2022. [37] A. Hatamizadeh, D. Yang, H. R. Roth, and D. Xu, “Unetr: Transformers for 3d medical image segmentation,” WACV, pp. 1748–\n1758, 2021. [38] H. He, Y.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 144,
+   "page": 18,
+   "content": "[37] A. Hatamizadeh, D. Yang, H. R. Roth, and D. Xu, “Unetr: Transformers for 3d medical image segmentation,” WACV, pp. 1748–\n1758, 2021. [38] H. He, Y.\n\nBai, J. Zhang, Q. He, H. Chen, Z. Gan, C. Wang, X. Li,\nG. Tian, and L. Xie, “Mambaad: Exploring state space models\nfor multi-class unsupervised anomaly detection,” arXiv preprint\narXiv:2404.06564, 2024. [39] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for\nimage recognition,” in CVPR, 2016, pp. 770–778. [40] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for\nimage recognition,” in CVPR, 2016, pp. 770–778. [41] X. He, K. Cao, K. Yan, R. Li, C. Xie, J. Zhang, and M. Zhou, “Panmamba: Effective pan-sharpening with state space model,” arXiv\npreprint arXiv:2402.12192, 2024. [42] J. Hu, L. Shen, and G. Sun, “Squeeze-and-low-shotitation networks,” in CVPR, 2018, pp. 7132–7141. [43] V . T. Hu, S. A. Baumann, M. Gui, O. Grebenkova, P . Ma, J. Fischer,\nand B. Ommer, “Zigma: Zigzag mamba diffusion model,” arXiv\npreprint arXiv:2403.13802, 2024.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 145,
+   "page": 19,
+   "content": "[44] Hu, Jie and Shen, Li and Sun, Gang, “Squeeze-and-excitation\nnetworks,” in CVPR, 2018, pp. 7132–7141. [45] J. Huang, L. Yang, F. Wang, Y. Wu, Y. Nan, A. I. Aviles-Rivero, C.-\nB. Sch?nlieb, D. Zhang, and G. Yang, “Mambamir: An arbitrarymasked mamba for joint medical image reconstruction and uncertainty estimation,” arXiv preprint arXiv:2402.18451 , 2024. [46] J. Huang, S. Wang, S. Wang, Z. Wu, X. Wang, and B. Jiang,\n“Mamba-fetrack: Frame-event tracking via state space model,”\narXiv preprint arXiv:2404.18174 , 2024. [47] L. Huang, Y. Chen, and X. He, “Spectral-spatial mamba for\nhyperspectral image classification,” arXiv, 2024. [48] T. Huang, X. Pei, S. You, F. Wang, C. Qian, and C. Xu, “Localmamba: Visual state space model with windowed selective scan,”\narXiv preprint arXiv:2403.09338 , 2024. [49] F. Isensee, P . F. Jaeger, S. A. A. Kohl, J. Petersen, and K. Maier-\nHein, “nnu-net: a self-configuring method for deep learningbased biomedical image segmentation,” Nature Methods, vol.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 146,
+   "page": 19,
+   "content": "F. Jaeger, S. A. A. Kohl, J. Petersen, and K. Maier-\nHein, “nnu-net: a self-configuring method for deep learningbased biomedical image segmentation,” Nature Methods, vol.\n\n18,\npp. 203 – 211, 2020. [50] M. M. Islam, M. Hasan, K. S. Athrey, T. Braskich, and G. Bertasius,\n“Efficient movie scene detection using state-space transformers,”\nin CVPR, 2023, pp. 18 749–18 758. [51] Y. Ji, H. Bai, J. Yang, C. Ge, Y. Zhu, R. Zhang, Z. Li, L. Zhang,\nW. Ma, X. Wan, and P . Luo, “Amos: A large-scale abdominal\nmulti-organ benchmark for versatile medical image segmentation,” arXiv preprint arXiv:2206.08023 , 2022. [52] A. Krizhevsky, I. Sutskever, and G. E. Hinton, “Imagenet classification with deep convolutional neural networks,” in NeurIPS,\n2012, pp. 1106–1114. [53] K. Li, X. Li, Y. Wang, Y. He, Y. Wang, L. Wang, and Y. Qiao,\n“Videomamba: State space model for efficient video understanding,” arXiv preprint arXiv:2403.06977 , 2024. [54] S. Li, H. Singh, and A. Grover, “Mamba-nd: Selective state space\nmodeling for multi-dimensional data,” arXiv, 2024. [55] W. Li, X. Hong, and X.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 147,
+   "page": 19,
+   "content": "[54] S. Li, H. Singh, and A. Grover, “Mamba-nd: Selective state space\nmodeling for multi-dimensional data,” arXiv, 2024. [55] W. Li, X. Hong, and X.\n\nFan, “Spikemba: Multi-modal spiking\nsaliency mamba for temporal video grounding,” arXiv, 2024. [56] Y. Li, W. Yang, and B. Fei, “3dmambacomplete: Exploring structured state space model for point cloud completion,” arXiv\npreprint arXiv:2404.07106, 2024. [57] Y. Li, T. Cai, Y. Zhang, D. Chen, and D. Dey, “What makes\nconvolutional models great on long sequence modeling?” arXiv\npreprint arXiv:2210.09298, 2022. [58] Z. Li, H. Pan, K. Zhang, Y. Wang, and F. Yu, “Mambadfuse:\nA mamba-based dual-phase model for multi-modality image\nfusion,” arXiv preprint arXiv:2404.08406 , 2024. [59] D. Liang, X. Zhou, X. Wang, X. Zhu, W. Xu, Z. Zou, X. Ye, and\nX. Bai, “Pointmamba: A simple state space model for point cloud\nanalysis,” arXiv preprint arXiv:2402.10739 , 2024. [60] W. Liao, Y. Zhu, X. Wang, C. Pan, Y. Wang, and L. Ma, “Lightmunet: Mamba assists in lightweight unet for medical image segmentation,” arXiv preprint arXiv:2403.05246 , 2024. [61] T.-Y. Lin, M. Maire, S. Belongie, L. Bourdev, R.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 148,
+   "page": 19,
+   "content": "Ma, “Lightmunet: Mamba assists in lightweight unet for medical image segmentation,” arXiv preprint arXiv:2403.05246 , 2024. [61] T.-Y. Lin, M. Maire, S. Belongie, L. Bourdev, R.\n\nGirshick, J. Hays,\nP . Perona, D. Ramanan, C. L. Zitnick, and P . Doll Ã¡r, “Microsoft\ncoco: Common objects in context,” in ECCV, 2014, pp. 740–755. [62] C. Liu, K. Chen, B. Chen, H. Zhang, Z. Zou, and Z. Shi,\n“Rscama: Remote sensing image change captioning with state\nspace model,” arXiv preprint arXiv:2404.18895 , 2024. [63] H. Liu, K. Simonyan, and Y. Yang, “Darts: Differentiable architecture search,” in ICLR, 2019, pp. 1–13. [64] H. Liu, C. Li, Q. Wu, and Y. J. Lee, “Visual instruction tuning,” in\nNeurIPS, vol. 36, 2023, pp. 34 892–34 916. [65] J. Liu, H. Yang, H.-Y. Zhou, Y. Xi, L. Yu, Y. Yu, Y. Liang, G. Shi,\nS. Zhang, H. Zheng, and S. Wang, “Swin-umamba: Mamba-based\nunet with imagenet-based pretraining,” arXiv, 2024. [66] J. Liu, R. Yu, Y. Wang, Y. Zheng, T. Deng, W. Ye, and H. Wang,\n“Point mamba: A novel point cloud backbone based on state\nspace model with octree-based ordering strategy,” arXiv, 2024. [67] Y. Liu, J. Xiao, Y. Guo, P . Jiang, H. Yang, and F.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 149,
+   "page": 19,
+   "content": "mamba: A novel point cloud backbone based on state\nspace model with octree-based ordering strategy,” arXiv, 2024. [67] Y. Liu, J. Xiao, Y. Guo, P . Jiang, H. Yang, and F.\n\nWang, “Hsidmamba: Exploring bidirectional state-space models for hyperspectral denoising,” arXiv preprint arXiv:2404.09697 , 2024. [68] Y. Liu, Y. Tian, Y. Zhao, H. Yu, L. Xie, Y. Wang, Q. Ye, and Y. Liu,\n“Vmamba: Visual state space model,” arXiv, 2024. [69] Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, S. Lin, and B. Guo,\n“Swin transformer: Hierarchical vision transformer using shifted\nwindows,” in ICCV, 2021, pp. 9992–10 002. [70] S. Long, Q. Zhou, X. Li, X. Lu, C. Ying, Y. Luo, L. Ma, and S. Yan,\n“Dgmamba: Domain generalization via generalized state space\nmodel,” arXiv preprint arXiv:2404.07794 , 2024. [71] C. Ma and Z. Wang, “Semi-mamba-unet: Pixel-level contrastive\nand pixel-level cross-supervised visual mamba-based unet for\nsemi-supervised medical image segmentation,” arXiv, 2024. [72] J. Ma, F. Li, and B. Wang, “U-mamba: Enhancing long-range\ndependency for biomedical image segmentation,” arXiv, 2024. [73] J.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 150,
+   "page": 19,
+   "content": "[72] J. Ma, F. Li, and B. Wang, “U-mamba: Enhancing long-range\ndependency for biomedical image segmentation,” arXiv, 2024. [73] J.\n\nMa and other, “The multimodality cell segmentation challenge:\ntoward universal solutions,” Nature Methods, 2024. [74] X. Ma, X. Zhang, and M.-O. Pun, “Rs3mamba: Visual state space\nmodel for remote sensing images semantic segmentation,” arXiv\npreprint arXiv:2404.02457, 2024. [75] D. Misra, J. Gala, A. Ai4bharat, and Orvieto, “On the low-shot\ntransferability of [v]-mamba,” arXiv, 2024. [76] A. Myronenko, “3d mri brain tumor segmentation using autoencoder regularization,” in BrainLes@MICCAI, 2018. [77] M. Oquab et al., “Dinov2: Learning robust visual features without\nsupervision,” arXiv preprint arXiv:2304.07193 , 2024. [78] A. Orvieto, S. L. Smith, A. Gu, A. Fernando, C. Gulcehre, R. Pascanu, and S. De, “Resurrecting recurrent neural networks for long\nsequences,” arXiv preprint arXiv:2303.06349 , 2023. [79] B. N. Patro and V . S.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 151,
+   "page": 19,
+   "content": "Fernando, C. Gulcehre, R. Pascanu, and S. De, “Resurrecting recurrent neural networks for long\nsequences,” arXiv preprint arXiv:2303.06349 , 2023. [79] B. N. Patro and V . S.\n\nAgneeswaran, “Mamba-360: Survey of\nstate space models as transformer alternative for long sequence\nmodelling: Methods, applications, and challenges,” arXiv, 2024. [80] S. Peng, X. Zhu, H. Deng, Z. Lei, and L.-J. Deng, “Fusionmamba:\nEfficient image fusion with state space model,” arXiv, 2024. [81] C. R. Qi, H. Su, K. Mo, and L. J. Guibas, “Pointnet: Deep learning\non point sets for 3d classification and segmentation,” in CVPR,\n2017, pp. 77–85. [82] Z. Qian and Z. Xiao, “Smcd: High realism motion style transfer\nvia mamba-based diffusion,” arXiv, 2024. [83] Y. Qiao, Z. Yu, L. Guo, S. Chen, Z. Zhao, M. Sun, Q. Wu, and\nJ. Liu, “Vl-mamba: Exploring state space models for multimodal\nlearning,” arXiv preprint arXiv:2403.13600 , 2024. [84] I. Radosavovic, R. P . Kosaraju, R. Girshick, K. He, and P . Dollar,\n“Designing network design spaces,” in CVPR, 2020.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 152,
+   "page": 19,
+   "content": "[84] I. Radosavovic, R. P . Kosaraju, R. Girshick, K. He, and P . Dollar,\n“Designing network design spaces,” in CVPR, 2020.\n\n[85] Renkai Wu and Yinghao Liu and Pengchen Liang and Qing\nChang, “H-vmunet: High-order vision mamba unet for medical\nimage segmentation,” arXiv preprint arXiv:2403.13642 , 2024. [86] O. Ronneberger, P . Fischer, and T. Brox, “U-net: Convolutional\nnetworks for biomedical image segmentation,” arXiv, 2015. [87] J. Ruan and S. Xiang, “Vm-unet: Vision mamba unet for medical\nimage segmentation,” arXiv preprint arXiv:2402.02491 , 2024. [88] J. Ruan, S. Xiang, M. Xie, T. Liu, and Y. Fu, “Malunet: A multiattention and light-weight unet for skin lesion segmentation,”\nBIBM, pp. 1150–1156, 2022. [89] K. S. Sanjid, M. T. Hossain, M. S. S. Junayed, and D. M. M. Uddin,\n“Integrating mamba sequence model and hierarchical upsampling network for accurate semantic segmentation of multiple\nsclerosis legion,” arXiv preprint arXiv:2403.17432 , 2024. [90] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and\nD.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 153,
+   "page": 19,
+   "content": "[90] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and\nD.\n\nBatra, “Grad-cam: Visual explanations from deep networks via\ngradient-based localization,” in ICCV, 2017, pp. 618–626. [91] Q. Shen, X. Yi, Z. Wu, P . Zhou, H. Zhang, S. Yan, and X. Wang,\n“Gamba: Marry gaussian splatting with mamba for single view\n3d reconstruction,” arXiv preprint arXiv:2403.18795 , 2024. [92] Y. Shi, B. Xia, X. Jin, X. Wang, T. Zhao, X. Xia, X. Xiao, and\nW. Yang, “Vmambair: Visual state space model for image restoration,” arXiv preprint arXiv:2403.11423 , 2024. [93] M. Tan and Q. V . Le, “Efficientnet: Rethinking model scaling for\nconvolutional neural networks,” in ICML, 2019, pp. 6105–6114. [94] H. Tang, L. Cheng, G. Huang, Z. Tan, J. Lu, and K. Wu, “Rotate\nto scan: Unet-like mamba with triplet ssm module for medical\nimage segmentation,” arXiv preprint arXiv:2403.17701 , 2024. [95] H. Touvron, M. Cord, M. Douze, F. Massa, A. Sablayrolles, and\nH. J’egou, “Training data-efficient image transformers & distillation through attention,” in ICML, 2020, pp. 10 347–10 357.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 154,
+   "page": 19,
+   "content": "Cord, M. Douze, F. Massa, A. Sablayrolles, and\nH. J’egou, “Training data-efficient image transformers & distillation through attention,” in ICML, 2020, pp. 10 347–10 357.\n\n[96] Z. Wan, Y. Wang, S. Yong, P . Zhang, S. Stepputtis, K. P . Sycara,\nand Y. Xie, “Sigma: Siamese mamba network for multi-modal\nsemantic segmentation,” arXiv preprint arXiv:2404.04256 , 2024. [97] G. Wang, X. Zhang, Z. Peng, T. Zhang, X. Jia, and L. Jiao,\n“S2mamba: A spatial-spectral state space model for hyperspectral\nimage classification,” arXiv preprint arXiv:2404.18213 , 2024. [98] J. Wang, J. Chen, D. Chen, and J. Wu, “Large window-based\nmamba unet for medical image segmentation: Beyond convolution and self-attention,” arXiv preprint arXiv:2403.07332 , 2024. [99] Q. Wang, H. Hu, and Y. Zhou, “Memorymamba: Memoryaugmented state space model for defect recognition,” arXiv\npreprint arXiv:2405.03673, 2024.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 155,
+   "page": 20,
+   "content": "[100] Q. Wang, C. Wang, Z. Lai, and Y. Zhou, “Insectmamba: Insect\npest classification with state space model,” arXiv, 2024. [101] W. Wang, E. Xie, X. Li, D.-P . Fan, K. Song, D. Liang, T. Lu, P . Luo,\nand L. Shao, “Pvt v2: Improved baselines with pyramid vision\ntransformer,” Computational Visual Media, pp. 415–424, 2021. [102] X. Wang, S. Wang, Y. Ding, Y. Li, W. Wu, Y. Rong, W. Kong,\nJ. Huang, S. Li, H. Yang, Z. Wang, B. Jiang, C. Li, Y. Wang, Y. Tian,\nand J. Tang, “State space model for new-generation network\nalternative to transformers: A survey,” arXiv, 2024. [103] Z. Wang and C. Ma, “Weak-mamba-unet: Visual mamba makes\ncnn and vit work better for scribble-based medical image segmentation,” arXiv preprint arXiv:2402.10887 , 2024. [104] Z. Wang, J.-Q. Zheng, C. Ma, and T. Guo, “Vmambamorph: a\nmulti-modality deformable image registration framework based\non visual state space model with cross-scan module,” arXiv\npreprint arXiv:2404.05105, 2024. [105] Z. Wang, J.-Q. Zheng, Y. Zhang, G.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 156,
+   "page": 20,
+   "content": "deformable image registration framework based\non visual state space model with cross-scan module,” arXiv\npreprint arXiv:2404.05105, 2024. [105] Z. Wang, J.-Q. Zheng, Y. Zhang, G.\n\nCui, and L. Li, “Mamba-unet:\nUnet-like pure visual mamba for medical image segmentation,”\narXiv preprint arXiv:2402.05079 , 2024. [106] R. Wu, Y. Liu, P . Liang, and Q. Chang, “Ultralight vm-unet:\nParallel vision mamba significantly reduces parameters for skin\nlesion segmentation,” arXiv preprint arXiv:2403.20035 , 2024. [107] T. Xiao, Y. Liu, B. Zhou, Y. Jiang, and J. Sun, “Unified perceptual\nparsing for scene understanding,” in ECCV, 2018, pp. 418–434. [108] P . Xiaohuan, T. Huang, and C. Xu, “Efficientvmamba: Atrous\nselective scan for light weight visual mamba,” arXiv, 2024. [109] J. Xie, R. Liao, Z. Zhang, S. Yi, Y. Zhu, and G. Luo, “Promamba:\nPrompt-mamba for polyp segmentation,” arXiv, 2024. [110] X. Xie, Y. Cui, C.-I. Ieong, T. Tan, X. Zhang, X. Zheng, and Z. Yu,\n“Fusionmamba: Dynamic feature enhancement for multimodal\nimage fusion with mamba,” arXiv preprint arXiv:2404.09498, 2024. [111] Z. Xing, T. Ye, Y. Yang, G. Liu, and L.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 157,
+   "page": 20,
+   "content": "Yu,\n“Fusionmamba: Dynamic feature enhancement for multimodal\nimage fusion with mamba,” arXiv preprint arXiv:2404.09498, 2024. [111] Z. Xing, T. Ye, Y. Yang, G. Liu, and L.\n\nZhu, “Segmamba: Longrange sequential modeling mamba for 3d medical image segmentation,” arXiv preprint arXiv:2401.13560 , 2024. [112] R. Xu, S. Yang, Y. Wang, and B. Du, “A survey on vision mamba:\nModels, applications and challenges,” arXiv, 2024. [113] Z. Xu, Y. Lin, H. Han, S. Yang, R. Li, Y. Zhang, and X. Li,\n“Mambatalk: Efficient holistic gesture synthesis with selective\nstate space models,” arXiv preprint arXiv:2403.09471 , 2024. [114] C. Yang, Z. Chen, M. Espinosa, L. Ericsson, Z. Wang, J. Liu, and\nE. J. Crowley, “Plainmamba: Improving non-hierarchical mamba\nin visual recognition,” arXiv preprint arXiv:2403.17695 , 2020. [115] G. Yang, K. Du, Z. Yang, Y. Du, and S. W. Yongping Zheng,\n“Cmvim: Contrastive masked vim autoencoder for 3d multimodal representation learning for ad classification,” arXiv, 2024. [116] S. Yang, Y. Wang, and H. Chen, “Mambamil: Enhancing long\nsequence modeling with sequence reordering in computational\npathology,” arXiv preprint arXiv:2403.06800 , 2024.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 158,
+   "page": 20,
+   "content": "[116] S. Yang, Y. Wang, and H. Chen, “Mambamil: Enhancing long\nsequence modeling with sequence reordering in computational\npathology,” arXiv preprint arXiv:2403.06800 , 2024.\n\n[117] Y. Yang, Z. Xing, C. Huang, and L. Zhu, “Vivim: a video vision\nmamba for medical video object segmentation,” arXiv, 2024. [118] Y. Yang, C. Ma, J. Yao, Z. Zhong, Y. Zhang, and Y. Wang, “Remamber: Referring image segmentation with mamba twister,” arXiv\npreprint arXiv:2403.17839, 2024. [119] J. Yao, D. Hong, C. Li, and J. Chanussot, “Spectralmamba:\nEfficient mamba for hyperspectral image classification,” arXiv\npreprint arXiv:2404.08489, 2024. [120] Z. Ye, T. Chen, F. Wang, H. Zhang, G. Li, and L. Zhang, “Pmamba: Marrying perona malik diffusion with mamba for efficient pediatric echocardiographic left ventricular segmentation,”\narXiv preprint arXiv:2402.08506 , 2024. [121] W. Yu, M. Luo, P . Zhou, C. Si, Y. Zhou, X. Wang, J. Feng, and\nS. Yan, “Metaformer is actually what you need for vision,” in\nCVPR, 2022, pp. 10 819–10 829. [122] Y. Yue and Z. Li, “Medmamba: Vision mamba for medical image\nclassification,” arXiv preprint arXiv:2403.03849 , 2024. [123] T. Zhan, X. Li, H. Yuan, S.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 159,
+   "page": 20,
+   "content": "10 819–10 829. [122] Y. Yue and Z. Li, “Medmamba: Vision mamba for medical image\nclassification,” arXiv preprint arXiv:2403.03849 , 2024. [123] T. Zhan, X. Li, H. Yuan, S.\n\nJi, and S. Yan, “Point cloud mamba:\nPoint cloud learning via state space model,” arXiv, 2024. [124] H. Zhang, Y. Zhu, D. Wang, L. Zhang, T. Chen, and Z. Ye, “A\nsurvey on visual mamba,” arXiv preprint arXiv:2404.15956 , 2024. [125] M. Zhang, Y. Yu, L. Gu, T. Lin, and X. Tao, “Vm-unet-v2 rethinking vision mamba unet for medical image segmentation,” arXiv\npreprint arXiv:2403.09157, 2024. [126] Y. Zhang, W. Yan, K. Yan, C. Lam, Y. Qiu, P . Zheng, R. Tang, and\nS. Cheng, “Motion-guided dual-camera tracker for low-cost skill\nevaluation of gastric endoscopy,” arXiv, 2024. [127] Y. Zhang, H. Liu, and Q. Hu, “Transfuse: Fusing transformers\nand cnns for medical image segmentation,” arXiv, 2021. [128] Z. Zhang, A. Liu, I. Reid, R. Hartley, B. Zhuang, and H. Tang,\n“Motion mamba: Efficient and long sequence motion generation\nwith hierarchical and bidirectional selective ssm,” arXiv, 2024. [129] H. Zhao, M. Zhang, W. Zhao, P . Ding, S. Huang, and D.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 160,
+   "page": 20,
+   "content": "[129] H. Zhao, M. Zhang, W. Zhao, P . Ding, S. Huang, and D.\n\nWang,\n“Cobra: Extending mamba to multi-modal large language model\nfor efficient inference,” arXiv preprint arXiv:2403.14520 , 2024. [130] S. Zhao, H. Chen, X.-l. Zhang, P . Xiao, L. Bai, and W. Ouyang,\n“Rs-mamba for large remote sensing image dense prediction,”\narXiv preprint arXiv:2404.02668 , 2024. [131] Z. Zhen, Y. Hu, and Z. Feng, “Freqmamba: Viewing mamba from\na frequency perspective for image deraining,” arXiv, 2024. [132] Z. Zheng and C. Wu, “U-shaped vision mamba for single image\ndehazing,” arXiv preprint arXiv:2402.04139 , 2024. [133] Z. Zheng and J. Zhang, “Fd-vision mamba for endoscopic exposure correction,” arXiv preprint arXiv:2402.06378 , 2024. [134] H. X. T. S. A. A. Zhou, BoleiZhao, “Semantic understanding\nof scenes through the ade20k dataset,” International Journal of\nComputer Vision, pp. 302–321, 2019. [135] H.-Y. Zhou, J. Guo, Y. Zhang, L. Yu, L. Wang, and Y. Yu,\n“nnformer: Volumetric medical image segmentation via a 3d\ntransformer,” IEEE TIP, vol. 32, pp.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 161,
+   "page": 20,
+   "content": "302–321, 2019. [135] H.-Y. Zhou, J. Guo, Y. Zhang, L. Yu, L. Wang, and Y. Yu,\n“nnformer: Volumetric medical image segmentation via a 3d\ntransformer,” IEEE TIP, vol. 32, pp.\n\n4036–4045, 2021. [136] L. Zhu, B. Liao, Q. Zhang, X. Wang, W. Liu, and X. Wang,\n“Vision mamba: Efficient visual representation learning with\nbidirectional state space model,” arXiv, 2024. [137] Q. Zhu, Y. Cai, Y. Fang, Y. Yang, C. Chen, L. Fan, and A. Nguyen,\n“Samba: Semantic segmentation of remotely sensed images with\nstate space model,” arXiv preprint arXiv:2404.01705 , 2024. [138] B. Zou, Z. Guo, X. Hu, and H. Ma, “Rhythmmamba: Fast remote\nphysiological measurement with arbitrary length videos,” arXiv\npreprint arXiv:2404.06483, 2024. Xiao Liu received the B.S. degree from the\nChongqing University, China, in 2023. He is currently pursuing the M.S. degree at Chongqing\nUniversity, China. His research interests include deep learning,\ncomputer vision and semantic segmentation. Chenxu Zhang received the B.S. degree from\nthe North China Electric Power University,\nChina, in 2019, and the M.S. degree from\nChongqing University, China, in 2022.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 162,
+   "page": 20,
+   "content": "Chenxu Zhang received the B.S. degree from\nthe North China Electric Power University,\nChina, in 2019, and the M.S. degree from\nChongqing University, China, in 2022.\n\nHe is currently pursuing the Ph.D degree at Chongqing\nUniversity, China. His research interests include deep learning,\ncomputer vision and semantic segmentation. Lei Zhang (M’14-SM’18) received his Ph.D degree in Circuits and Systems from the College\nof Communication Engineering, Chongqing University, Chongqing, China, in 2013. He worked\nas a Post-Doctoral Fellow with The Hong Kong\nPolytechnic University, Hong Kong, from 2013 to",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  },
+  {
+   "chunk_index": 163,
+   "page": 20,
+   "content": "2015. He is currently a Professor with Chongqing\n\nUniversity. He has authored more than 100\nscientific papers in top journals and conferences, including IEEE TPAMI, IJCV, CVPR,\nICCV, ECCV, ICML, etc. He is on the Editorial\nBoards of several journals, such as IEEE Transactions on Instrumentation and Measurement, Neural Networks (Elsevier), etc. His current\nresearch interests include computer vision, deep learning and transfer\nlearning. He is a Senior Member of IEEE.",
+   "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de"
+  }
+ ]
+}

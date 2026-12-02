@@ -1,0 +1,1929 @@
+{
+ "name": "Document retrieval benchmark v2 (3 documents)",
+ "version": "2.0-draft",
+ "evaluation_note": "Initial benchmark uses PDF page-level gold evidence. A retrieved chunk counts as a hit when its page is in gold_pages. Later, replace page labels with exact chunk IDs or graded relevance labels.",
+ "status_policy": "Only questions with status 'verified' are evaluated by default. Drafts must be checked by a human (question answerable, gold pages complete and correct, query type) before being marked verified.",
+ "documents": {
+  "fyp_report_chunks_v1.json": "Final-year project report: A cross-domain study of accuracy, calibration and robustness in CNN, Transformer and sequential vision models (30 pages)",
+  "efficient_transformers_survey_chunks_v1.json": "Tay et al., Efficient Transformers: A Survey, arXiv:2009.06732 (39 pages)",
+  "arxiv_2405_04404_chunks_v1.json": "Vision Mamba: A Comprehensive Survey and Taxonomy, arXiv:2405.04404 (20 pages)"
+ },
+ "questions": [
+  {
+   "id": "OV01",
+   "question": "Explain this report in short",
+   "query_type": "overview",
+   "gold_pages": [
+    4,
+    7,
+    8,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "OV02",
+   "question": "What is this report about?",
+   "query_type": "overview",
+   "gold_pages": [
+    4,
+    7,
+    8
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "OV03",
+   "question": "What are the main findings of the study?",
+   "query_type": "overview",
+   "gold_pages": [
+    4,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "OV04",
+   "question": "What is the main conclusion of the report?",
+   "query_type": "overview",
+   "gold_pages": [
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "OV05",
+   "question": "What are the key points of this project?",
+   "query_type": "overview",
+   "gold_pages": [
+    4,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "OV06",
+   "question": "Summarize the overall study and its outcome",
+   "query_type": "overview",
+   "gold_pages": [
+    4,
+    7,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT01",
+   "question": "What datasets were used in the project?",
+   "query_type": "factual",
+   "gold_pages": [
+    7,
+    14,
+    15
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT02",
+   "question": "What three model architectures were compared?",
+   "query_type": "factual",
+   "gold_pages": [
+    7,
+    16,
+    17
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT03",
+   "question": "How many random seeds were used?",
+   "query_type": "factual",
+   "gold_pages": [
+    7,
+    13,
+    18
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT04",
+   "question": "What evaluation metrics were used?",
+   "query_type": "factual",
+   "gold_pages": [
+    7,
+    12,
+    13
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT05",
+   "question": "What corruptions were used for robustness testing?",
+   "query_type": "factual",
+   "gold_pages": [
+    13
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT06",
+   "question": "How large is the CIFAR-100 dataset?",
+   "query_type": "factual",
+   "gold_pages": [
+    14
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT07",
+   "question": "What is the EuroSAT dataset used for?",
+   "query_type": "factual",
+   "gold_pages": [
+    14,
+    15
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT08",
+   "question": "What type of task is the Brain MRI dataset?",
+   "query_type": "factual",
+   "gold_pages": [
+    15
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT09",
+   "question": "Which optimizer was used for training?",
+   "query_type": "factual",
+   "gold_pages": [
+    13,
+    18
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FACT10",
+   "question": "What preprocessing and augmentation were applied?",
+   "query_type": "factual",
+   "gold_pages": [
+    13,
+    14,
+    15,
+    18
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "METH01",
+   "question": "How was the experimental pipeline standardized across datasets and models?",
+   "query_type": "methodology",
+   "gold_pages": [
+    11,
+    13,
+    18
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "METH02",
+   "question": "How was ResNet-18 implemented?",
+   "query_type": "methodology",
+   "gold_pages": [
+    16
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "METH03",
+   "question": "How was ViT-Small implemented?",
+   "query_type": "methodology",
+   "gold_pages": [
+    16,
+    17
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "METH04",
+   "question": "How was Vision Mamba implemented and trained?",
+   "query_type": "methodology",
+   "gold_pages": [
+    17
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "METH05",
+   "question": "How was temperature scaling evaluated?",
+   "query_type": "methodology",
+   "gold_pages": [
+    9,
+    13
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "METH06",
+   "question": "How was robustness evaluated?",
+   "query_type": "methodology",
+   "gold_pages": [
+    13
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "RES01",
+   "question": "Which model achieved the best balance of accuracy and calibration on CIFAR-100?",
+   "query_type": "factual",
+   "gold_pages": [
+    4,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "RES02",
+   "question": "How did ResNet-18 and ViT-Small compare on EuroSAT under corruption?",
+   "query_type": "comparison",
+   "gold_pages": [
+    19
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "RES03",
+   "question": "What happened on the Brain MRI task?",
+   "query_type": "overview",
+   "gold_pages": [
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "RES04",
+   "question": "How did Vision Mamba perform across the three datasets?",
+   "query_type": "comparison",
+   "gold_pages": [
+    19
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "RES05",
+   "question": "Did temperature scaling always improve calibration?",
+   "query_type": "comparison",
+   "gold_pages": [
+    9,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "LIMIT01",
+   "question": "What does the report say about the limitations of temperature scaling?",
+   "query_type": "limitation",
+   "gold_pages": [
+    9,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FUT01",
+   "question": "What future work does the report propose?",
+   "query_type": "overview",
+   "gold_pages": [
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FUT02",
+   "question": "What additional robustness corruptions are proposed for future work?",
+   "query_type": "factual",
+   "gold_pages": [
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "FUT03",
+   "question": "Does the report propose cross-domain transfer as future work?",
+   "query_type": "factual",
+   "gold_pages": [
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "WHY01",
+   "question": "Why is accuracy alone not sufficient for model selection in this study?",
+   "query_type": "overview",
+   "gold_pages": [
+    4,
+    7,
+    19,
+    23
+   ],
+   "document": "fyp_report_chunks_v1.json",
+   "status": "verified",
+   "provenance": "original benchmark v1 (32 questions)"
+  },
+  {
+   "id": "ET-OV01",
+   "question": "What is this survey trying to accomplish, and why did the authors think it was needed?",
+   "query_type": "overview",
+   "gold_pages": [
+    1,
+    2,
+    30
+   ],
+   "evidence": [
+    {
+     "page": 1,
+     "quote": "- which improve upon the original Transformer architecture, many of which make improvements around computational and memory efficiency."
+    },
+    {
+     "page": 2,
+     "quote": "This survey sets out to provide a comprehensive overview of the recent advances made"
+    },
+    {
+     "page": 30,
+     "quote": "In this paper we surveyed the literature on efficient Transformer models especially pertaining to the quadratic complexity of the self-attention module."
+    }
+   ],
+   "answer": "It aims to give researchers an organized, comprehensive overview and taxonomy of the flood of recent efficiency-focused 'X-former' variants that reduce the compute and memory cost of Transformers, especially of self-attention.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-OV02",
+   "question": "What fundamental scaling problem of the vanilla Transformer motivates the whole line of work covered in this survey?",
+   "query_type": "overview",
+   "gold_pages": [
+    2,
+    4,
+    5
+   ],
+   "evidence": [
+    {
+     "page": 2,
+     "quote": "A well-known concern with selfattention is the quadratic time and memory complexity, which can hinder model scalability"
+    },
+    {
+     "page": 4,
+     "quote": "and computational complexity required to compute the attention matrix is quadratic in the"
+    },
+    {
+     "page": 5,
+     "quote": "This restricts the overall utility of self-attentive models in applications which demand the processing of long sequences."
+    }
+   ],
+   "answer": "Self-attention's time and memory cost grows quadratically with sequence length, which makes long inputs expensive and limits scalability.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 4 sentence breaks off ('quadratic in the') and continues on page 5; page 4 may be too weak alone."
+  },
+  {
+   "id": "ET-OV03",
+   "question": "Has any of the efficient Transformer variants become the standard replacement for the original architecture, according to the authors' retrospective?",
+   "query_type": "overview",
+   "gold_pages": [
+    29,
+    30
+   ],
+   "evidence": [
+    {
+     "page": 29,
+     "quote": "Many applications even in language and vision are still dominated by vanilla Transformers"
+    },
+    {
+     "page": 30,
+     "quote": "While we cannot explicitly point at any of the xformer"
+    }
+   ],
+   "answer": "No; vanilla quadratic-attention Transformers still dominate and the authors cannot point to any variant as the definitive solution, though they expect one to emerge eventually.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-OV04",
+   "question": "What qualities do the authors believe a truly ideal efficient Transformer would have?",
+   "query_type": "overview",
+   "gold_pages": [
+    30
+   ],
+   "evidence": [
+    {
+     "page": 30,
+     "quote": "We think that the ideal xformer should hopefully"
+    }
+   ],
+   "answer": "It should solve the quadratic memory problem while staying universal across tasks, not trade speed for memory, remain causally maskable and TPU-packable, and be simple and elegant, ideally with efficiency built into the main architecture.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Relies on one short quote; the full answer spans the next sentences of the same chunk."
+  },
+  {
+   "id": "ET-OV05",
+   "question": "What were the main changes made when the survey was revised in late 2021?",
+   "query_type": "overview",
+   "gold_pages": [
+    2,
+    29,
+    30
+   ],
+   "evidence": [
+    {
+     "page": 2,
+     "quote": "Author notes on the updated version (December 2021) This manuscript went"
+    },
+    {
+     "page": 29,
+     "quote": "erected a new categoriation of ‘downsampling’ to better reflect this new emerging trend (Dai"
+    },
+    {
+     "page": 30,
+     "quote": "This update also extends the original scope of efficient attention based xformer models"
+    }
+   ],
+   "answer": "The revision added newer models and paradigms, a retrospective section, a new downsampling category in the taxonomy, and expanded the scope to sparse (mixture-of-experts) models and alternative architectures.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-OV06",
+   "question": "Besides changing the attention mechanism, what other general routes to making Transformers more efficient does the survey briefly mention?",
+   "query_type": "overview",
+   "gold_pages": [
+    27,
+    28
+   ],
+   "evidence": [
+    {
+     "page": 27,
+     "quote": "several orthogonal efforts that may also contribute to model efficiency, scalability, and"
+    },
+    {
+     "page": 28,
+     "quote": "• Neural Architecture Search (NAS) - Searching for more efficient Transformer"
+    }
+   ],
+   "answer": "It briefly covers weight sharing, quantization/mixed precision, inference-time pruning and early exit, knowledge distillation, neural architecture search, task adapters, and alternative architectures such as MLP-Mixers, state-space models and convolutions.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Pages 2 and 31 mention other efficiency efforts briefly; excluded - check whether they should count."
+  },
+  {
+   "id": "ET-FA01",
+   "question": "What is the attention complexity of Reformer?",
+   "query_type": "factual",
+   "gold_pages": [
+    7,
+    19
+   ],
+   "evidence": [
+    {
+     "page": 7,
+     "quote": "Reformer (Kitaev et al., 2020) O(N logN) ✓ LP"
+    },
+    {
+     "page": 19,
+     "quote": "Parameter and Memory Complexity The memory complexity of Reformer isO(n logn)."
+    }
+   ],
+   "answer": "Reformer has O(N log N) complexity.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 7 table quote is short and loses maths symbols."
+  },
+  {
+   "id": "ET-FA02",
+   "question": "On which kinds of benchmarks did the ETC model report its experiments?",
+   "query_type": "factual",
+   "gold_pages": [
+    25
+   ],
+   "evidence": [
+    {
+     "page": 25,
+     "quote": "the ETC model (Ainslie et al., 2020) only runs experiments on question answering benchmarks such as NaturalQuestions"
+    }
+   ],
+   "answer": "ETC was evaluated only on question answering benchmarks such as NaturalQuestions and TriviaQA.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA03",
+   "question": "What memory complexity does the Routing Transformer achieve?",
+   "query_type": "factual",
+   "gold_pages": [
+    7,
+    18
+   ],
+   "evidence": [
+    {
+     "page": 7,
+     "quote": "Routing Transformer (Roy et al., 2020) O(N"
+    },
+    {
+     "page": 18,
+     "quote": "matrix. The memory complexity is O(n1.5)."
+    }
+   ],
+   "answer": "The Routing Transformer has O(n^1.5), i.e. O(N√N), memory complexity.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 7 quote stops at 'O(N' - the square-root sign is on the next line."
+  },
+  {
+   "id": "ET-FA04",
+   "question": "How many clusters does the Routing Transformer start with, and how does it keep cluster sizes balanced?",
+   "query_type": "factual",
+   "gold_pages": [
+    18
+   ],
+   "evidence": [
+    {
+     "page": 18,
+     "quote": "To ensure a similar number of tokens in each cluster, the model initializes√n clusters"
+    }
+   ],
+   "answer": "It initializes √n clusters and takes an equal top-k of tokens for each centroid based on distance, so clusters have similar sizes.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA05",
+   "question": "Which feature map did the Linear Transformer authors pick for their kernelized attention?",
+   "query_type": "factual",
+   "gold_pages": [
+    22
+   ],
+   "evidence": [
+    {
+     "page": 22,
+     "quote": "where elu(·) denotes the exponential linear unit (Clevert et al., 2015)."
+    }
+   ],
+   "answer": "They use φ(x) = elu(x) + 1, based on the exponential linear unit.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA06",
+   "question": "By how much does sharing queries and keys cut Reformer's projection parameter cost?",
+   "query_type": "factual",
+   "gold_pages": [
+    19
+   ],
+   "evidence": [
+    {
+     "page": 19,
+     "quote": "the QKV transforms by a third. The random projections are not trainable parameters"
+    }
+   ],
+   "answer": "Sharing queries and keys reduces the cost of the QKV projections by one third.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA07",
+   "question": "How many efficient Transformer variants were compared in the Long Range Arena benchmark?",
+   "query_type": "factual",
+   "gold_pages": [
+    26
+   ],
+   "evidence": [
+    {
+     "page": 26,
+     "quote": "Long Range Arena, i.e., LRA, (Tay et al., 2021a) that benchmarked 10 different xformer"
+    }
+   ],
+   "answer": "Long Range Arena benchmarked 10 different efficient Transformer variants.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA08",
+   "question": "Which model managed to solve the hardest task of the Long Range Arena?",
+   "query_type": "factual",
+   "gold_pages": [
+    30
+   ],
+   "evidence": [
+    {
+     "page": 30,
+     "quote": "et al., 2021) have solved the hardest Path-X task in the Long Range Arena benchmark (Tay"
+    }
+   ],
+   "answer": "S4, a model based on Structured State Spaces, solved the Path-X task.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Relies on one short quote from page 30."
+  },
+  {
+   "id": "ET-FA09",
+   "question": "What speed-up does block pruning reportedly give a Transformer?",
+   "query_type": "factual",
+   "gold_pages": [
+    28
+   ],
+   "evidence": [
+    {
+     "page": 28,
+     "quote": "a “block” pruning approach which can make a Transformer 2.4x faster with little loss"
+    }
+   ],
+   "answer": "Block pruning (Lagunas et al., 2021) can make a Transformer about 2.4x faster with little loss in predictive performance.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA10",
+   "question": "How do Switch Transformer and GShard differ in the number of experts each token is routed to?",
+   "query_type": "factual",
+   "gold_pages": [
+    25
+   ],
+   "evidence": [
+    {
+     "page": 25,
+     "quote": "strategy while GShard uses a group-level top-2 gating."
+    }
+   ],
+   "answer": "Switch Transformer uses top-1 routing while GShard uses group-level top-2 gating.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA11",
+   "question": "What functions can the Compressive Transformer use to compress old memories?",
+   "query_type": "factual",
+   "gold_pages": [
+    24
+   ],
+   "evidence": [
+    {
+     "page": 24,
+     "quote": "such as (1) mean/max pooling (2) 1D convolutions, (3) dilated convolutions, and (4) most"
+    }
+   ],
+   "answer": "Mean/max pooling, 1D convolutions, dilated convolutions, and a most-used selection (sorted by attention usage).",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-FA12",
+   "question": "How many extra parameters does the Sinkhorn Transformer's sorting network add?",
+   "query_type": "factual",
+   "gold_pages": [
+    20
+   ],
+   "evidence": [
+    {
+     "page": 20,
+     "quote": "from the meta sorting networkFS(.). The number of additional parameters is therefore 2d2"
+    }
+   ],
+   "answer": "With a two-layer ReLU network as the sorter, it adds 2d^2 parameters.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-ME01",
+   "question": "How does Reformer avoid attending over every pair of tokens?",
+   "query_type": "methodology",
+   "gold_pages": [
+    8,
+    18,
+    19
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "a hash-based similarity measure to efficiently cluster tokens into chunks. In a simlar"
+    },
+    {
+     "page": 18,
+     "quote": "Reformer (Kitaev et al., 2020) is another efficient attention model based on locality sensitive"
+    },
+    {
+     "page": 19,
+     "quote": "computed amongst query and keys if they fall in the same hash bucket."
+    }
+   ],
+   "answer": "It uses locality-sensitive hashing with random projections to put similar queries/keys into the same bucket, sorts and chunks by bucket, and only computes attention within matching buckets.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-ME02",
+   "question": "How does Linformer bring self-attention down to linear complexity?",
+   "query_type": "methodology",
+   "gold_pages": [
+    9,
+    20
+   ],
+   "evidence": [
+    {
+     "page": 9,
+     "quote": "classic example of this technique, as it projects the length dimension of keys and"
+    },
+    {
+     "page": 20,
+     "quote": "Linformer projects the N×d dimensional keys and values tok×d dimensions using additional projection layers."
+    }
+   ],
+   "answer": "It applies learned low-rank projections along the sequence-length dimension of keys and values (N to k), so the attention matrix is N×k instead of N×N.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-ME03",
+   "question": "How are attention heads divided up in the Sparse Transformer?",
+   "query_type": "methodology",
+   "gold_pages": [
+    8,
+    14,
+    15
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "the Sparse Transformer (Child et al., 2019) combines strided and local attention by"
+    },
+    {
+     "page": 14,
+     "quote": "Local Attention Heads Half of the heads in the Sparse Transformer are dedicated to"
+    },
+    {
+     "page": 15,
+     "quote": "Strided Attention Heads The other half of the heads are dedicated to fixed strided"
+    }
+   ],
+   "answer": "Half of the heads perform local (within-block) attention and the other half perform fixed strided attention.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-ME04",
+   "question": "How does Performer compute attention without materializing the full N-by-N matrix?",
+   "query_type": "methodology",
+   "gold_pages": [
+    9,
+    21
+   ],
+   "evidence": [
+    {
+     "page": 9,
+     "quote": "enable clever mathematical re-writing of the self-attention mechanism to avoid explicitly computing the"
+    },
+    {
+     "page": 21,
+     "quote": "avoid storing and computing the N×N attention matrix. It leverages orthogonal random"
+    }
+   ],
+   "answer": "It treats attention as a kernel and approximates it with orthogonal random features (FAVOR), reordering the matrix products so QK^T is never explicitly computed.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 20 names Performer's kernels without explaining the method; excluded."
+  },
+  {
+   "id": "ET-ME05",
+   "question": "How does the Set Transformer use a small set of learned vectors to make attention cheaper on large input sets?",
+   "query_type": "methodology",
+   "gold_pages": [
+    9,
+    13,
+    14
+   ],
+   "evidence": [
+    {
+     "page": 9,
+     "quote": "This was first introduced in Set Transformers (Lee et al., 2019) as the inducing points method."
+    },
+    {
+     "page": 13,
+     "quote": "process literature to reduce the complexity of attention from quadratic to linear in the size"
+    },
+    {
+     "page": 14,
+     "quote": "Efficiency We can understand the m inducing points Im learned in each ISAB layer as"
+    }
+   ],
+   "answer": "Its induced set attention blocks attend through m trainable inducing points that act as static memory, cutting attention cost from quadratic to linear in the set size.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-ME06",
+   "question": "How is the detailed model-by-model section of the survey ordered?",
+   "query_type": "methodology",
+   "gold_pages": [
+    10,
+    11
+   ],
+   "evidence": [
+    {
+     "page": 10,
+     "quote": "their pros, cons, and unique talking points. The goal here is not to exhaustively detail all"
+    },
+    {
+     "page": 11,
+     "quote": "loosely chronological instead of categorically organized (with the exception of certain buckets like recurrence or sparsity that are more orthogonal approaches)."
+    }
+   ],
+   "answer": "It covers a representative (not exhaustive) sample of models in a loosely chronological order rather than strictly by category, except for orthogonal buckets like recurrence and sparse models.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-ME07",
+   "question": "How does Transformer-XL carry information from one segment of text to the next?",
+   "query_type": "methodology",
+   "gold_pages": [
+    9,
+    23,
+    24
+   ],
+   "evidence": [
+    {
+     "page": 9,
+     "quote": "Transformer-XL (Dai et al., 2019) proposed a segment-level recurrence"
+    },
+    {
+     "page": 23,
+     "quote": "since it does not explicitly sparsify the dense self-attention matrix. Instead, it connects"
+    },
+    {
+     "page": 24,
+     "quote": "where SG() is the stop gradient function,⊙ is the concatenation of two sequences along the"
+    }
+   ],
+   "answer": "It uses segment-level recurrence: hidden states of the previous segment (with gradients stopped) are concatenated to the current segment to form keys and values.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-CO01",
+   "question": "Reformer and Routing Transformer both group tokens before attending; what is the key difference in how they do it?",
+   "query_type": "comparison",
+   "gold_pages": [
+    8,
+    9,
+    26
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "a hash-based similarity measure to efficiently cluster tokens into chunks. In a simlar"
+    },
+    {
+     "page": 9,
+     "quote": "vein, the Routing Transformer (Roy et al., 2020) employs online k-means clustering"
+    },
+    {
+     "page": 26,
+     "quote": "The key difference is the means to the end whereby Reformer uses a hashing"
+    }
+   ],
+   "answer": "Reformer assigns tokens to buckets with locality-sensitive hashing, while Routing Transformer uses online k-means clustering.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Pages 10, 18, 19 also discuss each model's clustering; gold [8, 9, 26] may be incomplete."
+  },
+  {
+   "id": "ET-CO02",
+   "question": "What distinguishes Longformer from the original Sparse Transformer?",
+   "query_type": "comparison",
+   "gold_pages": [
+    16,
+    27
+   ],
+   "evidence": [
+    {
+     "page": 16,
+     "quote": "Longformer (Beltagy et al., 2020) is a variant of Sparse Transformer. Its key distinction"
+    },
+    {
+     "page": 27,
+     "quote": "Modifications to strides, such as using dilated windows was also proposed in the Longformer"
+    }
+   ],
+   "answer": "Longformer uses dilated sliding windows (gaps in the attention pattern) to widen the receptive field without losing sparsity, and adds global memory tokens.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 17 completes a related sentence and page 8 groups both under strided patterns; excluded."
+  },
+  {
+   "id": "ET-CO03",
+   "question": "What practical advantage does the Axial Transformer have over the Sparse Transformer?",
+   "query_type": "comparison",
+   "gold_pages": [
+    15,
+    16
+   ],
+   "evidence": [
+    {
+     "page": 15,
+     "quote": "Restrictions The Sparse Transformer implementation requires custom GPU kernels to"
+    },
+    {
+     "page": 16,
+     "quote": "An advantage of Axial Transformer over similar methods like Sparse Transformer is that"
+    }
+   ],
+   "answer": "Axial Transformer gives a global receptive field while being straightforward to implement without custom kernels, whereas Sparse Transformer needs custom GPU block-sparse kernels and is hard to run on TPUs.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-CO04",
+   "question": "How does the Linear Transformer relate to Performer, and do they share the same weakness?",
+   "query_type": "comparison",
+   "gold_pages": [
+    21,
+    22
+   ],
+   "evidence": [
+    {
+     "page": 21,
+     "quote": "random features. It is worth noting that the unidirectional variations cannot be causally"
+    },
+    {
+     "page": 22,
+     "quote": "Linear Transformers are similar to Performers with the exception of the kernel function and therefore"
+    }
+   ],
+   "answer": "Both are kernel-based linear attention models differing mainly in the kernel/feature map, and both cannot be efficiently parallelized over time for causal (autoregressive) training.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-CO05",
+   "question": "How do combination-of-patterns approaches differ from simple fixed-pattern sparse attention?",
+   "query_type": "comparison",
+   "gold_pages": [
+    8
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "The difference, however, is that the aggregation and combinaton of multiple patterns"
+    }
+   ],
+   "answer": "They reduce memory the same way fixed patterns do, but combining several distinct access patterns gives the attention better overall coverage.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-CO06",
+   "question": "How does the Compressive Transformer's handling of past activations differ from Transformer-XL's?",
+   "query_type": "comparison",
+   "gold_pages": [
+    24
+   ],
+   "evidence": [
+    {
+     "page": 24,
+     "quote": "memory of past segment activations. This is unlike Transformer-XL, which discards past"
+    }
+   ],
+   "answer": "Transformer-XL discards older activations as it moves across segments, while the Compressive Transformer keeps them by moving the oldest memories into a compressed secondary memory.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-LI01",
+   "question": "Why can't ETC and BigBird be used as autoregressive decoders?",
+   "query_type": "limitation",
+   "gold_pages": [
+    17,
+    18
+   ],
+   "evidence": [
+    {
+     "page": 17,
+     "quote": "Restrictions Intuitively, it is easy to observe that ETC cannot be used for auto-regressive"
+    },
+    {
+     "page": 18,
+     "quote": "Restrictions Similar to ETC, the BigBird model cannot be used to autoregressively"
+    }
+   ],
+   "answer": "Their global attention tokens make causal masking impossible, so both are effectively encoder-only models.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 25 also says ETC cannot decode autoregressively (paired with Linformer); excluded."
+  },
+  {
+   "id": "ET-LI02",
+   "question": "What makes it hard to fairly compare the different efficient Transformer models?",
+   "query_type": "limitation",
+   "gold_pages": [
+    25,
+    26
+   ],
+   "evidence": [
+    {
+     "page": 25,
+     "quote": "While the field is bustling with new Transformer models, there is not an easy way to compare"
+    },
+    {
+     "page": 26,
+     "quote": "It is good to note that LRA was designed for evaluating Transformers in encoder-only mode"
+    }
+   ],
+   "answer": "Papers use their own benchmarks, hyperparameters and sometimes pretraining, and split between generative and encoder-only tasks; even the unified LRA benchmark only covers encoder-only settings.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-LI03",
+   "question": "Does a lower theoretical complexity guarantee that an efficient Transformer runs faster in practice?",
+   "query_type": "limitation",
+   "gold_pages": [
+    5,
+    21,
+    30
+   ],
+   "evidence": [
+    {
+     "page": 5,
+     "quote": "latency. A model of linear complexity can be slower than a model with quadratic complexity in practice."
+    },
+    {
+     "page": 21,
+     "quote": "efficient memory complexity might not equate a faster or more efficient model in practice."
+    },
+    {
+     "page": 30,
+     "quote": "It is commonly misunderstood that efficient attention models always imply"
+    }
+   ],
+   "answer": "No; many 'efficient' models can be slower, show no gains on short sequences, or trade throughput for linear complexity (e.g. slow causal training for Performer).",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "ET-LI04",
+   "question": "What is lost when attention is restricted to local neighborhoods, as in the Image Transformer?",
+   "query_type": "limitation",
+   "gold_pages": [
+    13
+   ],
+   "evidence": [
+    {
+     "page": 13,
+     "quote": "the price of losing the global receptive field. This can be an issue where global information"
+    }
+   ],
+   "answer": "The model loses its global receptive field, which hurts tasks needing global information, and the region size adds an extra cost/performance hyperparameter.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "efficient_transformers_survey_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-OV01",
+   "question": "What is this survey trying to accomplish, and which part of Mamba research does it concentrate on?",
+   "query_type": "overview",
+   "gold_pages": [
+    1,
+    3,
+    17
+   ],
+   "evidence": [
+    {
+     "page": 1,
+     "quote": "This survey focuses on Mamba’s application to a variety of visual tasks and data types, and discusses its predecessors"
+    },
+    {
+     "page": 3,
+     "quote": "quickly locate and understand relevant content. Overall, this work presents a survey and taxonomy of"
+    },
+    {
+     "page": 17,
+     "quote": "presents a comprehensive review of Mamba and its variants deployed to various visual tasks"
+    }
+   ],
+   "answer": "It surveys and builds a taxonomy of Mamba/SSM models applied to computer vision tasks and data types, covering their predecessors, recent advances and impact across domains.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-OV02",
+   "question": "According to the authors, what makes their review different from earlier surveys on Mamba?",
+   "query_type": "overview",
+   "gold_pages": [
+    3
+   ],
+   "evidence": [
+    {
+     "page": 3,
+     "quote": "we employ a clear and precise taxonomy of Mamba variants, systematically organizing and summarizing Mamba’s"
+    }
+   ],
+   "answer": "They claim a clearer, more targeted taxonomy, insightful sub-categorisation of vertical domains, thorough explanations of each method's principles with examples and results, and extra 'data type' and 'highlight' annotations.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-OV03",
+   "question": "Into which top-level groups does the paper sort vision Mamba models?",
+   "query_type": "overview",
+   "gold_pages": [
+    3,
+    17
+   ],
+   "evidence": [
+    {
+     "page": 3,
+     "quote": "in Table 1. The main categories include general vision"
+    },
+    {
+     "page": 17,
+     "quote": "learning, and vertical domains such as remote sensing intelligence and medical intelligence."
+    }
+   ],
+   "answer": "Models are grouped by application into general vision tasks (high/mid-level, low-level, 3D, generation), multi-modal tasks, and vertical-domain tasks (remote sensing and medical image analysis).",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 2 (Table 1 taxonomy) also shows top-level categories but is mostly names/citations; excluded."
+  },
+  {
+   "id": "VM-OV04",
+   "question": "How is the rest of the survey laid out section by section?",
+   "query_type": "overview",
+   "gold_pages": [
+    3
+   ],
+   "evidence": [
+    {
+     "page": 3,
+     "quote": "discusses the basic architecture and principle of SSMs. Section 3 summarises the specific aspects of Mamba in general"
+    }
+   ],
+   "answer": "Section 2 covers SSM fundamentals, Section 3 general vision, Section 4 vision-language multi-modal learning, Section 5 remote sensing and medical domains, and Section 6 conclusions, challenges and future directions.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Asks about the paper's section layout - close to table-of-contents material; consider rejecting."
+  },
+  {
+   "id": "VM-OV05",
+   "question": "What overall verdict do the authors reach about where Mamba currently stands as a vision architecture?",
+   "query_type": "overview",
+   "gold_pages": [
+    17
+   ],
+   "evidence": [
+    {
+     "page": 17,
+     "quote": "is standing in an early stage, and there is still much room"
+    }
+   ],
+   "answer": "Mamba is attracting great attention and shows potential as both a standalone and composite architecture, but it is still at an early stage with much room to improve compared with mature Transformer models.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-OV06",
+   "question": "What takeaway does the paper offer after reviewing Mamba for general vision tasks?",
+   "query_type": "overview",
+   "gold_pages": [
+    12
+   ],
+   "evidence": [
+    {
+     "page": 12,
+     "quote": "Various scanning mechanisms allow Mamba-based approaches to capture visual features sufficiently, and the"
+    }
+   ],
+   "answer": "Diverse scanning mechanisms let Mamba capture visual features well, and its extensibility lets it be combined with other architectures for tasks from low- to high-level, 2D to 3D, and discriminative to generative.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA01",
+   "question": "Which model is credited as the first purely state-space-based generic vision backbone?",
+   "query_type": "factual",
+   "gold_pages": [
+    1,
+    6,
+    7
+   ],
+   "evidence": [
+    {
+     "page": 1,
+     "quote": "first pure SSM-based model to handle intensive prediction"
+    },
+    {
+     "page": 6,
+     "quote": "and ZigMa. Vim [136] presents the first pure SSM-based model to"
+    },
+    {
+     "page": 7,
+     "quote": "Fig. 5. An overview of the first vision Mamba framework (Vim) (image from [136])."
+    }
+   ],
+   "answer": "Vim (Vision Mamba) is described as the first pure SSM-based vision backbone and first such model for dense prediction tasks.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 7 evidence is only a figure caption, weaker than pages 1 and 6."
+  },
+  {
+   "id": "VM-FA02",
+   "question": "How large a speed advantage over Transformers does the paper attribute to Mamba?",
+   "query_type": "factual",
+   "gold_pages": [
+    1
+   ],
+   "evidence": [
+    {
+     "page": 1,
+     "quote": "five times faster than Transformer. Since natural language and computer vision have gradually formed"
+    }
+   ],
+   "answer": "Mamba is said to be more than five times faster than a Transformer.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA03",
+   "question": "Which matrices parameterise the continuous-time state space model, and which of them is commonly set to zero?",
+   "query_type": "factual",
+   "gold_pages": [
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "page": 3,
+     "quote": "four parameters ( A, B, C, D). This representation transforms a time-dependent set of inputs x(t)∈ R into a set"
+    },
+    {
+     "page": 4,
+     "quote": "made by omitting D, i.e., assuming D = 0. As shown in Fig. 1, S4 is inspired by the continuous"
+    }
+   ],
+   "answer": "The SSM is defined by A, B, C and D, and D (the skip connection) is often omitted by assuming D = 0.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA04",
+   "question": "What rule is normally used to turn the continuous SSM parameters into discrete ones?",
+   "query_type": "factual",
+   "gold_pages": [
+    4
+   ],
+   "evidence": [
+    {
+     "page": 4,
+     "quote": "conversion is usually done using zero-order hold (ZOH),"
+    }
+   ],
+   "answer": "The zero-order hold (ZOH) method, using the timescale parameter Δ.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA05",
+   "question": "What classification accuracy and segmentation mIoU does the octree-ordered Point Mamba report?",
+   "query_type": "factual",
+   "gold_pages": [
+    11
+   ],
+   "evidence": [
+    {
+     "page": 11,
+     "quote": "performance with 93.4% accuracy and 75.7 mIOU on the"
+    }
+   ],
+   "answer": "Point Mamba reports 93.4% accuracy on ModelNet40 classification and 75.7 mIoU on ScanNet semantic segmentation.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA06",
+   "question": "Roughly what share of LLaVA's parameter count does Cobra need to reach comparable results?",
+   "query_type": "factual",
+   "gold_pages": [
+    12
+   ],
+   "evidence": [
+    {
+     "page": 12,
+     "quote": "43% of the parameters on six commonly used VLM (visionlanguage model) benchmarks."
+    }
+   ],
+   "answer": "About 43% of LLaVA's parameters, evaluated on six common VLM benchmarks.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA07",
+   "question": "Which model first paired a U-Net with Mamba for medical image segmentation, and what does each component contribute?",
+   "query_type": "factual",
+   "gold_pages": [
+    3,
+    14
+   ],
+   "evidence": [
+    {
+     "page": 3,
+     "quote": "medical image segmentation, U-Mamba [72] was the first to"
+    },
+    {
+     "page": 14,
+     "quote": "[72] is a general-purpose medical image segmentation architecture that integrates the merits of CNN for extracting"
+    }
+   ],
+   "answer": "U-Mamba, a hybrid CNN-SSM model in which the CNN extracts local features and the SSM captures global information.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Only page 3 says U-Mamba was the first; page 14 covers the second half of the question."
+  },
+  {
+   "id": "VM-FA08",
+   "question": "By what margin does DGMamba beat the previous best method on PACS?",
+   "query_type": "factual",
+   "gold_pages": [
+    8
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "DGMamba on the PACS dataset is 2.7% higher than the"
+    }
+   ],
+   "answer": "Its average generalization performance on PACS is 2.7% higher than the prior state of the art.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA09",
+   "question": "Which work is described as the first general Mamba-based framework for 3D medical image segmentation?",
+   "query_type": "factual",
+   "gold_pages": [
+    15
+   ],
+   "evidence": [
+    {
+     "page": 15,
+     "quote": "[111] is the first general 3D medical image segmentation"
+    }
+   ],
+   "answer": "SegMamba, which combines a U-shaped structure with Mamba to model global features at multiple scales.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA10",
+   "question": "Which visual Mamba model was the first to bring frequency-domain features into the architecture, and for what application?",
+   "query_type": "factual",
+   "gold_pages": [
+    15
+   ],
+   "evidence": [
+    {
+     "page": 15,
+     "quote": "work to introduce frequency features into visual Mamba."
+    }
+   ],
+   "answer": "T-Mamba, designed for tooth CBCT segmentation.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-FA11",
+   "question": "How much does Motion Mamba improve FID, and on which benchmarks?",
+   "query_type": "factual",
+   "gold_pages": [
+    12
+   ],
+   "evidence": [
+    {
+     "page": 12,
+     "quote": "Motion Mamba achieves up to 50% improvement in FID"
+    }
+   ],
+   "answer": "Motion Mamba improves FID by up to 50% on the HumanML3D and KIT-ML datasets.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-ME01",
+   "question": "How does Mamba's selection mechanism turn the time-invariant S4 model into an input-dependent one?",
+   "query_type": "methodology",
+   "gold_pages": [
+    4,
+    5
+   ],
+   "evidence": [
+    {
+     "page": 4,
+     "quote": "and ∆ in S4 are functions of the inputs, allowing the model"
+    },
+    {
+     "page": 5,
+     "quote": "model into a time-varying model, thus achieving selectivity. The size of ∆ has been changed from D to (B,L,D ),"
+    }
+   ],
+   "answer": "Mamba makes B, C and the step size Δ functions of the input via linear projections, so the model becomes time-varying and can decide per token what to store or ignore.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-ME02",
+   "question": "How does Mamba exploit GPU memory hierarchy to stay efficient despite being time-varying?",
+   "query_type": "methodology",
+   "gold_pages": [
+    5
+   ],
+   "evidence": [
+    {
+     "page": 5,
+     "quote": "frequent SRAM writes to the HBM by using kernel fusion. Specifically, Mamba performs discretization and recursive"
+    }
+   ],
+   "answer": "It uses a hardware-aware parallel scan with kernel fusion, doing discretization and recurrence in fast SRAM, writing only outputs to HBM, and recomputing intermediate states during backpropagation.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-ME03",
+   "question": "Explain how VMamba turns a 2D image into sequences for its selective scan.",
+   "query_type": "methodology",
+   "gold_pages": [
+    6,
+    7
+   ],
+   "evidence": [
+    {
+     "page": 6,
+     "quote": "four-way scanning strategy. Specifically, image blocks are"
+    },
+    {
+     "page": 7,
+     "quote": "columns, and then scanned in four different directions: from"
+    }
+   ],
+   "answer": "Its Cross Scan Module unfolds patches along rows and columns and scans them in four directions from the corners, then merges the sequences (SS2D) so each pixel gathers information from all directions.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 1 names the cross-scan strategy but does not explain it; excluded."
+  },
+  {
+   "id": "VM-ME04",
+   "question": "How does Vim adapt the Mamba block to handle images?",
+   "query_type": "methodology",
+   "gold_pages": [
+    6
+   ],
+   "evidence": [
+    {
+     "page": 6,
+     "quote": "Mamba block, Vim uses a bidirectional SSM block, where"
+    }
+   ],
+   "answer": "Vim splits the image into patches, linearly projects them with position embeddings and a class token, and processes the sequence with bidirectional (forward and backward) SSMs whose outputs are gated and summed.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-ME05",
+   "question": "How does the survey subdivide Mamba work on multi-modal learning?",
+   "query_type": "methodology",
+   "gold_pages": [
+    12
+   ],
+   "evidence": [
+    {
+     "page": 12,
+     "quote": "heterologous stream is mainly concerned with the Mamba"
+    }
+   ],
+   "answer": "Into a heterologous stream (images interacting with non-image modalities like text or audio) and a homologous stream (fusing different types of images).",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-ME06",
+   "question": "What scanning trick does EfficientVMamba use to make the model lightweight?",
+   "query_type": "methodology",
+   "gold_pages": [
+    7
+   ],
+   "evidence": [
+    {
+     "page": 7,
+     "quote": "the authors proposed Efficient 2D Scanning (ES2D) to reduce the complexity of scanning by skipping the sampling"
+    }
+   ],
+   "answer": "An atrous-style Efficient 2D Scanning that skip-samples patches to split global scanning into local and global sparse forms, plus convolutional branches with SE channel attention.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-ME07",
+   "question": "How did S4 make structured state space models computationally practical?",
+   "query_type": "methodology",
+   "gold_pages": [
+    3,
+    4
+   ],
+   "evidence": [
+    {
+     "page": 3,
+     "quote": "low-rank corrections to regulate some of the model’s parameters, enabling stable diagonalization and reducing the"
+    },
+    {
+     "page": 4,
+     "quote": "Plus Low-Rank (NPLR) approach to HiPPO matrix decomposition. This approach allows for stable diagonalization"
+    }
+   ],
+   "answer": "S4 decomposes the HiPPO matrix with a Normal Plus Low-Rank structure, enabling stable diagonalization and reducing computation to a Cauchy kernel.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-CO01",
+   "question": "What respective weaknesses of convolutional networks and Transformers motivated interest in state space models for vision?",
+   "query_type": "comparison",
+   "gold_pages": [
+    1
+   ],
+   "evidence": [
+    {
+     "page": 1,
+     "quote": "exciting performance. However, CNNs struggle to longrange dependencies, while Transformers bear the burden of"
+    }
+   ],
+   "answer": "CNNs struggle with long-range dependencies while Transformers suffer quadratic computational complexity, whereas SSMs offer long-range modelling with linear complexity.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-CO02",
+   "question": "In what ways does VMamba's design and performance differ from Vim's?",
+   "query_type": "comparison",
+   "gold_pages": [
+    7
+   ],
+   "evidence": [
+    {
+     "page": 7,
+     "quote": "VMamba also outperforms Vim on the three basic tasks of"
+    }
+   ],
+   "answer": "Unlike Vim, VMamba uses cross-scanning, a four-stage hierarchical structure and no position embedding, and it outperforms Vim on classification, detection and segmentation.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-CO03",
+   "question": "Why is it hard to combine Mamba with attention-based Transformers, according to the paper?",
+   "query_type": "comparison",
+   "gold_pages": [
+    12,
+    17
+   ],
+   "evidence": [
+    {
+     "page": 12,
+     "quote": "it is necessary to consider the essential differences between"
+    },
+    {
+     "page": 17,
+     "quote": "strictly sequential in their predictions and usually do not"
+    }
+   ],
+   "answer": "Mamba models tokens strictly sequentially and ignores tokens not yet scanned, while attention treats all tokens equally, so the two conflict (e.g., VSS plus cross-attention worked poorly in ReMamber).",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Page 12 only says differences must be considered; the mechanism is on page 17."
+  },
+  {
+   "id": "VM-CO04",
+   "question": "How does the point-ordering approach of the octree-based Point Mamba differ from PointMamba's?",
+   "query_type": "comparison",
+   "gold_pages": [
+    11
+   ],
+   "evidence": [
+    {
+     "page": 11,
+     "quote": "PointMamba, the ordering strategy in this paper is used"
+    }
+   ],
+   "answer": "PointMamba orders clustered point tokens along the x, y and z axes (tripling sequence length), whereas Point Mamba applies octree-based z-order sorting directly to the raw input points.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-CO05",
+   "question": "How do VM-UNet and Mamba-UNet differ in their encoder-decoder layout?",
+   "query_type": "comparison",
+   "gold_pages": [
+    14
+   ],
+   "evidence": [
+    {
+     "page": 14,
+     "quote": "of Mamba-UNet are mirrored, and the bottleneck consists"
+    }
+   ],
+   "answer": "Both are pure SSM models, but VM-UNet uses an asymmetric encoder-decoder while Mamba-UNet mirrors encoder and decoder with a bottleneck of two visual Mamba blocks.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-CO06",
+   "question": "For video, which scan order did VideoMamba find best, and how did it fare against Transformer video models?",
+   "query_type": "comparison",
+   "gold_pages": [
+    8
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "that the spatial-first-based bi-directional scanning is optimal"
+    }
+   ],
+   "answer": "Spatial-first bidirectional scanning beat temporal-first and spatiotemporal orders, and VideoMamba showed clear gains in speed and performance over Vim, VMamba, TimeSformer and ViViT.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-LI01",
+   "question": "What mismatch between how Mamba processes sequences and the nature of images does the paper highlight as an open problem?",
+   "query_type": "limitation",
+   "gold_pages": [
+    6,
+    17
+   ],
+   "evidence": [
+    {
+     "page": 6,
+     "quote": "Due to the non-causal nature of visual data, directly"
+    },
+    {
+     "page": 17,
+     "quote": "Mamba must obtain the state of the subsequent time point"
+    }
+   ],
+   "answer": "Mamba is causal, computing each state from previous ones, while images are non-causal with spatial structure, which restricts receptive fields and requires better scanning mechanisms.",
+   "difficulty": "medium",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "annotator_note": "Pages 1 and 11 mention related issues (partial evidence); excluded."
+  },
+  {
+   "id": "VM-LI02",
+   "question": "What inherent shortcoming of Mamba relative to Transformers motivates hybrid designs?",
+   "query_type": "limitation",
+   "gold_pages": [
+    17
+   ],
+   "evidence": [
+    {
+     "page": 17,
+     "quote": "some essential drawbacks, such as insufficient interactions"
+    }
+   ],
+   "answer": "Lacking an attention mechanism, Mamba has insufficient token-to-token interaction, limiting how comprehensively and finely it captures information.",
+   "difficulty": "easy",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  },
+  {
+   "id": "VM-LI03",
+   "question": "What issues does the survey raise about scaling Mamba to large models?",
+   "query_type": "limitation",
+   "gold_pages": [
+    8,
+    17
+   ],
+   "evidence": [
+    {
+     "page": 8,
+     "quote": "out that Mamba is unstable when scaled up to large networks."
+    },
+    {
+     "page": 17,
+     "quote": "scaling law. Currently, large-scale model with Mamba architecture is not yet appeared."
+    }
+   ],
+   "answer": "Mamba can become unstable when scaled to large networks (motivating SiMBA), and no large-scale Mamba foundation model exists yet even though following the scaling law is seen as essential.",
+   "difficulty": "hard",
+   "status": "draft",
+   "document": "arxiv_2405_04404_chunks_v1.json",
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+  }
+ ]
+}
