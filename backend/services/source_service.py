@@ -96,10 +96,11 @@ def get_arxiv_source_for_document(
     workspace_id: str,
     document_id: str,
 ) -> dict[str, Any] | None:
-    """Return the workspace arXiv source backed by a canonical document ID."""
+    """Return the workspace paper source (arXiv or OpenAlex) backed by a
+    canonical document ID."""
     for source in list_sources(workspace_id) or []:
         source_type = str(source.get("source_type") or "").strip().lower()
-        if source_type not in {"arxiv", "arxiv_paper"}:
+        if source_type not in {"arxiv", "arxiv_paper", "paper"}:
             continue
 
         metadata = source.get("metadata") or {}

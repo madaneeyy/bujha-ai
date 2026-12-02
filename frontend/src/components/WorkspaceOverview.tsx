@@ -98,6 +98,7 @@ export function WorkspaceOverview({
   const paperSources = normalizedSources.filter(
     (source) =>
       source.sourceType === "arxiv" ||
+      source.sourceType === "paper" ||
       source.sourceType === "paperswithcode",
   );
 
@@ -113,7 +114,11 @@ export function WorkspaceOverview({
 
   const arxivDocumentIds = new Set(
     normalizedSources
-      .filter((source) => source.sourceType === "arxiv")
+      .filter(
+        (source) =>
+          source.sourceType === "arxiv" ||
+          source.sourceType === "paper",
+      )
       .map((source) => {
         const value = source.metadata?.["document_id"];
         return typeof value === "string" ? value.trim() : "";

@@ -63,8 +63,11 @@ def create_chat_endpoint(request: CreateChatRequest) -> Dict[str, Any]:
                 document_id,
             )
             if arxiv_source:
+                paper_type = str(
+                    arxiv_source.get("source_type") or "arxiv"
+                ).strip().lower()
                 combined.append({
-                    "source_type": "arxiv",
+                    "source_type": "paper" if paper_type == "paper" else "arxiv",
                     "source_id": document_id,
                 })
             else:

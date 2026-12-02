@@ -195,6 +195,7 @@ def _find_shared_arxiv_document(arxiv_id: str) -> str | None:
 def _persist_document(
     document: dict[str, Any],
     raw_bytes: bytes,
+    content_type: str = "application/pdf",
 ) -> tuple[str, dict[str, Any]]:
     """
     Persist the extracted document exactly like the current upload pipeline.
@@ -216,7 +217,7 @@ def _persist_document(
         )
         chunks = chunker.chunk_documents([document])
         if not chunks:
-            raise ValueError("No usable chunks were created from the arXiv PDF.")
+            raise ValueError("No usable chunks were created from the document.")
 
         create_document_chunks(document_id=document_id, chunks=chunks)
         repaired = get_document(document_id)
@@ -232,7 +233,7 @@ def _persist_document(
     )
     chunks = chunker.chunk_documents([document])
     if not chunks:
-        raise ValueError("No usable chunks were created from the arXiv PDF.")
+        raise ValueError("No usable chunks were created from the document.")
 
     filename = str(document.get("filename") or f"{document_id}.pdf")
     storage_path = build_document_storage_path(document_id, filename)
@@ -240,14 +241,14 @@ def _persist_document(
     upload_document_file(
         storage_path=storage_path,
         file_bytes=raw_bytes,
-        content_type="application/pdf",
+        content_type=content_type,
     )
 
     create_document(
         document_id=document_id,
         filename=filename,
         storage_path=storage_path,
-        content_type="application/pdf",
+        content_type=content_type,
         pages=document.get("pages"),
         characters=document.get("characters"),
         size_bytes=len(raw_bytes),

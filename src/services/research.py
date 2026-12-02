@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import logging
+import re
 
 from src.collectors.arxiv import (
     research_paper_to_item,
@@ -10,6 +11,11 @@ from src.collectors.arxiv import (
 from src.collectors.github import (
     github_repository_to_item,
     search_github_repositories,
+)
+
+from src.collectors.openalex import (
+    search_openalex_arxiv,
+    search_openalex_works,
 )
 
 from src.collectors.huggingface import (
@@ -39,6 +45,7 @@ class ResearchService:
 
     VALID_SOURCES = {
         "arxiv",
+        "openalex",
         "github",
         "paperswithcode",
         "huggingface",
@@ -70,6 +77,9 @@ class ResearchService:
         huggingface_limit: int = 20,
         sort_by: str = "relevance",
         search_mode: str = "keyword",
+        openalex_limit: int = 20,
+        open_access_only: bool = False,
+        from_year: int | None = None,
     ) -> list[ResearchItem]:
         """
         Search across the selected research sources.
@@ -148,11 +158,35 @@ class ResearchService:
         # ---------------------------------------------------------
 
         def collect_arxiv() -> list[ResearchItem]:
-            papers = search_arxiv(
-                search_query=query,
-                max_results=arxiv_limit,
-            )
+            # OpenAlex first: the arXiv API (export.arxiv.org) blocks or
+            # rate-limits shared cloud IPs (HTTP 403/429). OpenAlex indexes
+            # arXiv and returns the same papers; the arXiv API remains a
+            # fallback if OpenAlex fails or its daily budget runs out.
+            try:
+                papers = search_openalex_arxiv(
+                    query=query,
+                    max_results=arxiv_limit,
+                )
+            except Exception as exc:
+                logger.warning(
+                    "OpenAlex arXiv search failed (%s: %s); "
+                    "falling back to the arXiv API",
+                    type(exc).__name__,
+                    exc,
+                )
+                papers = search_arxiv(
+                    search_query=query,
+                    max_results=arxiv_limit,
+                )
             return [research_paper_to_item(paper) for paper in papers]
+
+        def collect_openalex() -> list[ResearchItem]:
+            return search_openalex_works(
+                query=query,
+                max_results=openalex_limit,
+                open_access_only=open_access_only,
+                from_year=from_year,
+            )
 
         def collect_github() -> list[ResearchItem]:
             repositories = search_github_repositories(
@@ -180,6 +214,7 @@ class ResearchService:
 
         collectors = [
             ("arxiv", "ArXiv", collect_arxiv),
+            ("openalex", "OpenAlex", collect_openalex),
             ("github", "GitHub", collect_github),
             ("paperswithcode", "PapersWithCode", collect_paperswithcode),
             ("huggingface", "Hugging Face", collect_huggingface),
@@ -733,10 +768,32 @@ class ResearchService:
                     )
                 )
 
+            # Unversioned arXiv IDs: 2305.06983v2 == 2305.06983.
+            normalized_id = re.sub(
+                r"^(\d{4}\.\d{4,5})v\d+$",
+                r"\1",
+                normalized_id,
+            )
+
             keys.add(
                 f"research-id:"
                 f"{normalized_id}"
             )
+
+        # ---------------------------------------------------------
+        # Cross-provider identity: the same paper from arXiv and
+        # OpenAlex (or a journal version of an arXiv preprint).
+        # ---------------------------------------------------------
+
+        metadata = result.metadata or {}
+
+        arxiv_id = str(metadata.get("arxiv_id") or "").strip().lower()
+        if arxiv_id:
+            keys.add(f"research-id:{arxiv_id}")
+
+        doi = str(metadata.get("doi") or "").strip().lower()
+        if doi:
+            keys.add(f"doi:{doi.removeprefix('https://doi.org/')}")
 
         # ---------------------------------------------------------
         # URL

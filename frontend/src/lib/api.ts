@@ -407,6 +407,10 @@ export interface ResearchSearchPayload {
     | "keyword"
     | "semantic"
     | "hybrid";
+  /** Papers (OpenAlex): only papers with a free full text. */
+  openAccessOnly?: boolean;
+  /** Papers (OpenAlex): only papers published in or after this year. */
+  fromYear?: number | null;
 }
 
 export interface CreateWorkspaceSourcePayload {
@@ -442,6 +446,10 @@ export async function searchResearch(
             payload.sortBy,
           search_mode:
             payload.searchMode,
+          open_access_only:
+            payload.openAccessOnly ?? false,
+          from_year:
+            payload.fromYear ?? null,
         }),
       },
     );

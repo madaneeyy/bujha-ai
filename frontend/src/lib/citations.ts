@@ -6,6 +6,10 @@ export interface ArxivCitation {
   year: string;
   arxivId: string;
   url: string;
+  /** Journal/conference for published papers (absent for arXiv preprints). */
+  venue?: string;
+  /** DOI without the https://doi.org/ prefix. */
+  doi?: string;
 }
 
 function cleanAuthors(value: unknown): string[] {
@@ -28,6 +32,31 @@ function getYear(value: string | null | undefined): string {
 
 export function citationFromResearchItem(result: ResearchItem): ArxivCitation {
   const metadata = result.metadata ?? {};
+
+  if (result.source.toLowerCase() === "openalex") {
+    const doi =
+      typeof metadata.doi === "string"
+        ? metadata.doi.replace(/^https?:\/\/doi\.org\//i, "").trim()
+        : "";
+    const venue =
+      typeof metadata.venue === "string" ? metadata.venue.trim() : "";
+    const year =
+      typeof metadata.year === "number"
+        ? String(metadata.year)
+        : getYear(result.published);
+
+    return {
+      title: result.title.trim(),
+      authors: cleanAuthors(result.authors),
+      year,
+      arxivId:
+        typeof metadata.arxiv_id === "string" ? metadata.arxiv_id : "",
+      url: doi ? `https://doi.org/${doi}` : result.url.trim(),
+      venue: venue || undefined,
+      doi: doi || undefined,
+    };
+  }
+
   const rawId =
     typeof metadata.arxiv_id === "string"
       ? metadata.arxiv_id
@@ -109,13 +138,26 @@ export function formatApaCitation(citation: ArxivCitation): string {
     ? citation.authors.map(formatApaAuthor).join(", ")
     : "Unknown author";
 
-  return `${authors} (${citation.year}). ${citation.title}. arXiv. ${citation.url}`;
+  const venue = citation.venue || "arXiv";
+  return `${authors} (${citation.year}). ${citation.title}. ${venue}. ${citation.url}`;
 }
 
 export function formatBibtexCitation(citation: ArxivCitation): string {
   const authors = citation.authors.length
     ? citation.authors.join(" and ")
     : "Unknown author";
+
+  if (citation.venue || citation.doi) {
+    const fields = [
+      `  title = {${escapeBibtex(citation.title)}}`,
+      `  author = {${escapeBibtex(authors)}}`,
+      `  year = {${citation.year}}`,
+      citation.venue ? `  journal = {${escapeBibtex(citation.venue)}}` : null,
+      citation.doi ? `  doi = {${escapeBibtex(citation.doi)}}` : null,
+      `  url = {${citation.url}}`,
+    ].filter(Boolean);
+    return `@article{${citationKey(citation)},\n${fields.join(",\n")}\n}`;
+  }
 
   return `@article{${citationKey(citation)},\n  title = {${escapeBibtex(citation.title)}},\n  author = {${escapeBibtex(authors)}},\n  year = {${citation.year}},\n  journal = {arXiv},\n  eprint = {${escapeBibtex(citation.arxivId)}},\n  url = {${citation.url}}\n}`;
 }

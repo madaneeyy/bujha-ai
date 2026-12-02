@@ -91,6 +91,13 @@ const SUGGESTIONS = [
 
 const DRAFT_CHAT_PREFIX = "__draft_chat__";
 
+/** arXiv papers and papers from any publisher (OpenAlex) are both
+ *  document-backed paper sources. */
+function isPaperType(type: string): boolean {
+  const normalized = type.toLowerCase();
+  return normalized === "arxiv" || normalized === "paper";
+}
+
 export function ChatPage({
   workspace,
   initialDocumentIds = [],
@@ -171,13 +178,13 @@ export function ChatPage({
       // Keep the freshly loaded list: React state updates are not visible
       // to prepareDraftChat/loadChat until the next render.
       const loadedArxivSources = workspaceSources.filter((source) =>
-        source.source_type.toLowerCase() === "arxiv",
+        isPaperType(source.source_type),
       );
       setArxivSources(loadedArxivSources);
 
       const arxivDocumentIds = new Set(
         workspaceSources
-          .filter((source) => source.source_type.toLowerCase() === "arxiv")
+          .filter((source) => isPaperType(source.source_type))
           .map((source) => {
             const metadata = source.metadata ?? {};
             const documentId = metadata["document_id"];
@@ -295,7 +302,7 @@ export function ChatPage({
       );
 
       const loadedArxivSources = loadedSources.filter(
-        (source) => source.source_type.toLowerCase() === "arxiv",
+        (source) => isPaperType(source.source_type),
       );
 
       const arxivDocumentIds = new Set(
@@ -308,7 +315,7 @@ export function ChatPage({
         .filter((source) => {
           const type = source.source_type.toLowerCase();
           return (
-            (type === "arxiv" || type === "document") &&
+            (type === "arxiv" || type === "paper" || type === "document") &&
             arxivDocumentIds.has(String(source.source_id).trim())
           );
         })
@@ -326,7 +333,7 @@ export function ChatPage({
           loadedSources
             .filter((source) => {
               const type = source.source_type.toLowerCase();
-              return type === "document" || type === "arxiv";
+              return type === "document" || type === "arxiv" || type === "paper";
             })
             .map((source) => String(source.source_id)),
         ),
@@ -668,11 +675,14 @@ export function ChatPage({
     ).trim();
 
     if (!documentId) {
-      setError("This arXiv paper is missing its document reference.");
+      setError("This paper is missing its document reference.");
       return;
     }
 
     const sourceId = documentId;
+    // Papers from OpenAlex are attached to chats as "paper", arXiv as "arxiv".
+    const chatSourceType =
+      source.source_type.toLowerCase() === "paper" ? "paper" : "arxiv";
     const wasSelected = selectedArxivSourceIds.has(sourceId);
     setError(null);
 
@@ -708,10 +718,10 @@ export function ChatPage({
 
     try {
       if (wasSelected) {
-        await removeChatSource(activeChatId, "arxiv", sourceId);
+        await removeChatSource(activeChatId, chatSourceType, sourceId);
       } else {
         await addChatSource(activeChatId, {
-          source_type: "arxiv",
+          source_type: chatSourceType,
           source_id: sourceId,
         });
       }

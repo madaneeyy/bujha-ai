@@ -26,7 +26,7 @@ class ResearchSearchRequest(BaseModel):
         default=None,
         description=(
             "Sources to search. "
-            "Valid values: arxiv, github, "
+            "Valid values: arxiv, openalex, github, "
             "paperswithcode, huggingface."
         ),
     )
@@ -68,6 +68,24 @@ class ResearchSearchRequest(BaseModel):
         default=20,
         ge=1,
         le=50,
+    )
+
+    openalex_limit: int = Field(
+        default=20,
+        ge=1,
+        le=50,
+    )
+
+    open_access_only: bool = Field(
+        default=False,
+        description="OpenAlex: only papers with a free full text.",
+    )
+
+    from_year: int | None = Field(
+        default=None,
+        ge=1800,
+        le=2100,
+        description="OpenAlex: only papers published in or after this year.",
     )
 
 
@@ -162,6 +180,9 @@ def search_research(
             huggingface_limit=request.huggingface_limit,
             sort_by=request.sort_by,
             search_mode=request.search_mode,
+            openalex_limit=request.openalex_limit,
+            open_access_only=request.open_access_only,
+            from_year=request.from_year,
         )
 
     except ValueError as exc:

@@ -32,6 +32,7 @@ interface DiscoverResearchProps {
 }
 
 const SOURCES = [
+  { id: "openalex", label: "All papers (OpenAlex)" },
   { id: "arxiv", label: "arXiv" },
   { id: "github", label: "GitHub" },
   {
@@ -43,6 +44,12 @@ const SOURCES = [
     label: "Hugging Face",
   },
 ] as const;
+
+// "Published since" choices for the paper filter (current year back).
+const YEAR_OPTIONS = (() => {
+  const now = new Date().getFullYear();
+  return [now, now - 1, now - 2, now - 3, now - 5, now - 10, now - 20];
+})();
 
 type SearchMode =
   | "keyword"
@@ -110,6 +117,13 @@ export function DiscoverResearch({
 
   const [sortBy, setSortBy] =
     useState<SortMode>("relevance");
+
+  // Filters for "All papers" (OpenAlex).
+  const [openAccessOnly, setOpenAccessOnly] =
+    useState(false);
+
+  const [fromYear, setFromYear] =
+    useState<number | null>(null);
 
   const [results, setResults] =
     useState<ResearchItem[]>([]);
@@ -186,10 +200,26 @@ export function DiscoverResearch({
             .filter(
               (source) => source.url,
             )
-            .map(
-              (source) =>
-                `${source.source_type.toLowerCase()}|${source.url?.trim()}`,
-            ),
+            .flatMap((source) => {
+              const type =
+                source.source_type.toLowerCase();
+              const url = source.url?.trim();
+              const keys = [`${type}|${url}`];
+              // Papers found under "All papers" are stored as "paper"
+              // (or as "arxiv" when they have an arXiv version).
+              if (type === "paper") {
+                keys.push(`openalex|${url}`);
+              }
+              const metadata = source.metadata ?? {};
+              const doi =
+                typeof metadata.doi === "string"
+                  ? metadata.doi.trim()
+                  : "";
+              if (doi) {
+                keys.push(`openalex|${doi}`);
+              }
+              return keys;
+            }),
         ),
       );
     } catch {
@@ -234,6 +264,8 @@ export function DiscoverResearch({
           sources: selectedSources,
           sortBy,
           searchMode,
+          openAccessOnly,
+          fromYear,
         });
 
       void tryRecordWorkspaceActivity(workspace.id, {
@@ -317,6 +349,7 @@ export function DiscoverResearch({
       const normalizedSourceType = result.source.trim().toLowerCase();
       const activityConfig =
         normalizedSourceType === "arxiv" ||
+        normalizedSourceType === "openalex" ||
         normalizedSourceType === "paperswithcode"
           ? {
               activity_type: "paper_added" as const,
@@ -388,6 +421,7 @@ export function DiscoverResearch({
         string,
         number
       > = {
+        openalex: 0,
         arxiv: 0,
         github: 0,
         paperswithcode: 0,
@@ -692,6 +726,67 @@ export function DiscoverResearch({
                           )}
                         </button>
                       ),
+                    )}
+
+                    {selectedSources.includes(
+                      "openalex",
+                    ) && (
+                      <div className="mt-2 border-t border-[var(--line-soft)] px-2.5 pt-3 pb-1">
+                        <p className="mb-2 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
+                          Paper filters
+                        </p>
+
+                        <label className="flex cursor-pointer items-center justify-between gap-3 py-1.5 text-xs text-[var(--ink-soft)]">
+                          <span>
+                            Open access only
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={
+                              openAccessOnly
+                            }
+                            onChange={(event) =>
+                              setOpenAccessOnly(
+                                event.target.checked,
+                              )
+                            }
+                            className="h-3.5 w-3.5 accent-[var(--cyan)]"
+                          />
+                        </label>
+
+                        <label className="flex items-center justify-between gap-3 py-1.5 text-xs text-[var(--ink-soft)]">
+                          <span>Published since</span>
+                          <select
+                            value={
+                              fromYear ?? ""
+                            }
+                            onChange={(event) =>
+                              setFromYear(
+                                event.target.value
+                                  ? Number(
+                                      event.target.value,
+                                    )
+                                  : null,
+                              )
+                            }
+                            className="rounded-md border border-[var(--line)] bg-[var(--paper)] px-2 py-1 text-xs text-[var(--ink)]"
+                          >
+                            <option value="">
+                              Any year
+                            </option>
+                            {YEAR_OPTIONS.map(
+                              (year) => (
+                                <option
+                                  key={year}
+                                  value={year}
+                                >
+                                  {year}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                        </label>
+                      </div>
                     )}
                   </div>
                 )}
@@ -1069,7 +1164,8 @@ function ResearchResultCard({
     useState(false);
 
   const isArxiv =
-    source === "arxiv";
+    source === "arxiv" ||
+    source === "openalex";
 
   const citation = isArxiv
     ? citationFromResearchItem(result)
@@ -1298,6 +1394,45 @@ function ProviderMetadata({
         {parts.join("  ·  ")}
       </p>
     ) : null;
+  }
+
+  if (source === "openalex") {
+    const metadata = result.metadata ?? {};
+    const venue =
+      typeof metadata.venue === "string" ? metadata.venue : null;
+    const year =
+      typeof metadata.year === "number" ? String(metadata.year) : null;
+    const citations =
+      typeof metadata.cited_by_count === "number"
+        ? `${formatNumber(metadata.cited_by_count)} citations`
+        : null;
+    const openAccess = metadata.is_open_access === true;
+    const parts = [venue, year, citations].filter(Boolean);
+
+    return (
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {parts.length > 0 && (
+          <p className="text-[10px] font-medium text-[var(--ink-soft)]">
+            {parts.join("  ·  ")}
+          </p>
+        )}
+        <span
+          className={[
+            "rounded-md px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em]",
+            openAccess
+              ? "bg-[var(--cyan-dim)] text-[var(--cyan)]"
+              : "bg-[var(--paper-dim)] text-[var(--muted)]",
+          ].join(" ")}
+          title={
+            openAccess
+              ? "A free full text is available; it will be indexed when added."
+              : "No free full text; adding it indexes the title and abstract."
+          }
+        >
+          {openAccess ? "Open access" : "Abstract only"}
+        </span>
+      </div>
+    );
   }
 
   if (
@@ -1546,7 +1681,7 @@ function ResearchIcon({
     );
   }
 
-  if (source === "arxiv") {
+  if (source === "arxiv" || source === "openalex") {
     return (
       <div
         className={`${base} bg-[var(--cyan-dim)] text-[var(--cyan)]`}
@@ -1611,6 +1746,9 @@ function prettySource(
   switch (source) {
     case "arxiv":
       return "arXiv";
+
+    case "openalex":
+      return "Paper";
 
     case "github":
       return "GitHub";

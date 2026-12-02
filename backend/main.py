@@ -128,6 +128,31 @@ def get_hybrid_retriever():
     return _hybrid_retriever
 
 
+def _container_memory_limit_mb() -> Optional[int]:
+    """Memory limit of this container in MB (Linux cgroups), or None when
+    there is no limit or it cannot be read (e.g. Windows/macOS dev)."""
+    for path in (
+        "/sys/fs/cgroup/memory.max",                    # cgroup v2
+        "/sys/fs/cgroup/memory/memory.limit_in_bytes",  # cgroup v1
+    ):
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                value = handle.read().strip()
+        except OSError:
+            continue
+        if not value or value == "max":
+            return None
+        try:
+            limit = int(value)
+        except ValueError:
+            return None
+        # cgroup v1 reports a huge number when unlimited.
+        if limit >= 1 << 60:
+            return None
+        return limit // (1024 * 1024)
+    return None
+
+
 def get_document_retriever():
     global _document_retriever
     if _document_retriever is None:
@@ -139,6 +164,20 @@ def get_document_retriever():
             os.getenv("RERANKER_ENABLED", "false").strip().lower()
             in {"1", "true", "yes", "on"}
         )
+
+        # Safety net: even when enabled, skip the reranker on small
+        # containers. Loading it on Render's 512 MB instance pushed the
+        # process over the limit and caused out-of-memory restarts.
+        if reranker_enabled:
+            memory_limit_mb = _container_memory_limit_mb()
+            min_memory_mb = int(os.getenv("RERANKER_MIN_MEMORY_MB", "1024"))
+            if memory_limit_mb is not None and memory_limit_mb < min_memory_mb:
+                print(
+                    "Reranker disabled: container memory limit is "
+                    f"{memory_limit_mb} MB (< {min_memory_mb} MB). Set "
+                    "RERANKER_MIN_MEMORY_MB to override."
+                )
+                reranker_enabled = False
 
         _document_retriever = DocumentRetriever(
             overview_top_k=7,
@@ -570,6 +609,8 @@ def format_retrieved_context(
             key = ("github_repository", str(chunk.get("repository") or chunk.get("github_url") or "GitHub repository").strip())
         elif st in {"arxiv", "arxiv_paper"}:
             key = ("arxiv", str(chunk.get("arxiv_id") or chunk.get("document_id") or chunk.get("filename") or "arXiv paper").strip())
+        elif st == "paper":
+            key = ("paper", str(chunk.get("document_id") or chunk.get("filename") or "Research paper").strip())
         elif st in {"upload", "uploaded_document", "document"}:
             key = ("uploaded_document", str(chunk.get("document_id") or chunk.get("filename") or chunk.get("path") or "Uploaded document").strip())
         else:
@@ -585,6 +626,13 @@ def format_retrieved_context(
         elif kind == "arxiv":
             source_kind = "arXiv paper"
             source_name = str(first.get("arxiv_title") or first.get("filename") or first.get("path") or name).strip()
+        elif kind == "paper":
+            source_kind = (
+                "Research paper"
+                if first.get("paper_full_text", True)
+                else "Research paper (abstract only; full text not openly available)"
+            )
+            source_name = str(first.get("paper_title") or first.get("filename") or first.get("path") or name).strip()
         elif kind == "uploaded_document":
             source_kind = "Uploaded document"
             source_name = str(first.get("filename") or first.get("path") or name).strip()
@@ -1180,7 +1228,7 @@ def get_persistent_document_chunks(
     if workspace_id:
         try:
             for source in list_sources(str(workspace_id)) or []:
-                if _normalize_source_type(source.get("source_type")) not in {"arxiv", "arxiv_paper"}:
+                if _normalize_source_type(source.get("source_type")) not in {"arxiv", "arxiv_paper", "paper"}:
                     continue
                 metadata = source.get("metadata") or {}
                 if not isinstance(metadata, dict):
@@ -1196,7 +1244,25 @@ def get_persistent_document_chunks(
         persistent_chunks = get_document_chunks(document_id)
         arxiv_source = arxiv_by_document_id.get(document_id)
 
-        if arxiv_source:
+        if arxiv_source and _normalize_source_type(arxiv_source.get("source_type")) == "paper":
+            # Research paper from OpenAlex (any publisher).
+            metadata = arxiv_source.get("metadata") or {}
+            if not isinstance(metadata, dict):
+                metadata = {}
+
+            for chunk in persistent_chunks:
+                chunks.append({
+                    **chunk,
+                    "source": "paper",
+                    "source_type": "paper",
+                    "filename": arxiv_source.get("title") or chunk.get("filename") or document_id,
+                    "path": metadata.get("canonical_url") or arxiv_source.get("url") or f"paper:{document_id}",
+                    "paper_title": arxiv_source.get("title"),
+                    "paper_url": metadata.get("canonical_url") or arxiv_source.get("url"),
+                    "paper_venue": metadata.get("venue"),
+                    "paper_full_text": bool(metadata.get("full_text", True)),
+                })
+        elif arxiv_source:
             metadata = arxiv_source.get("metadata") or {}
             if not isinstance(metadata, dict):
                 metadata = {}
@@ -1428,7 +1494,7 @@ def get_unavailable_chat_document_ids(
         chat_sources = []
 
     for source in chat_sources:
-        if str(source.get("source_type") or "").lower() not in {"document", "arxiv", "arxiv_paper"}:
+        if str(source.get("source_type") or "").lower() not in {"document", "arxiv", "arxiv_paper", "paper"}:
             continue
 
         source_id = source.get("source_id")
@@ -1985,7 +2051,7 @@ def _resolve_chat_selected_sources(
         if not source_id:
             continue
 
-        if source_type in {"document", "arxiv", "arxiv_paper"}:
+        if source_type in {"document", "arxiv", "arxiv_paper", "paper"}:
             if source_id not in document_ids:
                 document_ids.append(source_id)
             continue

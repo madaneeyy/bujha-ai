@@ -42,6 +42,13 @@ interface SourcesPageProps {
   onAskAI?: (documentIds: string[]) => void;
 }
 
+/** arXiv papers and papers from any publisher (OpenAlex) are both
+ *  document-backed paper sources. */
+function isPaperType(type: string): boolean {
+  const normalized = type.toLowerCase();
+  return normalized === "arxiv" || normalized === "paper";
+}
+
 export function SourcesPage({
   workspace,
   onAskAI,
@@ -176,7 +183,7 @@ export function SourcesPage({
       sources
         .filter(
           (source) =>
-            source.source_type.toLowerCase() === "arxiv",
+            isPaperType(source.source_type),
         )
         .map((source) => getLinkedDocumentId(source))
         .filter((documentId): documentId is string => Boolean(documentId)),
@@ -242,7 +249,7 @@ export function SourcesPage({
           item.kind === "document") ||
         (activeFilter === "papers" &&
           item.kind === "source" &&
-          (item.source.source_type.toLowerCase() === "arxiv" ||
+          (isPaperType(item.source.source_type) ||
             item.source.source_type.toLowerCase() === "paperswithcode")) ||
         (activeFilter ===
           "repositories" &&
@@ -497,7 +504,7 @@ export function SourcesPage({
       .filter(
         (item) =>
           selectedSourceIds.has(item.id) &&
-          item.source_type.toLowerCase() === "arxiv",
+          isPaperType(item.source_type),
       )
       .map((item) => getLinkedDocumentId(item))
       .filter((documentId): documentId is string => Boolean(documentId));
@@ -535,7 +542,7 @@ export function SourcesPage({
         sources
           .filter(
             (source) =>
-              source.source_type.toLowerCase() === "arxiv",
+              isPaperType(source.source_type),
           )
           .map((source) => getLinkedDocumentId(source))
           .filter((documentId): documentId is string => Boolean(documentId)),
@@ -558,7 +565,7 @@ export function SourcesPage({
   const paperCount =
     sources.filter((source) => {
       const type = source.source_type.toLowerCase();
-      return type === "arxiv" || type === "paperswithcode";
+      return type === "arxiv" || type === "paper" || type === "paperswithcode";
     }).length;
 
   const repositoryCount =
@@ -838,7 +845,7 @@ export function SourcesPage({
                       source={item.source}
                       selected={
                         (
-                          item.source.source_type.toLowerCase() === "arxiv" ||
+                          isPaperType(item.source.source_type) ||
                           item.source.source_type.toLowerCase() === "github" ||
                           item.source.source_type.toLowerCase() === "github_repository"
                         ) &&
@@ -846,7 +853,7 @@ export function SourcesPage({
                       }
                       onToggleSelection={
                         (
-                          item.source.source_type.toLowerCase() === "arxiv" ||
+                          isPaperType(item.source.source_type) ||
                           item.source.source_type.toLowerCase() === "github" ||
                           item.source.source_type.toLowerCase() === "github_repository"
                         )
@@ -1283,7 +1290,7 @@ function SourceIcon({
     );
   }
 
-  if (type === "arxiv") {
+  if (type === "arxiv" || type === "paper") {
     return (
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--cyan-dim)] text-[var(--cyan)]">
         <BookOpen size={18} />
@@ -1706,6 +1713,7 @@ function sourceTypeLabel(
 ) {
   switch (sourceType) {
     case "arxiv":
+    case "paper":
       return "Paper";
     case "github":
       return "Repository";

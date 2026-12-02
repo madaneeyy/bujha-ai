@@ -13,6 +13,7 @@ from backend.services.source_service import (
     list_sources,
 )
 from backend.services.arxiv_ingestion_service import ingest_arxiv_source
+from backend.services.paper_ingestion_service import ingest_paper_source
 from backend.services.workspace_document_service import delete_workspace_document
 
 
@@ -63,6 +64,14 @@ def create_source_endpoint(
     try:
         if source_type in {"arxiv", "arxiv_paper"}:
             return ingest_arxiv_source(
+                workspace_id=workspace_id,
+                title=source.title,
+                url=source.url,
+                metadata=source.metadata,
+            )
+
+        if source_type in {"openalex", "paper"}:
+            return ingest_paper_source(
                 workspace_id=workspace_id,
                 title=source.title,
                 url=source.url,
@@ -167,10 +176,10 @@ def delete_workspace_source_endpoint(
             detail="Source not found in this workspace.",
         )
 
-    # ArXiv sources are backed by a workspace_documents association. Remove
-    # that association too; delete_workspace_document preserves the underlying
-    # document/chunks if another workspace still uses them.
-    if source_type in {"arxiv", "arxiv_paper"} and document_id:
+    # Paper sources (arXiv and OpenAlex) are backed by a workspace_documents
+    # association. Remove that association too; delete_workspace_document
+    # preserves the underlying document/chunks if another workspace uses them.
+    if source_type in {"arxiv", "arxiv_paper", "paper"} and document_id:
         try:
             delete_workspace_document(
                 document_id=document_id,
@@ -181,7 +190,7 @@ def delete_workspace_source_endpoint(
                 status_code=502,
                 detail={
                     "message": (
-                        "The arXiv source was removed, but its document "
+                        "The paper source was removed, but its document "
                         "association could not be cleaned up."
                     ),
                     "error": str(exc),
