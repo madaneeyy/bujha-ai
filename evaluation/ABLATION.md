@@ -147,3 +147,81 @@ page-level gold labels. Differences whose 95% CI includes 0 are reported as
 * Page-level gold labels: a chunk counts as relevant if its page is a gold page.
 * The query classifier and some retriever heuristics were developed on this same benchmark, so absolute scores are likely optimistic; compare configurations relative to each other.
 * 32 questions over a single document: differences whose CI includes 0 are not reliable.
+
+---
+
+# Follow-up experiments (2026-12-02)
+
+Runs `20261202T074614Z` (reranker variants) and `20261202T080211Z` (fusion
+weights); same dataset, corpus, classifier and seed as above. The reference
+row ("Full pipeline") reproduces the first run exactly (MRR 0.7248,
+Recall@5 0.5714), confirming the pipeline is deterministic.
+
+## A. int8-quantized reranker
+
+Motivation: the reranker is the largest contributor, but the deployed 512 MB
+host runs without it. The int8 ONNX export of the same cross-encoder was
+compared with the fp32 model.
+
+Standalone (32 passages per question, 1 CPU thread, development laptop):
+memory added 60 MB vs 109 MB; 2.61 s vs 4.62 s per question; per-question
+Spearman rank correlation with fp32 scores 0.991–0.996; same top-1 passage
+in 4/4 sampled questions.
+
+| Configuration | Recall@5 | Recall@10 | MRR | nDCG@10 |
+|---|---:|---:|---:|---:|
+| Full pipeline (fp32 reranker) | 0.5714 | 0.7417 | 0.7248 | 0.6406 |
+| Full pipeline, int8 reranker | 0.5922 | 0.7208 | 0.7300 | 0.6365 |
+| Full pipeline, int8 reranker, 16 reranked candidates | 0.5505 | 0.6438 | 0.7172 | 0.6060 |
+
+* int8 vs fp32: ΔMRR +0.0053 [+0.0000, +0.0135], ΔRecall@5 +0.0208
+  [+0.0000, +0.0521], ΔnDCG@10 -0.0041 [-0.0152, +0.0040] — no reliable
+  difference. **Adopted** as the production reranker model.
+* Reranking only 16 candidates: ΔnDCG@10 -0.0345 [-0.0747, -0.0002]
+  (significant), Recall@10 0.6438 vs 0.7417. **Rejected**; 32 kept.
+
+## C. Why do FACT04, FACT05, METH06, RES04 fail? (stage trace, full pipeline)
+
+Rank of the best chunk from a gold page after each stage:
+
+| Question | BM25 | TF-IDF | Dense | Fusion | Query filter | Reranker | Final top-10 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| FACT04 "What evaluation metrics were used?" | 16 | 3 | 3 | 12 | 13 | 12 | not found |
+| FACT05 "What corruptions were used for robustness testing?" | 33 | 19 | 19 | 25 | 18 | 24 | not found |
+| METH06 "How was robustness evaluated?" | 11 | 5 | 35 | 7 | 5 | 30 | not found |
+| RES04 "How did Vision Mamba perform across the three datasets?" | 27 | 31 | 2 | 10 | 10 | 11 | not found |
+
+* FACT04 and RES04: one or two retrieval channels rank the gold passage in
+  the top 3, but the hand-tuned fusion weights (e.g. BM25 0.48 / dense 0.15
+  for factual questions) push it out.
+* METH06: survives fusion and filtering (rank 5), then the reranker demotes
+  it to rank 30 in favour of a literature-review section on robustness.
+* FACT05: no channel ranks it in the top 18 — a vocabulary mismatch that
+  fusion cannot fix.
+
+### Experiment: equal-weight RRF instead of hand-tuned weights
+
+BM25, TF-IDF and dense share the retrieval weight equally (standard RRF,
+k = 60); only the metadata weight stays per query type.
+
+| Configuration | Recall@5 | Recall@10 | MRR | nDCG@10 |
+|---|---:|---:|---:|---:|
+| Full pipeline (tuned weights) | 0.5714 | 0.7417 | 0.7248 | 0.6406 |
+| Full pipeline, equal-weight RRF | 0.6026 | 0.7375 | 0.7281 | 0.6434 |
+| Without reranker, tuned weights (deployed setup) | 0.5286 | 0.7573 | 0.5654 | 0.5680 |
+| Without reranker, equal-weight RRF | 0.6130 | 0.7635 | 0.5925 | 0.5874 |
+
+* With the reranker: ΔMRR +0.0033 [+0.0000, +0.0085], ΔRecall@5 +0.0312
+  [+0.0000, +0.0625], ΔnDCG@10 +0.0029 [-0.0062, +0.0124] — no reliable
+  difference. Per question: 6 improvements, 1 regression (OV05 Recall@10
+  1.000 → 0.667).
+* Without the reranker: Recall@5 +0.0844, MRR +0.0271, nDCG@10 +0.0194 vs
+  the tuned weights; per question 15 improvements, 2 regressions (FACT03
+  Recall@10 1.000 → 0.667, METH01 Recall@5 1.000 → 0.667). Most gains are on
+  overview questions, the weakest type.
+* **Negative result:** the targeted failures are *not* fixed — FACT04,
+  FACT05, METH06 and RES04 still have no relevant chunk in the top 10.
+* **Adopted** as the production default (`RETRIEVAL_FUSION_MODE=equal`):
+  equal or better on every aggregate metric, fewer hand-tuned parameters,
+  and the clearest gain in the configuration that is actually deployed.
+  Reversible with `RETRIEVAL_FUSION_MODE=tuned`.

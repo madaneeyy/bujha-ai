@@ -158,8 +158,8 @@ def get_document_retriever():
     if _document_retriever is None:
         from src.services.document_rag.document_retriever import DocumentRetriever
 
-        # Off unless explicitly enabled: the cross-encoder adds ~100 MB,
-        # which is too close to the limit on 512 MB hosts such as Render.
+        # Off unless explicitly enabled: the cross-encoder adds memory (~60 MB
+        # int8) and latency, which matter on 512 MB / 0.1 CPU hosts (Render).
         reranker_enabled = (
             os.getenv("RERANKER_ENABLED", "false").strip().lower()
             in {"1", "true", "yes", "on"}
@@ -179,13 +179,30 @@ def get_document_retriever():
                 )
                 reranker_enabled = False
 
+        # int8-quantized cross-encoder by default: on the benchmark it shows no
+        # reliable difference from the fp32 model (MRR 0.7300 vs 0.7248, all
+        # 95% CIs include 0) at ~60 MB instead of ~109 MB and ~1.8x faster.
+        # See evaluation/ABLATION.md.
+        reranker_model = os.getenv(
+            "RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2-int8"
+        ).strip()
+
+        # Equal-weight RRF across BM25 / TF-IDF / dense instead of hand-tuned
+        # per-query-type weights: on the benchmark it is better or equal on
+        # every aggregate metric (e.g. Recall@5 0.6130 vs 0.5286 without the
+        # reranker) with fewer tuned parameters. "tuned" restores the old
+        # weights. See evaluation/ABLATION.md.
+        fusion_mode = os.getenv("RETRIEVAL_FUSION_MODE", "equal").strip().lower()
+
         _document_retriever = DocumentRetriever(
             overview_top_k=7,
             focused_top_k=6,
             candidate_multiplier=5,
             mmr_lambda=0.72,
             reranker_enabled=reranker_enabled,
+            reranker_model_name=reranker_model,
             profiling_enabled=True,
+            fusion_mode=fusion_mode,
         )
 
     return _document_retriever

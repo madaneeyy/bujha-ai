@@ -113,6 +113,7 @@ class DocumentRetriever:
         min_neighbor_relevance: float = 0.18,
         expand_factual_queries: bool = False,
         profiling_enabled: bool = False,
+        fusion_mode: str = "tuned",
     ) -> None:
         self.overview_top_k = max(1, int(overview_top_k))
         self.focused_top_k = max(1, int(focused_top_k))
@@ -183,6 +184,9 @@ class DocumentRetriever:
         )
         self.expand_factual_queries = bool(expand_factual_queries)
         self.profiling_enabled = bool(profiling_enabled)
+        if fusion_mode not in {"tuned", "equal"}:
+            raise ValueError(f"Unsupported fusion_mode: {fusion_mode}")
+        self.fusion_mode = fusion_mode
         self.last_profile: Dict[str, float] = {}
 
     # ------------------------------------------------------------------
@@ -956,13 +960,26 @@ class DocumentRetriever:
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _fusion_weights(query_type: str) -> Dict[str, float]:
-        """Per-query-type weights of the weighted reciprocal-rank fusion."""
+    def _tuned_fusion_weights(query_type: str) -> Dict[str, float]:
+        """Hand-tuned per-query-type weights of the weighted RRF."""
         if query_type=="factual": return {"bm25":.48,"tfidf":.27,"dense":.15,"metadata":.10}
         if query_type=="overview": return {"bm25":.24,"tfidf":.16,"dense":.30,"metadata":.30}
         if query_type=="comparison": return {"bm25":.30,"tfidf":.16,"dense":.24,"metadata":.30}
         if query_type=="methodology": return {"bm25":.34,"tfidf":.20,"dense":.21,"metadata":.25}
         return {"bm25":.30,"tfidf":.20,"dense":.35,"metadata":.15}
+
+    def _fusion_weights(self, query_type: str) -> Dict[str, float]:
+        """Fusion weights for ``self.fusion_mode``.
+
+        * "tuned": hand-tuned weights per query type (production default).
+        * "equal": standard RRF - BM25, TF-IDF and dense share the retrieval
+          weight equally; only the metadata weight stays per query type.
+        """
+        w = self._tuned_fusion_weights(query_type)
+        if getattr(self, "fusion_mode", "tuned") == "equal":
+            share = (w["bm25"] + w["tfidf"] + w["dense"]) / 3
+            w.update({"bm25": share, "tfidf": share, "dense": share})
+        return w
 
     def _fuse_ranks(self,bm25_rank,tfidf_rank,dense_rank,bm25_scores,tfidf_scores,dense_scores,question,query_type,chunks,enabled=None):
         """Weighted RRF (k=60) plus a metadata score.

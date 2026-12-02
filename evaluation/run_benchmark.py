@@ -70,9 +70,13 @@ _ALL_OFF = {key: False for key in (
     "bm25", "tfidf", "dense", "metadata", "query_filter", "reranker", "mmr",
 )}
 
-# name -> (description, components). query_expansion and query
-# classification are shared by every configuration unless stated otherwise.
-CONFIGS: Dict[str, tuple[str, Dict[str, bool]]] = {
+INT8_RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2-int8"
+
+# name -> (description, components[, retriever options]). Query expansion and
+# query classification are shared by every configuration unless stated
+# otherwise. Retriever options (e.g. reranker model) create a separate
+# DocumentRetriever for that configuration.
+CONFIGS: Dict[str, tuple] = {
     "bm25": ("BM25 only", {**_ALL_OFF, "bm25": True}),
     "dense": ("Dense only (all-MiniLM-L6-v2)", {**_ALL_OFF, "dense": True}),
     "bm25_dense_rrf": ("BM25 + Dense, weighted RRF", {**_ALL_OFF, "bm25": True, "dense": True}),
@@ -83,6 +87,14 @@ CONFIGS: Dict[str, tuple[str, Dict[str, bool]]] = {
     "full": ("Full pipeline (adds TF-IDF, metadata score, query-aware filter)", {}),
     "full_no_reranker": ("Full pipeline without reranker (as deployed on Render)", {"reranker": False}),
     "full_no_expansion": ("Full pipeline without query expansion", {"query_expansion": False}),
+    "full_int8_reranker": ("Full pipeline, int8-quantized reranker", {},
+                           {"reranker_model_name": INT8_RERANKER}),
+    "full_int8_reranker_16": ("Full pipeline, int8 reranker, 16 reranked candidates", {},
+                              {"reranker_model_name": INT8_RERANKER, "reranker_candidate_count": 16}),
+    "full_equal_rrf": ("Full pipeline, equal-weight RRF (no tuned channel weights)", {},
+                       {"fusion_mode": "equal"}),
+    "full_equal_rrf_no_reranker": ("Equal-weight RRF, without reranker", {"reranker": False},
+                                   {"fusion_mode": "equal"}),
 }
 ABLATION_ORDER = list(CONFIGS)
 REFERENCE = "full"
@@ -135,15 +147,26 @@ def evaluate(config_names: List[str], gold_query_type: bool) -> Path:
 
     questions, chunks, dataset = _load()
     retriever = DocumentRetriever(reranker_enabled=True)
+    retrievers: Dict[str, Any] = {}
+
+    def retriever_for(name: str):
+        options = CONFIGS[name][2] if len(CONFIGS[name]) > 2 else {}
+        if not options:
+            return retriever
+        key = json.dumps(options, sort_keys=True)
+        if key not in retrievers:
+            retrievers[key] = DocumentRetriever(reranker_enabled=True, **options)
+        return retrievers[key]
 
     per_query: Dict[str, List[Dict[str, Any]]] = {}
     timings: Dict[str, float] = {}
     for name in config_names:
-        description, components = CONFIGS[name]
+        description, components = CONFIGS[name][0], CONFIGS[name][1]
+        config_retriever = retriever_for(name)
         rows = []
         start = time.perf_counter()
         for q in questions:
-            ranked = retriever.retrieve_ranked(
+            ranked = config_retriever.retrieve_ranked(
                 q["question"], chunks,
                 query_type=q["query_type"] if gold_query_type else None,
                 k=K, components=components,
@@ -186,6 +209,7 @@ def evaluate(config_names: List[str], gold_query_type: bool) -> Path:
         },
         "configs": {name: {"description": CONFIGS[name][0],
                            "components": {**retriever.DEFAULT_COMPONENTS, **CONFIGS[name][1]},
+                           "retriever_options": CONFIGS[name][2] if len(CONFIGS[name]) > 2 else {},
                            "seconds": round(timings[name], 2)} for name in config_names},
         "git": _git_commit(),
         "versions": _versions(),
