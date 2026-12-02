@@ -34,6 +34,11 @@ def _pages(text: str) -> list[int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--write", action="store_true", help="write the updated benchmark file")
+    parser.add_argument("--review", type=Path, default=REVIEW,
+                        help="review CSV (default: benchmark_v2_review.csv)")
+    parser.add_argument("--reviewer", default="human",
+                        help='who made the decisions, recorded per question (e.g. "human", '
+                             '"independent LLM review")')
     args = parser.parse_args()
 
     bench = json.loads(BENCHMARK.read_text(encoding="utf-8"))
@@ -44,14 +49,16 @@ def main() -> None:
     }
 
     changes, errors = Counter(), []
-    with open(REVIEW, encoding="utf-8-sig", newline="") as handle:
+    with open(args.review, encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             qid = row["id"].strip()
             q = by_id.get(qid)
             if q is None:
                 errors.append(f"{qid}: not in benchmark")
                 continue
-            decision = row["decision (verified/rejected)"].strip().lower()
+            decision = (
+                row.get("decision (verified/rejected)") or row.get("decision") or ""
+            ).strip().lower()
             if not decision:
                 continue
             if decision not in {"verified", "rejected"}:
@@ -59,7 +66,7 @@ def main() -> None:
                 continue
 
             if decision == "verified":
-                corrected_pages = row["corrected_gold_pages"].strip()
+                corrected_pages = (row.get("corrected_gold_pages") or "").strip()
                 if corrected_pages:
                     pages = _pages(corrected_pages)
                     limit = page_counts[q["document"]]
@@ -68,7 +75,7 @@ def main() -> None:
                         continue
                     q["gold_pages_drafted"] = q["gold_pages"]
                     q["gold_pages"] = pages
-                corrected_type = row["corrected_query_type"].strip().lower()
+                corrected_type = (row.get("corrected_query_type") or "").strip().lower()
                 if corrected_type:
                     if corrected_type not in TYPES:
                         errors.append(f"{qid}: unknown query type '{corrected_type}'")
@@ -77,7 +84,11 @@ def main() -> None:
                     q["query_type"] = corrected_type
 
             q["status"] = decision
-            q["review"] = {"date": date.today().isoformat(), "comment": row["comment"].strip()}
+            q["review"] = {
+                "date": date.today().isoformat(),
+                "reviewer": args.reviewer,
+                "comment": (row.get("comment") or "").strip(),
+            }
             changes[decision] += 1
 
     statuses = Counter(q["status"] for q in bench["questions"])
