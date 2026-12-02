@@ -93,8 +93,10 @@ CONFIGS: Dict[str, tuple] = {
                               {"reranker_model_name": INT8_RERANKER, "reranker_candidate_count": 16}),
     "full_equal_rrf": ("Full pipeline, equal-weight RRF (no tuned channel weights)", {},
                        {"fusion_mode": "equal"}),
-    "full_equal_rrf_no_reranker": ("Equal-weight RRF, without reranker", {"reranker": False},
-                                   {"fusion_mode": "equal"}),
+    "full_equal_rrf_no_reranker": ("Equal-weight RRF, without reranker (current Render setup)",
+                                   {"reranker": False}, {"fusion_mode": "equal"}),
+    "production": ("Current production: equal-weight RRF + int8 reranker", {},
+                   {"fusion_mode": "equal", "reranker_model_name": INT8_RERANKER}),
 }
 ABLATION_ORDER = list(CONFIGS)
 REFERENCE = "full"

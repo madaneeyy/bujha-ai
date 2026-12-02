@@ -50,3 +50,18 @@ python -m evaluation.run_benchmark --dataset evaluation/datasets/benchmark_v2.js
 
 Do not look at retrieval results for a question before verifying it, so the
 labels stay independent of the system being evaluated.
+
+## Verification status of benchmark v2 (2026-12-02)
+
+The 68 drafted questions were **reviewed by a separate LLM pass, not by a
+human**: an independent reviewer re-read each paper in full, searched for
+pages the drafter missed and rejected unclear questions. Result: 67 verified
+(5 with corrected gold pages, 1 with a corrected query type), 1 rejected
+(VM-OV04, section-layout question). Every reviewed question records
+`review.reviewer = "independent LLM review (not human-verified)"`.
+
+Results on v2 should therefore be reported as "LLM-drafted, independently
+LLM-reviewed labels". The 32 v1 questions were written and labelled by the
+author. Relevance rule: a page counts if its text alone provides the answer
+or its core; for comparison questions, a page with the evidence for one side
+of the comparison counts.

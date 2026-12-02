@@ -737,7 +737,7 @@ CITATIONS:
 - Every evidence item below is labelled "Evidence [n]".
 - After each sentence or bullet that uses the evidence, cite it with the number in square brackets, e.g. "... quadratic cost [3]." or "... [2][5]."
 - Only cite numbers that appear below. Do not cite general-knowledge statements.
-- Use exactly this format. Do not write "Evidence 3", 【3】, source names, or footnotes as citations.
+- Use exactly this format. Do not write "Evidence 3", 【3】, 【3†L1-L5】, line ranges, source names, or footnotes as citations.
 
 FORMAT:
 - Write in Markdown. Start with a direct 1-3 sentence answer, then add detail only if it helps.

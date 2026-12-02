@@ -20,7 +20,8 @@ export function normalizeAnswer(text: string, evidenceCount: number): string {
       if (index % 2 === 1) return segment; // code fence
 
       let out = segment
-        .replace(/【\s*(?:Evidence\s*)?(\d{1,3})\s*】/gi, "[$1]")
+        // 【3】, 【Evidence 3】 and gpt-oss style 【3†L1-L8】
+        .replace(/【\s*(?:Evidence\s*)?(\d{1,3})(?:†[^】]*)?\s*】/gi, "[$1]")
         .replace(/\[\s*Evidence\s+(\d{1,3})\s*\]/gi, "[$1]")
         .replace(/\(\s*Evidence\s+(\d{1,3})\s*\)/gi, "[$1]")
         .replace(/\[(\d{1,3}(?:\s*,\s*\d{1,3})+)\]/g, (_match, list: string) =>

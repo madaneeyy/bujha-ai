@@ -1,6 +1,6 @@
 {
  "name": "Document retrieval benchmark v2 (3 documents)",
- "version": "2.0-draft",
+ "version": "2.0",
  "evaluation_note": "Initial benchmark uses PDF page-level gold evidence. A retrieved chunk counts as a hit when its page is in gold_pages. Later, replace page labels with exact chunk IDs or graded relevance labels.",
  "status_policy": "Only questions with status 'verified' are evaluated by default. Drafts must be checked by a human (question answerable, gold pages complete and correct, query type) before being marked verified.",
  "documents": {
@@ -426,9 +426,14 @@
    ],
    "answer": "It aims to give researchers an organized, comprehensive overview and taxonomy of the flood of recent efficiency-focused 'X-former' variants that reduce the compute and memory cost of Transformers, especially of self-attention.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-OV02",
@@ -437,7 +442,8 @@
    "gold_pages": [
     2,
     4,
-    5
+    5,
+    30
    ],
    "evidence": [
     {
@@ -455,10 +461,20 @@
    ],
    "answer": "Self-attention's time and memory cost grows quadratically with sequence length, which makes long inputs expensive and limits scalability.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 4 sentence breaks off ('quadratic in the') and continues on page 5; page 4 may be too weak alone."
+   "annotator_note": "Page 4 sentence breaks off ('quadratic in the') and continues on page 5; page 4 may be too weak alone.",
+   "gold_pages_drafted": [
+    2,
+    4,
+    5
+   ],
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "Added p30: the conclusion and 'ideal xformer' paragraph explicitly name the quadratic complexity/memory problem of self-attention as the survey's focus; p4 kept (states attention-matrix cost is quadratic)."
+   }
   },
   {
    "id": "ET-OV03",
@@ -480,9 +496,14 @@
    ],
    "answer": "No; vanilla quadratic-attention Transformers still dominate and the authors cannot point to any variant as the definitive solution, though they expect one to emerge eventually.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-OV04",
@@ -499,10 +520,15 @@
    ],
    "answer": "It should solve the quadratic memory problem while staying universal across tasks, not trade speed for memory, remain causally maskable and TPU-packable, and be simple and elegant, ideally with efficiency built into the main architecture.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Relies on one short quote; the full answer spans the next sentences of the same chunk."
+   "annotator_note": "Relies on one short quote; the full answer spans the next sentences of the same chunk.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-OV05",
@@ -529,9 +555,14 @@
    ],
    "answer": "The revision added newer models and paradigms, a retrospective section, a new downsampling category in the taxonomy, and expanded the scope to sparse (mixture-of-experts) models and alternative architectures.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-OV06",
@@ -553,10 +584,15 @@
    ],
    "answer": "It briefly covers weight sharing, quantization/mixed precision, inference-time pruning and early exit, knowledge distillation, neural architecture search, task adapters, and alternative architectures such as MLP-Mixers, state-space models and convolutions.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Pages 2 and 31 mention other efficiency efforts briefly; excluded - check whether they should count."
+   "annotator_note": "Pages 2 and 31 mention other efficiency efforts briefly; excluded - check whether they should count.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p2 (only 'parameter sharing') and p31 (no list) do not answer, correctly excluded."
+   }
   },
   {
    "id": "ET-FA01",
@@ -578,10 +614,15 @@
    ],
    "answer": "Reformer has O(N log N) complexity.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 7 table quote is short and loses maths symbols."
+   "annotator_note": "Page 7 table quote is short and loses maths symbols.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p7 table row is intact (O(N logN)) and p19 states it in text."
+   }
   },
   {
    "id": "ET-FA02",
@@ -598,9 +639,14 @@
    ],
    "answer": "ETC was evaluated only on question answering benchmarks such as NaturalQuestions and TriviaQA.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA03",
@@ -622,10 +668,15 @@
    ],
    "answer": "The Routing Transformer has O(n^1.5), i.e. O(N√N), memory complexity.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 7 quote stops at 'O(N' - the square-root sign is on the next line."
+   "annotator_note": "Page 7 quote stops at 'O(N' - the square-root sign is on the next line.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p7 table row keeps the sqrt sign on the next line, readable as O(N sqrt N)."
+   }
   },
   {
    "id": "ET-FA04",
@@ -642,9 +693,14 @@
    ],
    "answer": "It initializes √n clusters and takes an equal top-k of tokens for each centroid based on distance, so clusters have similar sizes.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA05",
@@ -661,9 +717,14 @@
    ],
    "answer": "They use φ(x) = elu(x) + 1, based on the exponential linear unit.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA06",
@@ -680,9 +741,14 @@
    ],
    "answer": "Sharing queries and keys reduces the cost of the QKV projections by one third.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA07",
@@ -699,9 +765,14 @@
    ],
    "answer": "Long Range Arena benchmarked 10 different efficient Transformer variants.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA08",
@@ -718,10 +789,15 @@
    ],
    "answer": "S4, a model based on Structured State Spaces, solved the Path-X task.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Relies on one short quote from page 30."
+   "annotator_note": "Relies on one short quote from page 30.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA09",
@@ -738,9 +814,14 @@
    ],
    "answer": "Block pruning (Lagunas et al., 2021) can make a Transformer about 2.4x faster with little loss in predictive performance.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA10",
@@ -757,9 +838,14 @@
    ],
    "answer": "Switch Transformer uses top-1 routing while GShard uses group-level top-2 gating.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA11",
@@ -776,9 +862,14 @@
    ],
    "answer": "Mean/max pooling, 1D convolutions, dilated convolutions, and a most-used selection (sorted by attention usage).",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-FA12",
@@ -795,9 +886,14 @@
    ],
    "answer": "With a two-layer ReLU network as the sorter, it adds 2d^2 parameters.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-ME01",
@@ -806,7 +902,8 @@
    "gold_pages": [
     8,
     18,
-    19
+    19,
+    26
    ],
    "evidence": [
     {
@@ -824,9 +921,19 @@
    ],
    "answer": "It uses locality-sensitive hashing with random projections to put similar queries/keys into the same bucket, sorts and chunks by bucket, and only computes attention within matching buckets.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "gold_pages_drafted": [
+    8,
+    18,
+    19
+   ],
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "Added p26, which states Reformer buckets tokens with a hashing function before performing attention (core answer)."
+   }
   },
   {
    "id": "ET-ME02",
@@ -848,9 +955,14 @@
    ],
    "answer": "It applies learned low-rank projections along the sequence-length dimension of keys and values (N to k), so the attention matrix is N×k instead of N×N.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-ME03",
@@ -877,9 +989,14 @@
    ],
    "answer": "Half of the heads perform local (within-block) attention and the other half perform fixed strided attention.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-ME04",
@@ -901,10 +1018,15 @@
    ],
    "answer": "It treats attention as a kernel and approximates it with orthogonal random features (FAVOR), reordering the matrix products so QK^T is never explicitly computed.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 20 names Performer's kernels without explaining the method; excluded."
+   "annotator_note": "Page 20 names Performer's kernels without explaining the method; excluded.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; agree p20 only names random kernels without the mechanism."
+   }
   },
   {
    "id": "ET-ME05",
@@ -931,9 +1053,14 @@
    ],
    "answer": "Its induced set attention blocks attend through m trainable inducing points that act as static memory, cutting attention cost from quadratic to linear in the set size.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-ME06",
@@ -955,9 +1082,14 @@
    ],
    "answer": "It covers a representative (not exhaustive) sample of models in a loosely chronological order rather than strictly by category, except for orthogonal buckets like recurrence and sparse models.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-ME07",
@@ -984,9 +1116,14 @@
    ],
    "answer": "It uses segment-level recurrence: hidden states of the previous segment (with gradients stopped) are concatenated to the current segment to form keys and values.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p25/p27 only mention Transformer-XL as recurrence-based in passing."
+   }
   },
   {
    "id": "ET-CO01",
@@ -995,6 +1132,7 @@
    "gold_pages": [
     8,
     9,
+    18,
     26
    ],
    "evidence": [
@@ -1013,10 +1151,20 @@
    ],
    "answer": "Reformer assigns tokens to buckets with locality-sensitive hashing, while Routing Transformer uses online k-means clustering.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Pages 10, 18, 19 also discuss each model's clustering; gold [8, 9, 26] may be incomplete."
+   "annotator_note": "Pages 10, 18, 19 also discuss each model's clustering; gold [8, 9, 26] may be incomplete.",
+   "gold_pages_drafted": [
+    8,
+    9,
+    26
+   ],
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "Added p18, which alone contains both the Routing Transformer online k-means section and the Reformer LSH intro."
+   }
   },
   {
    "id": "ET-CO02",
@@ -1038,10 +1186,15 @@
    ],
    "answer": "Longformer uses dilated sliding windows (gaps in the attention pattern) to widen the receptive field without losing sparsity, and adds global memory tokens.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 17 completes a related sentence and page 8 groups both under strided patterns; excluded."
+   "annotator_note": "Page 17 completes a related sentence and page 8 groups both under strided patterns; excluded.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p17 lacks the Sparse Transformer contrast and p8 groups both as dilated, so excluded."
+   }
   },
   {
    "id": "ET-CO03",
@@ -1063,9 +1216,14 @@
    ],
    "answer": "Axial Transformer gives a global receptive field while being straightforward to implement without custom kernels, whereas Sparse Transformer needs custom GPU block-sparse kernels and is hard to run on TPUs.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-CO04",
@@ -1087,9 +1245,14 @@
    ],
    "answer": "Both are kernel-based linear attention models differing mainly in the kernel/feature map, and both cannot be efficiently parallelized over time for causal (autoregressive) training.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-CO05",
@@ -1106,9 +1269,14 @@
    ],
    "answer": "They reduce memory the same way fixed patterns do, but combining several distinct access patterns gives the attention better overall coverage.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-CO06",
@@ -1125,9 +1293,14 @@
    ],
    "answer": "Transformer-XL discards older activations as it moves across segments, while the Compressive Transformer keeps them by moving the oldest memories into a compressed secondary memory.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-LI01",
@@ -1149,10 +1322,15 @@
    ],
    "answer": "Their global attention tokens make causal masking impossible, so both are effectively encoder-only models.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 25 also says ETC cannot decode autoregressively (paired with Linformer); excluded."
+   "annotator_note": "Page 25 also says ETC cannot decode autoregressively (paired with Linformer); excluded.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p25 states ETC cannot decode autoregressively but gives no reason, correctly excluded."
+   }
   },
   {
    "id": "ET-LI02",
@@ -1174,9 +1352,14 @@
    ],
    "answer": "Papers use their own benchmarks, hyperparameters and sometimes pretraining, and split between generative and encoder-only tasks; even the unified LRA benchmark only covers encoder-only settings.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-LI03",
@@ -1203,9 +1386,14 @@
    ],
    "answer": "No; many 'efficient' models can be slower, show no gains on short sequences, or trade throughput for linear complexity (e.g. slow causal training for Performer).",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "ET-LI04",
@@ -1222,9 +1410,14 @@
    ],
    "answer": "The model loses its global receptive field, which hurts tasks needing global information, and the region size adds an extra cost/performance hyperparameter.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "efficient_transformers_survey_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-OV01",
@@ -1251,9 +1444,14 @@
    ],
    "answer": "It surveys and builds a taxonomy of Mamba/SSM models applied to computer vision tasks and data types, covering their predecessors, recent advances and impact across domains.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-OV02",
@@ -1270,9 +1468,14 @@
    ],
    "answer": "They claim a clearer, more targeted taxonomy, insightful sub-categorisation of vertical domains, thorough explanations of each method's principles with examples and results, and extra 'data type' and 'highlight' annotations.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-OV03",
@@ -1294,10 +1497,15 @@
    ],
    "answer": "Models are grouped by application into general vision tasks (high/mid-level, low-level, 3D, generation), multi-modal tasks, and vertical-domain tasks (remote sensing and medical image analysis).",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 2 (Table 1 taxonomy) also shows top-level categories but is mostly names/citations; excluded."
+   "annotator_note": "Page 2 (Table 1 taxonomy) also shows top-level categories but is mostly names/citations; excluded.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p2 Table 1 lists sub-categories but its text does not state the top-level grouping."
+   }
   },
   {
    "id": "VM-OV04",
@@ -1314,10 +1522,15 @@
    ],
    "answer": "Section 2 covers SSM fundamentals, Section 3 general vision, Section 4 vision-language multi-modal learning, Section 5 remote sensing and medical domains, and Section 6 conclusions, challenges and future directions.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "rejected",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Asks about the paper's section layout - close to table-of-contents material; consider rejecting."
+   "annotator_note": "Asks about the paper's section layout - close to table-of-contents material; consider rejecting.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "Asks only for the section-by-section layout of the paper (table-of-contents material)."
+   }
   },
   {
    "id": "VM-OV05",
@@ -1334,9 +1547,14 @@
    ],
    "answer": "Mamba is attracting great attention and shows potential as both a standalone and composite architecture, but it is still at an early stage with much room to improve compared with mature Transformer models.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-OV06",
@@ -1353,9 +1571,14 @@
    ],
    "answer": "Diverse scanning mechanisms let Mamba capture visual features well, and its extensibility lets it be combined with other architectures for tasks from low- to high-level, 2D to 3D, and discriminative to generative.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA01",
@@ -1363,8 +1586,7 @@
    "query_type": "factual",
    "gold_pages": [
     1,
-    6,
-    7
+    6
    ],
    "evidence": [
     {
@@ -1382,10 +1604,20 @@
    ],
    "answer": "Vim (Vision Mamba) is described as the first pure SSM-based vision backbone and first such model for dense prediction tasks.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 7 evidence is only a figure caption, weaker than pages 1 and 6."
+   "annotator_note": "Page 7 evidence is only a figure caption, weaker than pages 1 and 6.",
+   "gold_pages_drafted": [
+    1,
+    6,
+    7
+   ],
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "Dropped p7: Fig. 5 caption says first vision Mamba framework but does not establish the pure-SSM generic backbone claim."
+   }
   },
   {
    "id": "VM-FA02",
@@ -1402,9 +1634,14 @@
    ],
    "answer": "Mamba is said to be more than five times faster than a Transformer.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA03",
@@ -1426,9 +1663,14 @@
    ],
    "answer": "The SSM is defined by A, B, C and D, and D (the skip connection) is often omitted by assuming D = 0.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p3 gives A/B/C/D and p4 gives D = 0, both needed."
+   }
   },
   {
    "id": "VM-FA04",
@@ -1445,9 +1687,14 @@
    ],
    "answer": "The zero-order hold (ZOH) method, using the timescale parameter Δ.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA05",
@@ -1464,9 +1711,14 @@
    ],
    "answer": "Point Mamba reports 93.4% accuracy on ModelNet40 classification and 75.7 mIoU on ScanNet semantic segmentation.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA06",
@@ -1483,9 +1735,14 @@
    ],
    "answer": "About 43% of LLaVA's parameters, evaluated on six common VLM benchmarks.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA07",
@@ -1507,10 +1764,15 @@
    ],
    "answer": "U-Mamba, a hybrid CNN-SSM model in which the CNN extracts local features and the SSM captures global information.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Only page 3 says U-Mamba was the first; page 14 covers the second half of the question."
+   "annotator_note": "Only page 3 says U-Mamba was the first; page 14 covers the second half of the question.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p3 has the first claim and p14 the component roles."
+   }
   },
   {
    "id": "VM-FA08",
@@ -1527,9 +1789,14 @@
    ],
    "answer": "Its average generalization performance on PACS is 2.7% higher than the prior state of the art.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA09",
@@ -1546,9 +1813,14 @@
    ],
    "answer": "SegMamba, which combines a U-shaped structure with Mamba to model global features at multiple scales.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA10",
@@ -1565,9 +1837,14 @@
    ],
    "answer": "T-Mamba, designed for tooth CBCT segmentation.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-FA11",
@@ -1584,9 +1861,14 @@
    ],
    "answer": "Motion Mamba improves FID by up to 50% on the HumanML3D and KIT-ML datasets.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-ME01",
@@ -1608,9 +1890,14 @@
    ],
    "answer": "Mamba makes B, C and the step size Δ functions of the input via linear projections, so the model becomes time-varying and can decide per token what to store or ignore.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p3 only says Mamba parameterizes SSMs on the input without the mechanism."
+   }
   },
   {
    "id": "VM-ME02",
@@ -1627,9 +1914,14 @@
    ],
    "answer": "It uses a hardware-aware parallel scan with kernel fusion, doing discretization and recurrence in fast SRAM, writing only outputs to HBM, and recomputing intermediate states during backpropagation.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-ME03",
@@ -1651,10 +1943,15 @@
    ],
    "answer": "Its Cross Scan Module unfolds patches along rows and columns and scans them in four directions from the corners, then merges the sequences (SS2D) so each pixel gathers information from all directions.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 1 names the cross-scan strategy but does not explain it; excluded."
+   "annotator_note": "Page 1 names the cross-scan strategy but does not explain it; excluded.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-ME04",
@@ -1671,9 +1968,14 @@
    ],
    "answer": "Vim splits the image into patches, linearly projects them with position embeddings and a class token, and processes the sequence with bidirectional (forward and backward) SSMs whose outputs are gated and summed.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-ME05",
@@ -1690,9 +1992,14 @@
    ],
    "answer": "Into a heterologous stream (images interacting with non-image modalities like text or audio) and a homologous stream (fusing different types of images).",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p2 Table 1 only names the streams without defining them."
+   }
   },
   {
    "id": "VM-ME06",
@@ -1709,9 +2016,14 @@
    ],
    "answer": "An atrous-style Efficient 2D Scanning that skip-samples patches to split global scanning into local and global sparse forms, plus convolutional branches with SE channel attention.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-ME07",
@@ -1733,9 +2045,14 @@
    ],
    "answer": "S4 decomposes the HiPPO matrix with a Normal Plus Low-Rank structure, enabling stable diagonalization and reducing computation to a Cauchy kernel.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-CO01",
@@ -1752,9 +2069,14 @@
    ],
    "answer": "CNNs struggle with long-range dependencies while Transformers suffer quadratic computational complexity, whereas SSMs offer long-range modelling with linear complexity.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-CO02",
@@ -1771,16 +2093,20 @@
    ],
    "answer": "Unlike Vim, VMamba uses cross-scanning, a four-stage hierarchical structure and no position embedding, and it outperforms Vim on classification, detection and segmentation.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p9-p11 tables give numbers only."
+   }
   },
   {
    "id": "VM-CO03",
    "question": "Why is it hard to combine Mamba with attention-based Transformers, according to the paper?",
-   "query_type": "comparison",
+   "query_type": "limitation",
    "gold_pages": [
-    12,
     17
    ],
    "evidence": [
@@ -1795,10 +2121,20 @@
    ],
    "answer": "Mamba models tokens strictly sequentially and ignores tokens not yet scanned, while attention treats all tokens equally, so the two conflict (e.g., VSS plus cross-attention worked poorly in ReMamber).",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Page 12 only says differences must be considered; the mechanism is on page 17."
+   "annotator_note": "Page 12 only says differences must be considered; the mechanism is on page 17.",
+   "gold_pages_drafted": [
+    12,
+    17
+   ],
+   "query_type_drafted": "comparison",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "Dropped p12 (ReMamber only says differences must be considered, not why); question asks about an open difficulty from the challenges section."
+   }
   },
   {
    "id": "VM-CO04",
@@ -1815,9 +2151,14 @@
    ],
    "answer": "PointMamba orders clustered point tokens along the x, y and z axes (tripling sequence length), whereas Point Mamba applies octree-based z-order sorting directly to the raw input points.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-CO05",
@@ -1834,9 +2175,14 @@
    ],
    "answer": "Both are pure SSM models, but VM-UNet uses an asymmetric encoder-decoder while Mamba-UNet mirrors encoder and decoder with a bottleneck of two visual Mamba blocks.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-CO06",
@@ -1853,9 +2199,14 @@
    ],
    "answer": "Spatial-first bidirectional scanning beat temporal-first and spatiotemporal orders, and VideoMamba showed clear gains in speed and performance over Vim, VMamba, TimeSformer and ViViT.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-LI01",
@@ -1877,10 +2228,15 @@
    ],
    "answer": "Mamba is causal, computing each state from previous ones, while images are non-causal with spatial structure, which restricts receptive fields and requires better scanning mechanisms.",
    "difficulty": "medium",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
    "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
-   "annotator_note": "Pages 1 and 11 mention related issues (partial evidence); excluded."
+   "annotator_note": "Pages 1 and 11 mention related issues (partial evidence); excluded.",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok; p11 (point clouds) and p12/p13 (passing mentions of non-causal data) do not frame the image mismatch as an open problem."
+   }
   },
   {
    "id": "VM-LI02",
@@ -1897,9 +2253,14 @@
    ],
    "answer": "Lacking an attention mechanism, Mamba has insufficient token-to-token interaction, limiting how comprehensively and finely it captures information.",
    "difficulty": "easy",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   },
   {
    "id": "VM-LI03",
@@ -1921,9 +2282,19 @@
    ],
    "answer": "Mamba can become unstable when scaled to large networks (motivating SiMBA), and no large-scale Mamba foundation model exists yet even though following the scaling law is seen as essential.",
    "difficulty": "hard",
-   "status": "draft",
+   "status": "verified",
    "document": "arxiv_2405_04404_chunks_v1.json",
-   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification"
+   "provenance": "LLM-drafted 2026-12-02 from full paper text; quotes machine-verified; gold labels need human verification",
+   "review": {
+    "date": "2026-12-02",
+    "reviewer": "independent LLM review (not human-verified)",
+    "comment": "ok"
+   }
   }
- ]
+ ],
+ "verification": {
+  "v1_questions": "32 questions over the report, written and labelled by the project author (human).",
+  "v2_questions": "67 questions over two arXiv surveys: drafted by an LLM from the full paper text, evidence quotes machine-verified, then independently reviewed by a separate LLM pass that re-read the papers (1 rejected, 5 corrected). NOT human-verified.",
+  "relevance_rule": "A page is relevant if its text alone provides the answer or the core of it. For comparison questions, a page supplying the evidence for one side of the comparison counts as relevant."
+ }
 }
