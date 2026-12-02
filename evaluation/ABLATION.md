@@ -176,7 +176,9 @@ in 4/4 sampled questions.
 
 * int8 vs fp32: ΔMRR +0.0053 [+0.0000, +0.0135], ΔRecall@5 +0.0208
   [+0.0000, +0.0521], ΔnDCG@10 -0.0041 [-0.0152, +0.0040] — no reliable
-  difference. **Adopted** as the production reranker model.
+  difference. **Adopted** as the default reranker model, used whenever the
+  reranker is enabled. The reranker is currently off on the free Render
+  instance (see "What the live site runs" below).
 * Reranking only 16 candidates: ΔnDCG@10 -0.0345 [-0.0747, -0.0002]
   (significant), Recall@10 0.6438 vs 0.7417. **Rejected**; 32 kept.
 
@@ -245,12 +247,27 @@ independently LLM-reviewed, **not human-verified**; see
 | Full pipeline (tuned fusion, fp32 reranker) | 0.5556 | 0.7790 | 0.8736 | 0.8471 | 0.7971 |
 | Full pipeline, equal-weight RRF | 0.5556 | 0.7840 | 0.8722 | 0.8466 | 0.7960 |
 | Full pipeline, no query expansion | 0.5556 | 0.7944 | 0.8798 | 0.8498 | 0.8010 |
-| **Current production** (equal-weight RRF + int8 reranker) | 0.5556 | 0.7840 | 0.8764 | 0.8482 | 0.7973 |
+| **Best measured configuration** (equal-weight RRF + int8 reranker; needs about 1 GB RAM) | 0.5556 | 0.7840 | 0.8764 | 0.8482 | 0.7973 |
 | Full, no reranker, tuned fusion | 0.4360 | 0.7618 | 0.8828 | 0.7397 | 0.7316 |
-| **Full, no reranker, equal-weight RRF (deployed on Render)** | 0.4259 | 0.7933 | 0.8823 | 0.7346 | 0.7298 |
+| **Live site** (equal-weight RRF, no reranker; Render free tier, 512 MB) | 0.4259 | 0.7933 | 0.8823 | 0.7346 | 0.7298 |
 
 95% CIs, per-document and per-query-type tables, and per-question ranks are
-in the run's `report.md` (evaluation/results/, not committed).
+in the run's `report.md` (evaluation/results/, not committed). In that run the
+best measured configuration was named `production`; it has since been renamed
+`full_equal_rrf_int8` in `run_benchmark.py` because it is not what the live
+site runs.
+
+### What the live site runs
+
+The deployed backend (Render free tier, 512 MB RAM) runs the full pipeline
+**without the reranker**: `RERANKER_ENABLED=false`, and the backend also
+refuses to load the reranker below `RERANKER_MIN_MEMORY_MB=1024`, because
+earlier deployments ran out of memory. The numbers that describe the live
+site are therefore the **Live site** row: MRR 0.7346, Recall@5 0.7933,
+nDCG@10 0.7298. The best measured configuration (MRR 0.8482, nDCG@10 0.7973)
+needs a host with about 1 GB of RAM. The reranker is the price of the
+free tier: Recall@5 is about the same, but the best page is ranked first
+less often.
 
 ## Findings on v2
 
@@ -263,7 +280,7 @@ in the run's `report.md` (evaluation/results/, not committed).
    Recall@5 0.7138 vs 0.6970). On v1 alone it did, so that v1 result was
    specific to the report.
 3. **Equal-weight RRF and the int8 reranker are neutral** inside the full
-   pipeline: every CI includes 0 (production vs. full: ΔMRR +0.0011,
+   pipeline: every CI includes 0 (best measured configuration vs. full: ΔMRR +0.0011,
    ΔRecall@5 +0.0051, ΔnDCG@10 +0.0002). Without the reranker, equal-weight
    RRF raises Recall@5 (0.7618 → 0.7933) but lowers MRR slightly
    (0.7397 → 0.7346); neither difference is statistically reliable on v2.
