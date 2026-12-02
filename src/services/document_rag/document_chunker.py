@@ -308,6 +308,7 @@ class UploadedDocumentChunker:
         if current:
             pieces.append(current)
 
+        # Overlap is added exactly once, here, after all splitting.
         return self._add_overlap(pieces)
 
     def _split_long_block(self, text: str) -> List[str]:
@@ -354,33 +355,64 @@ class UploadedDocumentChunker:
         if current:
             pieces.append(current)
 
-        return self._add_overlap(pieces)
-
-    def _window_split(self, text: str) -> List[str]:
-        step = max(1, self.max_chars - self.overlap_chars)
-        pieces: List[str] = []
-
-        for start in range(0, len(text), step):
-            piece = text[start : start + self.max_chars].strip()
-            if piece:
-                pieces.append(piece)
-
-            if start + self.max_chars >= len(text):
-                break
-
+        # No overlap here: _make_pieces adds it once for all pieces.
+        # (Adding it here as well duplicated text inside chunks.)
         return pieces
 
+    def _window_split(self, text: str) -> List[str]:
+        """Split text without sentence boundaries into windows of at most
+        max_chars, breaking at whitespace (never mid-word when avoidable)
+        and without overlap (added later by _add_overlap)."""
+        pieces: List[str] = []
+        remaining = text.strip()
+
+        while remaining:
+            if len(remaining) <= self.max_chars:
+                pieces.append(remaining)
+                break
+
+            cut = remaining.rfind(" ", 0, self.max_chars)
+            if cut < self.max_chars // 2:
+                cut = self.max_chars  # no usable space: hard cut
+            pieces.append(remaining[:cut].strip())
+            remaining = remaining[cut:].strip()
+
+        return [piece for piece in pieces if piece]
+
+    def _overlap_tail(self, text: str) -> str:
+        """The last ~overlap_chars of ``text``, starting at a sentence
+        boundary when possible, otherwise at a word boundary."""
+        if self.overlap_chars <= 0 or len(text) <= self.overlap_chars:
+            # The whole previous piece would be repeated: no useful overlap.
+            return ""
+
+        tail = text[-self.overlap_chars :]
+        sentence = re.search(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])", tail)
+        if sentence and len(tail) - sentence.end() >= self.overlap_chars // 3:
+            return tail[sentence.end():].strip()
+
+        space = tail.find(" ")
+        return tail[space + 1:].strip() if space != -1 else ""
+
     def _add_overlap(self, pieces: List[str]) -> List[str]:
+        """Prefix each piece with the end of the ORIGINAL previous piece.
+
+        Using the original pieces (not the already-overlapped results) keeps
+        overlaps from accumulating across consecutive chunks.
+        """
         if len(pieces) <= 1 or self.overlap_chars <= 0:
             return pieces
 
         result = [pieces[0]]
 
-        for piece in pieces[1:]:
-            previous = result[-1]
-            overlap = previous[-self.overlap_chars :].strip()
+        for previous, piece in zip(pieces, pieces[1:]):
+            overlap = self._overlap_tail(previous)
 
-            if overlap and len(overlap) + len(piece) + 2 <= self.max_chars:
+            if (
+                overlap
+                and not piece.startswith(overlap)
+                and len(overlap) + len(piece) + 2 <= self.max_chars
+            ):
                 result.append(f"{overlap}\n\n{piece}")
             else:
                 result.append(piece)

@@ -25,6 +25,22 @@ interface Passage {
   number: number; // citation number [n] = position in the evidence list
   item: EvidenceItem;
   cited: boolean;
+  /** Text to display (the chunk overlap may be trimmed, see below). */
+  content: string;
+}
+
+/**
+ * Neighbouring chunks share a short overlap (the end of chunk k is repeated
+ * at the start of chunk k+1). When both are shown, drop that repeated
+ * opening paragraph from the later one.
+ */
+function trimSharedOverlap(previous: string, current: string): string {
+  const [first, ...rest] = current.split(/\n\s*\n/);
+  const opening = first.trim();
+  if (rest.length > 0 && opening.length >= 40 && previous.includes(opening)) {
+    return rest.join("\n\n");
+  }
+  return current;
 }
 
 interface SourceGroup {
@@ -49,13 +65,36 @@ function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/** Remove page markers and collapse whitespace for display. */
+const LIGATURES: Record<string, string> = {
+  "ﬀ": "ff",
+  "ﬁ": "fi",
+  "ﬂ": "fl",
+  "ﬃ": "ffi",
+  "ﬄ": "ffl",
+  "ﬅ": "st",
+  "ﬆ": "st",
+};
+
+/**
+ * Display cleanup: page markers, PDF ligatures ("eﬃcient"), words broken
+ * across lines ("consump-\ntion"), and paragraphs repeated back to back
+ * (left over in chunks stored before the ingestion fix).
+ */
 function cleanExcerpt(value: string): string {
-  return value
+  const text = value
     .replace(/\[Page \d+\]/gi, " ")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/[ﬀ-ﬆ]/g, (ch) => LIGATURES[ch] ?? ch)
+    .replace(/([A-Za-z])-\n([a-z])/g, "$1$2")
+    .replace(/[ \t]+/g, " ");
+
+  const paragraphs: string[] = [];
+  for (const paragraph of text.split(/\n\s*\n/)) {
+    const trimmed = paragraph.trim();
+    if (trimmed && trimmed !== paragraphs[paragraphs.length - 1]) {
+      paragraphs.push(trimmed);
+    }
+  }
+  return paragraphs.join("\n\n");
 }
 
 function groupKey(item: EvidenceItem): string {
@@ -113,7 +152,7 @@ function PassageView({
 }) {
   const [expanded, setExpanded] = useState(false);
   const item = passage.item;
-  const excerpt = cleanExcerpt(text(item.content));
+  const excerpt = cleanExcerpt(passage.content);
   const long = excerpt.length > 320;
   const page = typeof item.page === "number" ? item.page : null;
   const section = text(item.section);
@@ -233,8 +272,27 @@ export function EvidencePanel({
         number: index + 1,
         item,
         cited: cited.has(index + 1),
+        content: text(item.content),
       });
     });
+
+    // Trim the shared overlap when a passage's preceding chunk is also shown.
+    for (const group of byKey.values()) {
+      const byChunkIndex = new Map<number, Passage>();
+      for (const passage of group.passages) {
+        if (typeof passage.item.chunk_index === "number") {
+          byChunkIndex.set(passage.item.chunk_index, passage);
+        }
+      }
+      for (const passage of group.passages) {
+        const index = passage.item.chunk_index;
+        const previous =
+          typeof index === "number" ? byChunkIndex.get(index - 1) : undefined;
+        if (previous) {
+          passage.content = trimSharedOverlap(text(previous.item.content), passage.content);
+        }
+      }
+    }
 
     // Documents with cited passages first, in order of their first citation.
     const firstCited = (group: SourceGroup) =>

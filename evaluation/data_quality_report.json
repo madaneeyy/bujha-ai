@@ -1,0 +1,176 @@
+[
+  {
+    "document_id": "0210c6a0aa404afda56dacd7265e836b",
+    "filename": "Megatron_LM_Research_Companion.pdf",
+    "before": {
+      "chunks": 20,
+      "chars_mean": 470,
+      "chars_median": 510,
+      "chars_min": 43,
+      "chars_max": 1012,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 0.0,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 35.0
+    },
+    "after": {
+      "chunks": 20,
+      "chars_mean": 470,
+      "chars_median": 510,
+      "chars_min": 43,
+      "chars_max": 1012,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 0.0,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 35.0
+    },
+    "applied": true
+  },
+  {
+    "document_id": "a8ea24dba6ef4e8fb0eb2313535a40de",
+    "filename": "2405.04404.pdf",
+    "before": {
+      "chunks": 173,
+      "chars_mean": 775,
+      "chars_median": 895,
+      "chars_min": 22,
+      "chars_max": 1554,
+      "pct_with_repeated_text": 35.8,
+      "pct_starting_mid_sentence": 28.3,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 68.2,
+      "pct_under_200_chars": 20.8
+    },
+    "after": {
+      "chunks": 164,
+      "chars_mean": 727,
+      "chars_median": 881,
+      "chars_min": 20,
+      "chars_max": 1552,
+      "pct_with_repeated_text": 0.6,
+      "pct_starting_mid_sentence": 11.0,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 17.1
+    },
+    "applied": true
+  },
+  {
+    "document_id": "c6fa13e665f84993821b9cebc00d6a9c",
+    "filename": "2406.07537.pdf",
+    "before": {
+      "chunks": 71,
+      "chars_mean": 672,
+      "chars_median": 676,
+      "chars_min": 33,
+      "chars_max": 1400,
+      "pct_with_repeated_text": 31.0,
+      "pct_starting_mid_sentence": 26.8,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 14.1,
+      "pct_under_200_chars": 25.4
+    },
+    "after": {
+      "chunks": 71,
+      "chars_mean": 609,
+      "chars_median": 584,
+      "chars_min": 33,
+      "chars_max": 1398,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 9.9,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 25.4
+    },
+    "applied": true
+  },
+  {
+    "document_id": "7c739147fac0496395a7a7f150a65c99",
+    "filename": "Red Teaming Freelancers Packet 02Nov.pdf",
+    "before": {
+      "chunks": 52,
+      "chars_mean": 274,
+      "chars_median": 190,
+      "chars_min": 27,
+      "chars_max": 951,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 3.8,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 53.8
+    },
+    "after": {
+      "chunks": 52,
+      "chars_mean": 273,
+      "chars_median": 190,
+      "chars_min": 27,
+      "chars_max": 951,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 3.8,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 53.8
+    },
+    "applied": true
+  },
+  {
+    "document_id": "f015057d62c04b5992b874be20243423",
+    "filename": "Final Year Project Report (1).pdf",
+    "before": {
+      "chunks": 83,
+      "chars_mean": 512,
+      "chars_median": 465,
+      "chars_min": 36,
+      "chars_max": 1592,
+      "pct_with_repeated_text": 8.4,
+      "pct_starting_mid_sentence": 7.2,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 7.2,
+      "pct_under_200_chars": 34.9
+    },
+    "after": {
+      "chunks": 82,
+      "chars_mean": 482,
+      "chars_median": 438,
+      "chars_min": 36,
+      "chars_max": 1544,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 12.2,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 36.6
+    },
+    "applied": true
+  },
+  {
+    "document_id": "1b108cfc718d4af8a5b4e684d44e3253",
+    "filename": "2009.06732.pdf",
+    "before": {
+      "chunks": 158,
+      "chars_mean": 711,
+      "chars_median": 762,
+      "chars_min": 23,
+      "chars_max": 1635,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 15.8,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 13.3
+    },
+    "after": {
+      "chunks": 158,
+      "chars_mean": 711,
+      "chars_median": 762,
+      "chars_min": 23,
+      "chars_max": 1633,
+      "pct_with_repeated_text": 0.0,
+      "pct_starting_mid_sentence": 15.8,
+      "pct_with_ligature_artifacts": 0.0,
+      "pct_with_hyphenation_breaks": 0.0,
+      "pct_under_200_chars": 13.3
+    },
+    "applied": true
+  }
+]

@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 from uuid import uuid4
 
+from src.services.document_rag.text_quality import clean_pdf_pages
+
 
 class DocumentService:
     MAX_FILE_BYTES = 25 * 1024 * 1024
@@ -105,18 +107,26 @@ class DocumentService:
                 continue
         raise ValueError("Could not decode the text file.")
 
+    @staticmethod
+    def _join_pdf_pages(page_texts: list[str]) -> str:
+        """Clean page texts (ligatures, hyphenation, running headers and
+        page numbers) and join them with [Page N] markers."""
+        cleaned = clean_pdf_pages(page_texts)
+        parts = [
+            f"[Page {index}]\n{text}"
+            for index, text in enumerate(cleaned, start=1)
+            if text.strip()
+        ]
+        return "\n\n".join(parts)
+
     @classmethod
     def _extract_pdf(cls, raw_bytes: bytes) -> tuple[str, int]:
         # First choice: pypdf, because it is lightweight.
         try:
             from pypdf import PdfReader
             reader = PdfReader(io.BytesIO(raw_bytes))
-            parts = []
-            for index, page in enumerate(reader.pages, start=1):
-                page_text = page.extract_text() or ""
-                if page_text.strip():
-                    parts.append(f"[Page {index}]\n{page_text.strip()}")
-            text = "\n\n".join(parts)
+            page_texts = [page.extract_text() or "" for page in reader.pages]
+            text = cls._join_pdf_pages(page_texts)
             if text.strip():
                 return text, len(reader.pages)
         except ImportError:
@@ -129,12 +139,8 @@ class DocumentService:
         try:
             import fitz
             pdf = fitz.open(stream=raw_bytes, filetype="pdf")
-            parts = []
-            for index, page in enumerate(pdf, start=1):
-                page_text = page.get_text("text") or ""
-                if page_text.strip():
-                    parts.append(f"[Page {index}]\n{page_text.strip()}")
-            text = "\n\n".join(parts)
+            page_texts = [page.get_text("text") or "" for page in pdf]
+            text = cls._join_pdf_pages(page_texts)
             if text.strip():
                 return text, len(pdf)
         except ImportError:
