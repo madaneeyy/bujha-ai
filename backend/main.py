@@ -42,6 +42,7 @@ from backend.routes.chat import router as chat_router
 from backend.services.chat_service import get_chat, get_chat_sources
 from backend.services.source_service import list_sources
 from backend.services import llm_service
+from backend.services import metrics_service
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -888,6 +889,12 @@ def root() -> Dict[str, Any]:
 # HEALTH
 # ============================================================
 
+@app.get("/metrics")
+def metrics() -> Dict[str, Any]:
+    """Per-stage latency (p50 / p95 / max) of recent /ask requests."""
+    return metrics_service.snapshot()
+
+
 @app.get("/health")
 def health() -> Dict[str, Any]:
     provider_health = llm_service.check_connection()
@@ -1096,6 +1103,7 @@ def _build_rag_response_payload(
     )
 
     _print_stage_timings(timings=timings, ollama_metrics=ollama_metrics)
+    metrics_service.record_request(context_scope, timings)
     print("\\n" + "=" * 72)
     print("RAG REQUEST PERFORMANCE")
     print("=" * 72)
