@@ -225,3 +225,61 @@ k = 60); only the metadata weight stays per query type.
   equal or better on every aggregate metric, fewer hand-tuned parameters,
   and the clearest gain in the configuration that is actually deployed.
   Reversible with `RETRIEVAL_FUSION_MODE=tuned`.
+
+---
+
+# Benchmark v2: 99 questions over 3 documents (run 20261202T101919Z)
+
+Dataset `evaluation/datasets/benchmark_v2.json`: the 32 v1 questions (report,
+author-labelled) plus 67 questions over two arXiv surveys (LLM-drafted,
+independently LLM-reviewed, **not human-verified**; see
+`evaluation/datasets/README.md`). Same protocol, models and seed as above.
+
+| Configuration | Recall@1 | Recall@5 | Recall@10 | MRR | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| BM25 only | 0.4394 | 0.6970 | 0.8588 | 0.7204 | 0.7079 |
+| Dense only | 0.2391 | 0.5951 | 0.7189 | 0.5120 | 0.5299 |
+| BM25 + Dense, RRF | 0.4234 | 0.7138 | 0.8392 | 0.7219 | 0.7051 |
+| RRF + reranker | 0.5497 | 0.7532 | 0.8099 | 0.8266 | 0.7614 |
+| RRF + reranker + MMR | 0.5497 | 0.7507 | 0.7956 | 0.8272 | 0.7532 |
+| Full pipeline (tuned fusion, fp32 reranker) | 0.5556 | 0.7790 | 0.8736 | 0.8471 | 0.7971 |
+| Full pipeline, equal-weight RRF | 0.5556 | 0.7840 | 0.8722 | 0.8466 | 0.7960 |
+| Full pipeline, no query expansion | 0.5556 | 0.7944 | 0.8798 | 0.8498 | 0.8010 |
+| **Current production** (equal-weight RRF + int8 reranker) | 0.5556 | 0.7840 | 0.8764 | 0.8482 | 0.7973 |
+| Full, no reranker, tuned fusion | 0.4360 | 0.7618 | 0.8828 | 0.7397 | 0.7316 |
+| **Full, no reranker, equal-weight RRF (deployed on Render)** | 0.4259 | 0.7933 | 0.8823 | 0.7346 | 0.7298 |
+
+95% CIs, per-document and per-query-type tables, and per-question ranks are
+in the run's `report.md` (evaluation/results/, not committed).
+
+## Findings on v2
+
+1. **The v1 conclusions hold on the larger benchmark.** The reranker is the
+   largest contributor (full pipeline vs. no reranker: ΔMRR -0.1074,
+   CI [-0.1593, -0.0597]; ΔnDCG@10 -0.0655, CI [-0.1007, -0.0326]), and the
+   full pipeline beats every reduced configuration significantly on MRR and
+   nDCG@10. Dense-only is the weakest (MRR 0.5120).
+2. **Combining BM25 and dense no longer hurts** (MRR 0.7219 vs 0.7204;
+   Recall@5 0.7138 vs 0.6970). On v1 alone it did, so that v1 result was
+   specific to the report.
+3. **Equal-weight RRF and the int8 reranker are neutral** inside the full
+   pipeline: every CI includes 0 (production vs. full: ΔMRR +0.0011,
+   ΔRecall@5 +0.0051, ΔnDCG@10 +0.0002). Without the reranker, equal-weight
+   RRF raises Recall@5 (0.7618 → 0.7933) but lowers MRR slightly
+   (0.7397 → 0.7346); neither difference is statistically reliable on v2.
+   The v1 Recall@5 gain (0.5286 → 0.6130) did not generalise in size.
+4. **Query expansion still shows no benefit** (removing it: ΔRecall@5
+   +0.0155, CI [+0.0000, +0.0404]; MRR and nDCG differences include 0).
+5. **The query classifier does not generalise.** Accuracy is 32/32 on the v1
+   questions it was developed on but 14/35 (0.40) and 13/32 (0.41) on the
+   two new documents (0.596 overall). Most errors label overview questions
+   as factual (11) and methodology questions as "focused" (9). Retrieval
+   quality stays high despite this because the type only adjusts fusion
+   weights and expansion, but per-type tuning is evidently fitted to v1.
+6. **Scores are much higher on the two surveys than on the report**
+   (full pipeline MRR 0.8711 and 0.9369 vs 0.7248). Possible reasons:
+   cleaner, more structured survey text and the different labelling process
+   (LLM-drafted questions may be easier to retrieve). This should not be
+   read as the system being better on surveys without human-verified labels.
+7. **Still failing** (no relevant chunk in the top 10, full pipeline): FACT04,
+   FACT05, METH06, RES04 (report) and VM-OV06 (Vision Mamba survey).
