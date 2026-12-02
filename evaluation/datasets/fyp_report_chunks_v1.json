@@ -1,0 +1,508 @@
+{
+  "chunks": [
+    {
+      "chunk_index": 0,
+      "content": "A PROJECT REPORT\n\non\n“A CROSS-DOMAIN STUDY OF ACCURACY,",
+      "page": 1,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 1,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION\n\nMODELS”\nSubmitted to\nKIIT Deemed to be University\nIn Partial Fulfilment of the Requirement for the Award of\nBACHELOR’S DEGREE IN",
+      "page": 1,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 2,
+      "content": "COMPUTER SCIENCE AND ENGINEERING\n\nBY",
+      "page": 1,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 3,
+      "content": "SUJIT PANGENI\n\n22054085\n22054067\n22054051\n22054099\n22054293",
+      "page": 1,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 4,
+      "content": "KIIT Deemed to be University\nSchool of Computer Engineering\nBhubaneswar, ODISHA 751024",
+      "page": 2,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 5,
+      "content": "CERTIFICATE\n\nThis is certify that the project entitled\n“A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION,",
+      "page": 2,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 6,
+      "content": "AND ROBUSTNESS IN CNN, TRANSFORMER, AND\n\nSEQUENTIAL VISION MODELS”\nsubmitted by",
+      "page": 2,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 7,
+      "content": "SUJIT PANGENI\n\n22054085\n22054067\n22054051\n22054099\n22054293\nis a record of bonafide work carried out by them, in the partial fulfilment of the\nrequirement for the award of Degree of Bachelor of Engineering (Computer Science\n& Engineering) at KIIT Deemed to be university, Bhubaneswar. This work is done\nduring year 2025-2026, under our guidance.",
+      "page": 2,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 8,
+      "content": "Acknowledgements\n\nWe express our sincere gratitude to NAYAN KUMAR SUBHASHIS BEHERA,\nSchool of Computer Engineering, KIIT Deemed to be University, for his\nvaluable guidance, constant encouragement, and constructive suggestions\nthroughout the development of this project. His insights helped shape the\nexperimental design and the interpretation of the results.\nWe acknowledge the use of the Kaggle platform for experiment execution and the\nopen-source deep learning ecosystem, which made it possible to carry out\nreproducible multi-seed experiments across three datasets.",
+      "page": 3,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 9,
+      "content": "ABSTRACT\n\nDeep learning models are often evaluated only on classification accuracy, although\ntwo models with similar accuracy may behave very differently when deployed in\nreal-world conditions. In practical applications such as satellite scene recognition\nand medical image analysis, confidence calibration and robustness to input\ncorruption are equally important. This project investigates that broader perspective\nby comparing a pretrained convolutional model (ResNet-18), a pretrained\ntransformer model (ViT-Small), and a sequential vision model built with Vision\nMamba across three datasets of different difficulty and structure: CIFAR-100,\nEuroSAT, and Brain MRI. The experiments were designed as a controlled multi-seed study using five random\nseeds, common evaluation metrics, temperature scaling, and robustness testing\nunder Gaussian noise and Gaussian blur.",
+      "page": 4,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 10,
+      "content": "re designed as a controlled multi-seed study using five random\nseeds, common evaluation metrics, temperature scaling, and robustness testing\nunder Gaussian noise and Gaussian blur.\n\nre designed as a controlled multi-seed study using five random\nseeds, common evaluation metrics, temperature scaling, and robustness testing\nunder Gaussian noise and Gaussian blur.\n\nThe results show that ViT-Small achieves\nthe best balance of accuracy and calibration on CIFAR-100, while ResNet-18 and\nViT-Small achieve similar clean accuracy on EuroSAT but differ dramatically\nunder corruption, with ViT-Small remaining stable and ResNet-18 degrading\nsharply. On the Brain MRI task, the convolutional baseline remains highly\ncompetitive, demonstrating that the preferred architecture depends on the dataset\nregime. Overall, the study shows that accuracy alone is not sufficient for model\nselection; calibration and robustness must be evaluated jointly. The project\ncontributes a reproducible analysis framework and a cross-domain experimental\ncomparison that is useful for both research and deployment-oriented settings. Keywords: Deep learning; calibration; robustness; Vision Transformer; Vision\nMamba; ResNet-18; temperature scaling; cross-domain evaluation.",
+      "page": 4,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 11,
+      "content": "8 Combined accuracy versus calibration plot across datasets and\n\nmodels\n14",
+      "page": 6,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 12,
+      "content": "9 Noise robustness comparison across datasets and models 14\n\nList of Tables",
+      "page": 6,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 13,
+      "content": "1 Test plan outlining data loading, training, calibration, and\n\nrobustness evaluation procedures\n13",
+      "page": 6,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 14,
+      "content": "INTRODUCTION\n\nIn recent years, deep learning has become the dominant approach for image \nclassification across natural images, remote sensing imagery, and medical data. However, many studies still report performance primarily through accuracy, even \nthough accuracy does not capture how trustworthy a model’s predictions are. In \nsafety-sensitive or decision-critical applications, a model that is accurate but poorly \ncalibrated or highly sensitive to corruption can still be unreliable in practice. This \nproject was motivated by that limitation and by the need to compare modern \narchitectures not only on their ability to classify images, but also on how \nconfidently and how robustly they make predictions. The problem addressed in this work is that architectures with similar clean-test \naccuracy can behave very differently when the input distribution changes or when \nthe model confidence is examined more closely.",
+      "page": 7,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 15,
+      "content": "work is that architectures with similar clean-test \naccuracy can behave very differently when the input distribution changes or when \nthe model confidence is examined more closely.\n\nwork is that architectures with similar clean-test \naccuracy can behave very differently when the input distribution changes or when \nthe model confidence is examined more closely.\n\nFor example, a convolutional \nnetwork may produce strong results on one dataset but fail under noise, while a \ntransformer may preserve performance better on structured imagery. Similarly, \npost-hoc calibration techniques such as temperature scaling are often assumed to \nimprove confidence estimates, but this assumption is not always valid across \narchitectures and tasks. These issues become especially important when the same \nmodel family is evaluated across domains with very different class structures and \ndata characteristics. To study these issues, three datasets were selected: CIFAR-100 for high-class-\ncount natural image classification, EuroSAT for structured satellite scene \nclassification, and Brain MRI for a smaller binary medical classification setting. Three architectures were compared: ResNet-18 as a convolutional baseline, ViT-\nSmall as a transformer-based model, and Vision Mamba as a sequential vision \nmodel based on state-space ideas.",
+      "page": 7,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 16,
+      "content": "hitectures were compared: ResNet-18 as a convolutional baseline, ViT-\nSmall as a transformer-based model, and Vision Mamba as a sequential vision \nmodel based on state-space ideas.\n\nhitectures were compared: ResNet-18 as a convolutional baseline, ViT-\nSmall as a transformer-based model, and Vision Mamba as a sequential vision \nmodel based on state-space ideas.\n\nThe experiments were repeated with five random \nseeds and evaluated using accuracy, F1-score, Expected Calibration Error (ECE), \nMaximum Calibration Error (MCE), temperature scaling, and robustness under \ncorrupted inputs. This report documents the complete experimental workflow, \nSchool of Computer Engineering, KIIT, BBSR 1",
+      "page": 7,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 17,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nanalyzes the observed trends, and explains the implications of the results for future \nmodel selection and deployment. \nThe report is organized as follows. Chapter 2 reviews the basic concepts and \nrelated work. Chapter 3 defines the problem statement and requirement \nspecifications. Chapter 4 presents the implementation methodology, verification \nplan, and analysis of results. Chapter 5 discusses the standards adopted in the \nproject. Chapter 6 concludes the work and outlines future scope.",
+      "page": 8,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 18,
+      "content": "BASIC CONCEPTS / LITERATURE REVIEW\n\nThis chapter introduces the core ideas used in the project and summarizes the \ntechnical background required to interpret the experiments. The study builds on \nthree major strands of deep learning research: convolutional neural networks, \ntransformer-based vision models, and state-space or sequential vision models. In \naddition, it relies on calibration theory and robustness evaluation, which have \nbecome increasingly important in modern machine learning assessment.",
+      "page": 8,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 19,
+      "content": "2.1 Convolutional Neural Networks and ResNet-18\n\nConvolutional neural networks (CNNs) are designed to exploit local spatial \nstructure through convolution filters and pooling operations. They are especially \neffective when local textures, edges, and shape fragments are strong predictive \ncues. ResNet-18 is a widely used CNN architecture that introduces residual \nconnections, which help train deeper networks by allowing gradients to propagate \nmore easily. Because of its relatively light size and strong ImageNet pretraining \navailability, ResNet-18 is a common baseline for image classification studies.",
+      "page": 8,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 20,
+      "content": "2.2 Vision Transformers and ViT-Small\n\nVision Transformers (ViTs) adapt the transformer architecture to images by \nsplitting an image into patches and processing the patch tokens with self-attention. \nUnlike CNNs, transformers can model long-range interactions directly and often \nSchool of Computer Engineering, KIIT, BBSR 2",
+      "page": 8,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 21,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\ncapture global context more effectively. ViT-Small is a compact transformer \nvariant that has enough capacity to model complex visual relationships while \nremaining practical for experimentation. In this project, ViT-Small serves as the \nrepresentative transformer model for cross-domain comparison.",
+      "page": 9,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 22,
+      "content": "2.3 Calibration and Confidence Reliability\n\nA model is well calibrated when its predicted confidence matches its actual \ncorrectness frequency. For example, among predictions made with 80% \nconfidence, approximately 80% should be correct. Calibration matters because \nhigh accuracy alone does not guarantee that the model’s confidence can be trusted. \nExpected Calibration Error (ECE) and Maximum Calibration Error (MCE) are \nstandard metrics used to summarize calibration quality. ECE measures average \nmiscalibration over confidence bins, while MCE captures the worst bin-level \ndeviation.",
+      "page": 9,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 23,
+      "content": "2.4 Temperature Scaling\n\nTemperature scaling is a popular post-hoc calibration technique that rescales the \nlogits of a trained model using a single scalar temperature parameter. The \ntemperature is chosen on a validation set, usually by minimizing negative log-\nlikelihood. A temperature above one softens the predicted probabilities, while a \ntemperature below one sharpens them. Although temperature scaling often \nimproves calibration, the experiments in this project show that its effect is \narchitecture- and dataset-dependent, and it may even worsen calibration in some \ncases.",
+      "page": 9,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 24,
+      "content": "2.5 Robustness Under Noise and Blur\n\nRobustness refers to the stability of model performance under input corruption, \nperturbation, or distribution shift. In this project, Gaussian noise and Gaussian blur \nwere used to study how the models behave when the visual input is degraded. \nThese corruptions are useful because they reveal whether the model relies on \nbrittle local patterns or can preserve performance when the image quality changes. \nSchool of Computer Engineering, KIIT, BBSR 3",
+      "page": 9,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 25,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nRobustness analysis is particularly important in satellite and medical imaging, \nwhere sensor noise and imaging artifacts are common.",
+      "page": 10,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 26,
+      "content": "2.6 Vision Mamba and Sequential Vision Models\n\nVision Mamba represents a newer family of sequence modeling methods based on \nstate-space ideas. Instead of using self-attention, Mamba-style blocks process \ntoken sequences with selective state updates and linear-time sequence modeling. In \nvision, this can be used after patch embedding so that an image becomes a \nsequence of patch tokens. The project uses a Vision Mamba-based sequential \nmodel to study whether a non-attention sequential inductive bias can generalize \nacross different visual domains.",
+      "page": 10,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 27,
+      "content": "2.7 Related Observations from Recent Research\n\nRecent literature has shown that transformers can match or exceed CNNs on \nseveral vision benchmarks, particularly when large-scale pretraining is available. \nAt the same time, calibration studies have shown that modern neural networks are \noften miscalibrated even when they are highly accurate. Robustness benchmarks \nhave also demonstrated that standard models can fail dramatically under simple \ncorruptions such as noise and blur. This project combines these threads and \nevaluates them jointly, which is valuable because deployment decisions depend on \nthe combined behavior rather than on one metric in isolation.",
+      "page": 10,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 28,
+      "content": "SPECIFICATIONS\n\nThe central problem addressed by this project is that image classification models \nare often compared only on accuracy, even though real-world usefulness depends \non reliability, confidence quality, and stability under corrupted inputs. A model that \nperforms well on a clean test set may still be unsuitable for deployment if it is \npoorly calibrated or if its predictions collapse when the input distribution changes. \nThe objective of this project is therefore to design a controlled experimental study \nSchool of Computer Engineering, KIIT, BBSR 4",
+      "page": 10,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 29,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nthat compares CNN, transformer, and sequential vision architectures across \nmultiple datasets using calibration and robustness metrics in addition to accuracy.",
+      "page": 11,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 30,
+      "content": "3.1 Project Planning\n\nThe project was planned in several stages. First, three datasets were selected to \nrepresent distinct image domains: CIFAR-100 for natural images, EuroSAT for \nremote sensing, and Brain MRI for medical data. Second, three architectures were \nchosen to represent different design philosophies: a convolutional network, a \ntransformer, and a sequential Vision Mamba model. Third, the experimental \nprotocol was standardized by using the same evaluation metrics, validation \nstrategy, and random seed setting across all datasets. Finally, additional analysis \nwas planned for temperature scaling and corruption robustness so that the results \nwould not be limited to clean accuracy alone.",
+      "page": 11,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 31,
+      "content": "3.2 Project Analysis (SRS)\n\nThe project requirements were analyzed in terms of both functional and non-\nfunctional goals. Functionally, the system must load the datasets, preprocess the \nimages, train the selected models, evaluate them on validation and test sets, \ncompute calibration metrics, and analyze robustness under corruption. Non-\nfunctionally, the system must be reproducible, modular, and computationally \nfeasible on the available Kaggle GPU environment. The analysis also considered \nfairness in comparison, meaning that every model was evaluated under a consistent \npipeline and the validation set was never used for test reporting.",
+      "page": 11,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 32,
+      "content": "3.2.1 Functional Requirements\n\n•Load and preprocess the three datasets with appropriate image resizing, \nnormalization, and augmentation. \n•Train ResNet-18, ViT-Small, and Vision Mamba on the same dataset split. \n•Repeat experiments using five random seeds to reduce variance. \n•Compute accuracy, F1-score, ECE, MCE, and temperature-scaled calibration \nmetrics. \n•Evaluate robustness using Gaussian noise and Gaussian blur. \nSchool of Computer Engineering, KIIT, BBSR 5",
+      "page": 11,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 33,
+      "content": "3.2.2 Non-Functional Requirements\n\n•Reproducibility through fixed random seeds and consistent data splits. \n•Scalability across Kaggle GPU sessions with controlled runtime. \n•Modularity so that the same utility functions can be reused for all datasets. \n•Transparency in evaluation, including clear separation of validation and test \ndata. \n•Interpretability of outputs through plots and summary statistics.",
+      "page": 12,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 34,
+      "content": "3.3.1 Design Constraints\n\nThe experiments were executed on Kaggle GPU environments with Python, \nPyTorch, torchvision, timm, NumPy, pandas, matplotlib, and SciPy. Because \ndifferent Kaggle accounts were used for separate datasets, the workflow had to be \norganized so that each experiment produced structured CSV output for later \naggregation. The main practical constraints were GPU memory, training time, and \nthe need to keep the pipeline reproducible across multiple runs.",
+      "page": 12,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 35,
+      "content": "3.3.2 System Architecture / Block Diagram\n\nThe system architecture follows a standard research pipeline. The input images are \nfirst loaded and preprocessed. The processed images are then passed to one of the \nselected models for training. After training, the model is evaluated on the held-out \ntest set for accuracy, F1-score, and calibration metrics. Temperature scaling is \napplied on the validation set to study post-hoc calibration, and corruption \nexperiments are performed to measure robustness. The final stage aggregates the",
+      "page": 12,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 36,
+      "content": "Figure 1: Workflow Summary\n\nSchool of Computer Engineering, KIIT, BBSR 6",
+      "page": 12,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 37,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nresults across seeds and datasets and presents them through plots and summary \ntables.",
+      "page": 13,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 38,
+      "content": "IMPLEMENTATION\n\nThis chapter describes how the project was implemented, how the experiments \nwere executed, and how the results were verified. The implementation was \norganized to ensure that the same evaluation logic could be applied across all \ndatasets and architectures. This makes the comparison more meaningful because \ndifferences in the results are driven by the model and dataset characteristics rather \nthan by ad hoc code changes.",
+      "page": 13,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 39,
+      "content": "4.1 Methodology / Proposal\n\nThe methodology begins with dataset preparation. CIFAR-100 was used in a \nstandard train-validation-test split, EuroSAT was divided into train, validation, and \ntest subsets, and the Brain MRI dataset was prepared for binary classification. Each \ndataset was resized and normalized before training. ResNet-18 and ViT-Small were \ninitialized with pretrained weights, while the Vision Mamba model was trained \nfrom scratch using Mamba-based sequential blocks applied to image patch tokens. \nTraining was performed with AdamW optimization, learning-rate scheduling, early \nstopping, and mixed-precision acceleration where available. \nTo improve reliability, each experiment was repeated with five different random \nseeds. This is important because a single run may be influenced by random \ninitialization, minibatch ordering, or the stochastic nature of optimization. The \nmetrics were then averaged across seeds and reported together with standard \ndeviations. This approach provides a more honest view of model behavior than a \nsingle best-case result. \nCalibration was measured using ECE and MCE. Temperature scaling was fitted on \nthe validation set only and then evaluated on the test set. Robustness was assessed \nby corrupting the test images with Gaussian noise and Gaussian blur at multiple \nstrengths. The experiment therefore captured not only how accurate each model is \nSchool of Computer Engineering, KIIT, BBSR 7",
+      "page": 13,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 40,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\non clean data, but also how trustworthy and stable its predictions are under less \nideal conditions.",
+      "page": 14,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 41,
+      "content": "4.1.1 Datasets Used in Implementation\n\nTo ensure a comprehensive and cross-domain evaluation, three datasets were \nincorporated into the experimental pipeline. Each dataset represents a distinct \nvisual domain and was processed using a unified preprocessing and training \nstrategy. Sample images from each dataset are included in the report to provide \nvisual insight into their structure and variability.",
+      "page": 14,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 42,
+      "content": "CIFAR-100\n\nCIFAR-100 was used as the primary benchmark for natural image classification. \nThe dataset consists of 60,000 RGB images of size 32 × 32 distributed across 100 \nclasses. Due to its high class diversity and relatively small image resolution, it \npresents a challenging scenario for feature extraction and generalization. \nDuring implementation, the dataset was resized and normalized to match the input \nrequirements of pretrained models. Standard data augmentation techniques such as \nrandom cropping and horizontal flipping were applied to improve generalization. \ntree cifar_4_label_52. building cifar_1_label_76. snail cifar_3_label_77 \nFigure 2: Sample Images from CIFAR-100 Dataset. \nEuroSAT \nEuroSAT was used to evaluate model performance on satellite imagery. It contains \nlabeled images from 10 land-use classes derived from Sentinel-2 data. Unlike \nSchool of Computer Engineering, KIIT, BBSR 8",
+      "page": 14,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 43,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nCIFAR-100, EuroSAT exhibits structured spatial patterns, making it suitable for \nstudying robustness and spatial reasoning. \nIn the implementation pipeline, the dataset was split into training, validation, and \ntest sets. Images were resized and normalized, and augmentation techniques were \napplied conservatively to preserve spatial semantics. \neurosat_0_Highway. eurosat_2_Residential. eurosat_4_Pasture \nFigure 3: Sample Images from EuroSAT Dataset. \nBrain MRI \nThe Brain MRI dataset was used to represent a medical imaging classification task. \nIt involves binary classification and contains brain scan images with relatively \nlimited data compared to the other datasets. \nGiven the sensitivity of medical data, preprocessing focused on normalization and \nresizing, with minimal augmentation to avoid distortion of clinically relevant \nfeatures. This dataset was particularly useful for evaluating model performance in \nlow-data regimes. \n mri_2 mri_3 mri_4 \nFigure 4: Sample Images from Brain MRI Dataset. \nSchool of Computer Engineering, KIIT, BBSR 9",
+      "page": 15,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 44,
+      "content": "4.1.2 Model Architectures and Training Setup\n\nThree architectures were implemented within a unified training pipeline to ensure \nfair comparison. All models were trained and evaluated using identical data splits, \noptimization strategies, and evaluation metrics. \nResNet-18 (CNN Baseline) \nResNet-18 was used as the convolutional baseline model. It was initialized with \npretrained weights and fine-tuned on each dataset. \nIts architecture relies on residual connections, enabling stable training and effective \nfeature extraction from local patterns. During implementation, the final \nclassification layer was modified to match the number of classes in each dataset. \nFigure 5: ResNet-18 Architecture \nViT-Small (Transformer Model) \nViT-Small was implemented as the transformer-based architecture using pretrained \nweights. Images were divided into fixed-size patches and processed using self-\nattention mechanisms. \nSchool of Computer Engineering, KIIT, BBSR 10",
+      "page": 16,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 45,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nThe model was fine-tuned for each dataset, with adjustments made to the \nclassification head. Its ability to model global dependencies made it particularly \nsuitable for structured datasets such as EuroSAT. \nFigure 6: Vision Transformer(ViT Architecture)",
+      "page": 17,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 46,
+      "content": "Vision Mamba (Sequential Model)\n\nThe Vision Mamba model was implemented as a sequential vision architecture \nusing patch-based tokenization followed by Mamba blocks. Unlike transformers, it \ndoes not rely on self-attention but instead uses selective state-space modeling. \nThe model was trained from scratch, making its performance more dependent on \ndataset size and structure. It was included to evaluate the effectiveness of \nsequential modeling in vision tasks.",
+      "page": 17,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 47,
+      "content": "Figure 7: Vision Mamba Architecture\n\nSchool of Computer Engineering, KIIT, BBSR 11",
+      "page": 17,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 48,
+      "content": "4.1.3 Unified Training Pipeline\n\nAll datasets and models were integrated into a common experimental pipeline to \nmaintain consistency: \n●Input images were resized and normalized \n●Models were trained using AdamW optimizer \n●Learning rate scheduling and early stopping were applied \n●Mixed precision training was used where available \n●Each experiment was repeated across five random seeds \nThis unified setup ensures that performance differences arise from model \ncharacteristics and dataset properties rather than inconsistencies in implementation.",
+      "page": 18,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 49,
+      "content": "4.2 Testing / Verification Plan\n\nVerification was carried out at multiple levels. First, the data pipeline was checked \nto ensure that the dataset splits and labels were loaded correctly. Second, model \ntraining was monitored to confirm that loss decreased and that validation metrics \nwere computed properly. Third, calibration and robustness outputs were compared \nacross seeds to ensure that the results were not accidental. Finally, summary CSV \nfiles were generated to support cross-dataset aggregation and reproducible \nanalysis. \nTable 1: Test plan outlining data loading, training, calibration, and robustness \nevaluation procedures \nTest ID Test Case Title Test Condition System Behavior Expected Result\nT01 Data loading Dataset files \navailable\nImages and labels \nare loaded \nsuccessfully\nCorrect train/val/test \nsplit\nT02 Model training One epoch training \nrun\nLoss decreases and \naccuracy is \ncomputed\nTraining loop \nexecutes without \nerror",
+      "page": 18,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 50,
+      "content": "T03 Calibration Validation\n\npredictions available\nECE and \ntemperature scaling \nare computed\nCalibration metrics \nare produced",
+      "page": 18,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 51,
+      "content": "T04 Robustness\n\nNoise and blur \napplied to test \nimages\nAccuracy changes \nacross corruption \nlevels\nRobustness curve is \ngenerated\nSchool of Computer Engineering, KIIT, BBSR 12",
+      "page": 18,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 52,
+      "content": "4.3 Result Analysis / Screenshots\n\nThe most important result of the project is that the relative ranking of the models \nchanges depending on the dataset and the evaluation criterion. On CIFAR-100, \nViT-Small achieves the best balance of accuracy and calibration, outperforming \nResNet-18 on both metrics. This suggests that the transformer representation is \nbetter suited to the higher class complexity of CIFAR-100. On EuroSAT, \nResNet-18 and ViT-Small achieve nearly identical clean accuracy, but their \nbehavior under corruption is very different. ViT-Small remains stable under noise, \nwhile ResNet-18 degrades sharply. This indicates that clean accuracy alone would \nlead to a misleading conclusion about deployment readiness. Brain MRI shows a different regime. Here, the convolutional baseline remains \nhighly competitive, and the difference between ResNet-18 and ViT-Small is much \nsmaller.",
+      "page": 19,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 53,
+      "content": "nt readiness. Brain MRI shows a different regime. Here, the convolutional baseline remains \nhighly competitive, and the difference between ResNet-18 and ViT-Small is much \nsmaller.\n\nnt readiness. Brain MRI shows a different regime. Here, the convolutional baseline remains \nhighly competitive, and the difference between ResNet-18 and ViT-Small is much \nsmaller.\n\nThis is consistent with the idea that small binary medical datasets often \nbenefit from strong convolutional priors and may not provide enough data for more \ncomplex architectures to show a clear advantage. Vision Mamba behaves in a more \ndomain-dependent manner: it is weakest on CIFAR-100 when trained from scratch, \nbetter on EuroSAT, and unstable on Brain MRI. This suggests that sequential \ninductive bias alone is not sufficient to guarantee strong vision performance \nwithout enough training support or pretraining. Temperature scaling produces one of the most interesting findings in the project. For ResNet-18, it often improves calibration by reducing overconfidence. For ViT-\nSmall, however, the effect is not uniformly positive, and in some cases calibration \nbecomes worse after temperature scaling. This result is important because it shows \nthat a standard post-hoc method cannot be assumed to work equally well for every \narchitecture.",
+      "page": 19,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 54,
+      "content": "becomes worse after temperature scaling. This result is important because it shows \nthat a standard post-hoc method cannot be assumed to work equally well for every \narchitecture.\n\nbecomes worse after temperature scaling. This result is important because it shows \nthat a standard post-hoc method cannot be assumed to work equally well for every \narchitecture.\n\nThe joint analysis of accuracy, ECE, and robustness therefore \nprovides a more complete picture than any single metric. School of Computer Engineering, KIIT, BBSR 13",
+      "page": 19,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 55,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nFigure 8: Combined accuracy versus calibration plot across datasets and models.\n\nFigure 9: Noise robustness comparison across datasets and models. \nSchool of Computer Engineering, KIIT, BBSR 14",
+      "page": 20,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 56,
+      "content": "4.4 Quality Assurance\n\nQuality assurance was maintained through reproducible data splits, fixed seeds, \nand validation-only temperature fitting. The same evaluation script was used across \nmodels to avoid metric inconsistencies. Cross-dataset summaries were generated \nfrom saved CSV outputs rather than from manual transcription, reducing the \nchance of reporting errors. The use of multiple seeds also served as a quality \ncheck, since unstable results are immediately visible when the standard deviation is \nreported.",
+      "page": 21,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 57,
+      "content": "5.1 Design Standards\n\nThe project report and experiments were organized according to commonly \naccepted academic and software engineering standards. The experimental pipeline \nfollows a clear input-processing-model-output structure, which makes the study \neasy to reproduce and extend. The report format follows the KIIT project-report \nSchool of Computer Engineering, KIIT, BBSR 15",
+      "page": 21,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 58,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\ntemplate, while the experimental results are summarized in a manner consistent \nwith standard research reporting practices.",
+      "page": 22,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 59,
+      "content": "5.2 Coding Standards\n\nThe code was written with modularity and clarity in mind. Separate functions were \nused for data loading, training, calibration, robustness testing, and summary \ngeneration. Meaningful variable names were used throughout, and common \npreprocessing steps were shared across datasets where possible. The \nimplementation also followed good practice by avoiding test-set leakage and by \nkeeping calibration fitting restricted to the validation set.",
+      "page": 22,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 60,
+      "content": "5.3 Testing Standards\n\nTesting and verification were carried out using held-out test sets, repeated seed \nexperiments, and statistical summaries. Calibration was assessed with ECE and \nMCE, while robustness was tested with multiple corruption strengths. The report \nalso incorporates significance testing across seeds where appropriate, which helps \ndetermine whether observed differences are stable or simply due to random \nvariation.",
+      "page": 22,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 61,
+      "content": "6.1 Conclusion\n\nThis project demonstrates that model selection for vision tasks should not be based \non accuracy alone. Across three datasets, the CNN, transformer, and sequential \nmodel families show different strengths depending on the domain. ViT-Small is \nparticularly strong on CIFAR-100 and highly robust on EuroSAT, while ResNet-18 \nremains competitive on the smaller Brain MRI task. The experiments also show \nSchool of Computer Engineering, KIIT, BBSR 16",
+      "page": 22,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 62,
+      "content": "TRANSFORMER, AND SEQUENTIAL VISION MODELS\n\nthat temperature scaling is not universally beneficial and that robustness can \ndiverge sharply even when clean accuracy is similar. These findings support a \nmore comprehensive view of model evaluation that includes calibration and \ncorruption sensitivity alongside accuracy. \nThe project also shows the importance of using multiple seeds and systematic \nvalidation. A single run can hide instability or exaggerate performance, whereas \nrepeated experiments reveal whether a result is reliable. Overall, the study provides \na practical framework for comparing vision models across different domains and \ngives evidence that deployment decisions should be based on a richer set of criteria \nthan test accuracy alone.",
+      "page": 23,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 63,
+      "content": "6.2 Future Scope\n\n•Use a pretrained Vision Mamba checkpoint to obtain a fairer comparison with \npretrained CNN and transformer models. \n•Extend the robustness study to additional corruptions such as salt-and-pepper \nnoise, motion blur, JPEG compression, and occlusion. \n•Investigate calibration methods beyond temperature scaling, including class-\nwise calibration or direct ECE-aware adjustment. \n•Test cross-domain transfer by evaluating models trained on one dataset and \nadapted to another related dataset. \n•Expand the study to larger medical or remote sensing datasets to further \nvalidate the observed trends. \nSchool of Computer Engineering, KIIT, BBSR 17",
+      "page": 23,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 64,
+      "content": "REFERENCES\n\n[1] K. He, X. Zhang, S. Ren, and J. Sun, \"Deep Residual Learning for Image \nRecognition,\" in Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR), \n2016, pp. 770-778. [2] A. Dosovitskiy et al., \"An Image is Worth 16x16 Words: Transformers for Image \nRecognition at Scale,\" in Proc. Int. Conf. Learning Representations (ICLR), 2021. [3] A. Gu and T. Dao, \"Mamba: Linear-Time Sequence Modeling with Selective State \nSpaces,\" arXiv:2312.00752, 2023. [4] C. Guo, G. Pleiss, Y . Sun, and K. Q. Weinberger, \"On Calibration of Modern Neural \nNetworks,\" in Proc. Int. Conf. Machine Learning (ICML), 2017, pp. 1321-1330. [5] M. Minderer, C. Heigold, N. Houlsby, and G. Gelly, \"Revisiting the Calibration of \nModern Neural Networks,\" in Proc. Adv. Neural Inf. Process. Syst. (NeurIPS), 2021. [6] D. Hendrycks and T. Dietterich, \"Benchmarking Neural Network Robustness to \nCommon Corruptions and Perturbations,\" in Proc. ICLR, 2019. [7] P. Helber, B. Bischke, A. Dengel, and D.",
+      "page": 24,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 65,
+      "content": "D. Hendrycks and T. Dietterich, \"Benchmarking Neural Network Robustness to \nCommon Corruptions and Perturbations,\" in Proc. ICLR, 2019. [7] P. Helber, B. Bischke, A. Dengel, and D.\n\nD. Hendrycks and T. Dietterich, \"Benchmarking Neural Network Robustness to \nCommon Corruptions and Perturbations,\" in Proc. ICLR, 2019. [7] P. Helber, B. Bischke, A. Dengel, and D.\n\nBorth, \"EuroSAT: A Novel Dataset and Deep \nLearning Benchmark for Land Use and Land Cover Classification,\" IEEE J. Sel. Topics \nAppl. Earth Observations Remote Sensing, vol. 12, no. 7, pp. 2217-2226, 2019. [8] J. Bernhard et al., \"U-Net: Convolutional Networks for Biomedical Image \nSegmentation,\" in Medical Image Computing and Computer-Assisted Intervention \n(MICCAI), 2015. [9] B. Zadrozny and C. Elkan, \"Obtaining Calibrated Probability Estimates from \nDecision Trees and Naive Bayesian Classifiers,\" in Proc. Int. Conf. Machine Learning \n(ICML), 2001. [10] Y . LeCun, Y . Bengio, and G. Hinton, \"Deep Learning,\" Nature, vol. 521, pp. 436-444, 2015. School of Computer Engineering, KIIT, BBSR 18",
+      "page": 24,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 66,
+      "content": "A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION, AND ROBUSTNESS IN CNN, TRANSFORMER, AND",
+      "page": 25,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 67,
+      "content": "SEQUENTIAL VISION MODELS\n\nINDIVIDUAL CONTRIBUTION REPORT:",
+      "page": 25,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 68,
+      "content": "SHIRISH BARAL\n\n222054085\nAbstract: This project conducts a cross-domain evaluation of CNN, Transformer, and\nSequential vision models across CIFAR-100, EuroSAT, and Brain MRI datasets. It compares\nmodels not only on accuracy but also on calibration and robustness under corrupted inputs.\nThe study highlights that models with similar accuracy can differ significantly in reliability.\nThe results provide insights into model selection for real-world deployment where\ntrustworthiness and stability are critical.\nIndividual contribution and findings: I was responsible for evaluation metrics,\ncalibration analysis, and robustness testing. I implemented accuracy, F1-score, Expected\nCalibration Error (ECE), Maximum Calibration Error (MCE), and temperature scaling. During\nplanning, I designed a unified evaluation pipeline and ensured reproducibility using multiple\nrandom seeds. From my analysis, I found that accuracy alone is insufficient for evaluating\nmodels. ViT-Small showed strong robustness, while ResNet-18 benefited the most from\ntemperature scaling. Calibration varied significantly across architectures.\nIndividual contribution to project report preparation: I contributed to Chapter 4\n(Testing, Verification, and Result Analysis) and Chapter 5.\nIndividual contribution for project presentation and demonstration: I\npresented evaluation metrics, calibration techniques, and robustness results.\nFull Signature of Supervisor: Full signature of the student:\n……………………………. ……………………………..\nSchool of Computer Engineering, KIIT, BBSR 19",
+      "page": 25,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 69,
+      "content": "A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION, AND ROBUSTNESS IN CNN, TRANSFORMER, AND",
+      "page": 26,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 70,
+      "content": "SEQUENTIAL VISION MODELS\n\nINDIVIDUAL CONTRIBUTION REPORT:",
+      "page": 26,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 71,
+      "content": "PRATIK TIMILSINA\n\n222054067\nAbstract: This project conducts a cross-domain evaluation of CNN, Transformer, and\nSequential vision models across CIFAR-100, EuroSAT, and Brain MRI datasets. It compares\nmodels not only on accuracy but also on calibration and robustness under corrupted inputs.\nThe study highlights that models with similar accuracy can differ significantly in reliability.\nThe results provide insights into model selection for real-world deployment where\ntrustworthiness and stability are critical.\nIndividual contribution and findings: I was responsible for implementing and fine-\ntuning the ResNet-18 model across all datasets. I modified the classification head according to\ndataset requirements and used pretrained weights for training. While planning, I focused on\nselecting appropriate hyperparameters, configuring the AdamW optimizer, and ensuring stable\ntraining across multiple seeds. From my experiments, I found that ResNet-18 performs\nstrongly on smaller datasets like Brain MRI but shows significant degradation under noise in\nEuroSAT. I also observed that the model tends to be overconfident, although temperature\nscaling improved its calibration.\nIndividual contribution to project report preparation: I contributed to Chapter 2\n(CNN section) and Chapter 4 (ResNet-18 implementation).\nIndividual contribution for project presentation and demonstration: I\npresented the CNN architecture, training workflow, and performance results.\nFull Signature of Supervisor: Full signature of the student:\n……………………………. ……………………………..\nSchool of Computer Engineering, KIIT, BBSR 20",
+      "page": 26,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 72,
+      "content": "A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION, AND ROBUSTNESS IN CNN, TRANSFORMER, AND",
+      "page": 27,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 73,
+      "content": "SEQUENTIAL VISION MODELS\n\nINDIVIDUAL CONTRIBUTION REPORT:",
+      "page": 27,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 74,
+      "content": "MADAN PANDEY\n\n222054051\nAbstract: This project conducts a cross-domain evaluation of CNN, Transformer, and\nSequential vision models across CIFAR-100, EuroSAT, and Brain MRI datasets. It compares\nmodels not only on accuracy but also on calibration and robustness under corrupted inputs.\nThe study highlights that models with similar accuracy can differ significantly in reliability.\nThe results provide insights into model selection for real-world deployment where\ntrustworthiness and stability are critical.\nIndividual contribution and findings: I implemented the Vision Transformer (ViT-\nSmall) model using pretrained weights. I handled patch embedding, fine-tuning, and adapted\nthe classification head for each dataset. During planning, I focused on ensuring stable training\nand fair comparison with other models. Through experimentation, I observed that ViT-Small\nperforms best on CIFAR-100 and demonstrates strong robustness under noise in EuroSAT.\nHowever, I found that calibration results vary, and temperature scaling does not always\nimprove calibration.\nIndividual contribution to project report preparation: I contributed to Chapter 2\n(Transformer section) and Chapter 4 (ViT implementation).\nIndividual contribution for project presentation and demonstration: I\nexplained transformer concepts, including self-attention, and demonstrated robustness\ncomparisons.\nFull Signature of Supervisor: Full signature of the student:\n……………………………. ……………………………..\nSchool of Computer Engineering, KIIT, BBSR 21",
+      "page": 27,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 75,
+      "content": "A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION, AND ROBUSTNESS IN CNN, TRANSFORMER, AND",
+      "page": 28,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 76,
+      "content": "SEQUENTIAL VISION MODELS\n\nINDIVIDUAL CONTRIBUTION REPORT:",
+      "page": 28,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 77,
+      "content": "GENISH KUMAR\n\n222054099\nAbstract: This project conducts a cross-domain evaluation of CNN, Transformer, and\nSequential vision models across CIFAR-100, EuroSAT, and Brain MRI datasets. It compares\nmodels not only on accuracy but also on calibration and robustness under corrupted inputs. The study highlights that models with similar accuracy can differ significantly in reliability. The results provide insights into model selection for real-world deployment where\ntrustworthiness and stability are critical. Individual contribution and findings: I was responsible for dataset preparation and\npreprocessing. I handled loading of CIFAR-100, EuroSAT, and Brain MRI datasets, and\nimplemented train-validation-test splits. I also applied resizing, normalization, and\naugmentation techniques while ensuring consistency across all datasets. While planning my\nwork, I focused on designing a reusable preprocessing pipeline that could be applied\nuniformly across different datasets and models.",
+      "page": 28,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 78,
+      "content": "sistency across all datasets. While planning my\nwork, I focused on designing a reusable preprocessing pipeline that could be applied\nuniformly across different datasets and models.\n\nsistency across all datasets. While planning my\nwork, I focused on designing a reusable preprocessing pipeline that could be applied\nuniformly across different datasets and models.\n\nI ensured minimal augmentation for medical\nimages to preserve critical features and used appropriate preprocessing for satellite imagery. Through implementation, I observed that preprocessing plays a crucial role in model\nperformance and stability. Proper normalization improved convergence, whereas excessive\naugmentation negatively impacted the Brain MRI dataset. Individual contribution to project report preparation: I contributed to Chapter 4\n(Dataset Implementation section) and parts of Chapter 3 (Functional Requirements). Individual contribution for project presentation and demonstration: I\nexplained the dataset handling process, preprocessing pipeline, and demonstrated data loading\nand visualization. Full Signature of Supervisor: Full signature of the student:\n……………………………. …………………………….. School of Computer Engineering, KIIT, BBSR 22",
+      "page": 28,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 79,
+      "content": "A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION, AND ROBUSTNESS IN CNN, TRANSFORMER, AND",
+      "page": 29,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 80,
+      "content": "SEQUENTIAL VISION MODELS\n\nINDIVIDUAL CONTRIBUTION REPORT:",
+      "page": 29,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 81,
+      "content": "SUJIT PANGENI\n\n222054293\nAbstract: This project conducts a cross-domain evaluation of CNN, Transformer, and\nSequential vision models across CIFAR-100, EuroSAT, and Brain MRI datasets. It compares\nmodels not only on accuracy but also on calibration and robustness under corrupted inputs.\nThe study highlights that models with similar accuracy can differ significantly in reliability.\nThe results provide insights into model selection for real-world deployment where\ntrustworthiness and stability are critical.\nIndividual contribution and findings: I implemented the Vision Mamba sequential\nmodel using patch tokenization and state-space modeling. I trained the model from scratch\nacross all datasets. While planning, I focused on integrating the model into the unified pipeline\nand addressing training challenges. From my observations, Vision Mamba performed weaker\non CIFAR-100 but showed better results on EuroSAT. It was unstable on the Brain MRI\ndataset due to limited data, indicating the importance of pretraining for such models.\nIndividual contribution to project report preparation: I contributed to Chapter 2\n(Vision Mamba section) and Chapter 4 (Sequential Model implementation).\nIndividual contribution for project presentation and demonstration: I\ndemonstrated the sequential modeling approach and compared it with CNN and Transformer\narchitectures.\nFull Signature of Supervisor: Full signature of the student:\n……………………………. ……………………………..\nSchool of Computer Engineering, KIIT, BBSR 23",
+      "page": 29,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 82,
+      "content": "A CROSS-DOMAIN STUDY OF ACCURACY, CALIBRATION, AND ROBUSTNESS IN CNN, TRANSFORMER, AND",
+      "page": 30,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    },
+    {
+      "chunk_index": 83,
+      "content": "SEQUENTIAL VISION MODELS\n\nPLAGIARISM REPORT:\nSchool of Computer Engineering, KIIT, BBSR 24",
+      "page": 30,
+      "document_id": "32ee9c3813254ab589f67a58f98e41c5"
+    }
+  ]
+}

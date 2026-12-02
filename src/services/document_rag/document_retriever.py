@@ -378,6 +378,89 @@ class DocumentRetriever:
         self.last_profile = p
         return results
 
+    # ------------------------------------------------------------------
+    # Evaluation entry point
+    # ------------------------------------------------------------------
+
+    #: Pipeline components that ``retrieve_ranked`` can switch off. All on
+    #: reproduces the production ranking (``retrieve``) up to MMR selection.
+    DEFAULT_COMPONENTS: Dict[str, bool] = {
+        "query_expansion": True,  # intent-specific query terms
+        "bm25": True,
+        "tfidf": True,
+        "dense": True,
+        "metadata": True,         # heading/section/entity score in the fusion
+        "query_filter": True,     # query-aware candidate filter
+        "reranker": True,         # cross-encoder reranking
+        "mmr": True,              # diversity-aware selection
+    }
+
+    def retrieve_ranked(
+        self,
+        question: str,
+        chunks: Sequence[Dict[str, Any]],
+        query_type: str | None = None,
+        k: int = 10,
+        components: Dict[str, bool] | None = None,
+    ) -> List[Dict[str, Any]]:
+        """Ranked evidence for evaluation and ablation studies.
+
+        Differs from ``retrieve`` only where evaluation needs it:
+        * individual components can be switched off (``components``);
+        * exactly ``k`` results are returned (``retrieve`` caps at 5-8);
+        * results stay in rank order (``retrieve`` adds neighbouring chunks
+          and re-sorts them into reading order for the LLM, which would make
+          rank metrics such as MRR meaningless).
+        """
+        c = {**self.DEFAULT_COMPONENTS, **(components or {})}
+        valid = self._prepare_chunks(chunks)
+        question = str(question or "").strip()
+        if not valid or not question:
+            return []
+
+        query_type = str(query_type or self._query_type(question)).strip().lower()
+        retrieval_question = (
+            self._expanded_query(question, query_type) if c["query_expansion"] else question
+        )
+        n = len(valid)
+        k = max(1, min(int(k), n))
+        zeros = [0.0] * n
+
+        bm25 = self._bm25_scores(retrieval_question, valid) if c["bm25"] else zeros
+        tfidf = self._tfidf_scores(retrieval_question, valid) if c["tfidf"] else zeros
+        dense = self._dense_scores(retrieval_question, valid) if c["dense"] else zeros
+
+        fused = self._fuse_ranks(
+            self._rank_indices(bm25) if c["bm25"] else [],
+            self._rank_indices(tfidf) if c["tfidf"] else [],
+            self._rank_indices(dense) if c["dense"] and any(dense) else [],
+            bm25, tfidf, dense, question, query_type, valid,
+            enabled={key: c[key] for key in ("bm25", "tfidf", "dense", "metadata")},
+        )
+
+        floor = 30 if query_type == "factual" else 48
+        candidates = fused[: min(len(fused), max(k * self.candidate_multiplier, floor, 60))]
+        if c["query_filter"]:
+            candidates = self._query_aware_filter(question, candidates, query_type)
+        if c["reranker"]:
+            candidates = self._rerank_candidates(question, candidates)
+        else:
+            candidates = sorted(
+                candidates,
+                key=lambda x: float(x.get("_pre_rerank_score", x.get("_hybrid_score", 0.0))),
+                reverse=True,
+            )
+
+        selected = self._mmr_select(candidates, k, question) if c["mmr"] else candidates[:k]
+
+        results = []
+        for rank, item in enumerate(selected[:k], 1):
+            r = {key: value for key, value in item.items() if not key.startswith("_")}
+            r.update({"rank": rank, "query_type": query_type,
+                      "relevance_score": round(float(item.get("_hybrid_score", 0.0)), 4)})
+            results.append(r)
+        return results
+
 
     # ------------------------------------------------------------------
     # Chunk preparation
@@ -872,20 +955,35 @@ class DocumentRetriever:
     # Hybrid fusion
     # ------------------------------------------------------------------
 
-    def _fuse_ranks(self,bm25_rank,tfidf_rank,dense_rank,bm25_scores,tfidf_scores,dense_scores,question,query_type,chunks):
-        if query_type=="factual": w={"bm25":.48,"tfidf":.27,"dense":.15,"metadata":.10}
-        elif query_type=="overview": w={"bm25":.24,"tfidf":.16,"dense":.30,"metadata":.30}
-        elif query_type=="comparison": w={"bm25":.30,"tfidf":.16,"dense":.24,"metadata":.30}
-        elif query_type=="methodology": w={"bm25":.34,"tfidf":.20,"dense":.21,"metadata":.25}
-        else: w={"bm25":.30,"tfidf":.20,"dense":.35,"metadata":.15}
+    @staticmethod
+    def _fusion_weights(query_type: str) -> Dict[str, float]:
+        """Per-query-type weights of the weighted reciprocal-rank fusion."""
+        if query_type=="factual": return {"bm25":.48,"tfidf":.27,"dense":.15,"metadata":.10}
+        if query_type=="overview": return {"bm25":.24,"tfidf":.16,"dense":.30,"metadata":.30}
+        if query_type=="comparison": return {"bm25":.30,"tfidf":.16,"dense":.24,"metadata":.30}
+        if query_type=="methodology": return {"bm25":.34,"tfidf":.20,"dense":.21,"metadata":.25}
+        return {"bm25":.30,"tfidf":.20,"dense":.35,"metadata":.15}
+
+    def _fuse_ranks(self,bm25_rank,tfidf_rank,dense_rank,bm25_scores,tfidf_scores,dense_scores,question,query_type,chunks,enabled=None):
+        """Weighted RRF (k=60) plus a metadata score.
+
+        ``enabled`` (evaluation only) switches channels off by setting their
+        weight to 0, e.g. {"tfidf": False, "metadata": False}. When it is not
+        given, the production behaviour is unchanged.
+        """
+        w=self._fusion_weights(query_type)
+        if enabled:
+            for k in ("bm25","tfidf","dense","metadata"):
+                if not enabled.get(k,True): w[k]=0.0
         if not any(dense_scores):
             total=w["bm25"]+w["tfidf"]
-            for k in ("bm25","tfidf"): w[k]+=w["dense"]*w[k]/max(total,1e-9)
-            w["dense"]=0
+            if total>0:
+                for k in ("bm25","tfidf"): w[k]+=w["dense"]*w[k]/total
+                w["dense"]=0
         maps={"bm25":{i:r for r,i in enumerate(bm25_rank,1)},"tfidf":{i:r for r,i in enumerate(tfidf_rank,1)},"dense":{i:r for r,i in enumerate(dense_rank,1)}}; fused=[]
         max_rrf=max((w["bm25"]+w["tfidf"]+w["dense"])/61,1e-9)
         for i,c in enumerate(chunks):
-            rr=sum(w[k]*(1/(60+maps[k][i]) if i in maps[k] else 0) for k in maps); nr=max(0,min(1,rr/max_rrf)); meta=self._metadata_score(question,c,query_type); hybrid=(1-w["metadata"])*nr+w["metadata"]*meta
+            rr=sum(w[k]*(1/(60+maps[k][i]) if i in maps[k] else 0) for k in maps); nr=max(0,min(1,rr/max_rrf)); meta=self._metadata_score(question,c,query_type) if w["metadata"]>0 else 0.0; hybrid=(1-w["metadata"])*nr+w["metadata"]*meta
             x=dict(c); x.update({"_hybrid_score":hybrid,"_bm25_score":bm25_scores[i],"_tfidf_score":tfidf_scores[i],"_dense_score":dense_scores[i],"_metadata_score":meta}); fused.append(x)
         return sorted(fused,key=lambda x:float(x["_hybrid_score"]),reverse=True)
 
