@@ -263,3 +263,8 @@ evaluation.rar
 .vscode/
 # Pinned checkouts for the GitHub retrieval benchmark (fetch_repos.py)
 evaluation/github_benchmark/repos/
+
+# Logo working files (concepts, test renders); the deliverables live in branding/final
+branding/concepts/
+branding/renders/
+branding/preview.html

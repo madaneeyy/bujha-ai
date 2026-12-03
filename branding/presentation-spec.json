@@ -1,0 +1,36 @@
+{
+  "brand": "Bujha AI",
+  "tagline": "Answers you can check",
+  "brief": "A research workspace that answers questions about papers, documents and code repositories from retrieved evidence, with numbered citations. Bujha comes from Nepali बुझ्नु, 'to understand'. The mark should feel grounded and precise, and step away from the sparkles, brains and gradients of AI branding.",
+  "adjectives": ["grounded", "precise", "trustworthy", "curious", "calm"],
+  "criteria": "Success: reads as 'b' at 16 px, carries the citation idea in one detail, works in one colour and on dark, and matches the product's navy and orange interface.",
+  "industry": "software",
+  "mockups": ["website", "favicon-tab", "readme", "app-icon", "terminal", "social"],
+  "nav": ["Discover", "Workspaces", "Evaluation"],
+  "brand_color": "#12233D",
+  "tile_color": "#12233D",
+  "greyscale": false,
+  "designer": "Bujha AI",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Footnote",
+      "symbol": "final/bujha-symbol.svg",
+      "lockup": "final/bujha-lockup-horizontal.svg",
+      "symbol_on_tile": "final/bujha-symbol-dark.svg",
+      "lockup_on_dark": "final/bujha-lockup-horizontal-dark.svg",
+      "idea": "A monoline b whose dot is a square footnote marker: every answer points to its evidence.",
+      "rationale": [
+        "The orange square is the one ownable detail and repeats as the j-dot in the wordmark",
+        "Custom geometric letters: stroke-based construction, no font licence needed",
+        "Uses the product's existing navy and orange, so logo and interface match"
+      ]
+    }
+  ],
+  "recommendation": "Footnote: the most legible at small sizes, and its citation square is distinctive among AI marks.",
+  "next_steps": [
+    "Replace the site favicon, header logo and social card",
+    "Use the horizontal lockup in the README",
+    "Run a trademark search before wider use"
+  ]
+}

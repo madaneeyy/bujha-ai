@@ -18,6 +18,7 @@ import {
 
 import { useTheme } from "../context/ThemeContext";
 import type { Workspace } from "../lib/api";
+import { BujhaMark } from "./BujhaMark";
 
 type AppSection =
   | "overview"
@@ -90,11 +91,7 @@ export function AppShell({
           ].join(" ")}
         >
           <div className="flex min-w-0 items-center gap-1.5">
-            <img
-              src="/bujhalogo.png"
-              alt="Bujha AI"
-              className="h-9 w-9 shrink-0 object-contain"
-            />
+            <BujhaMark className="h-8 w-8 shrink-0" />
 
             {sidebarExpanded && (
               <span className="truncate font-[var(--font-display)] text-sm font-semibold tracking-[-0.02em]">

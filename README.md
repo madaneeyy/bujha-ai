@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/final/bujha-lockup-horizontal-dark.svg">
+  <img alt="Bujha AI" src="branding/final/bujha-lockup-horizontal.svg" width="320">
+</picture>
+
 # Bujha AI
 
 ### Smart Research Dashboard
@@ -310,4 +315,5 @@ retrieval, AI/ML and software engineering.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The Bujha AI name and logo are not covered by
+the MIT license; see [branding/README.md](branding/README.md).

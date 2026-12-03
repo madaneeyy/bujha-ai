@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
+import { BujhaMark } from "./BujhaMark";
 
 type StartMode = "blank";
 
@@ -50,11 +51,7 @@ export function CreateWorkspacePage({
       <header className="border-b border-[var(--line)] bg-[var(--paper)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
           <div className="flex items-center gap-1.5">
-            <img
-              src="/bujhalogo.png"
-              alt="Bujha AI"
-              className="h-9 w-9 object-contain"
-            />
+            <BujhaMark className="h-8 w-8" />
 
             <span className="font-[var(--font-display)] text-sm font-semibold tracking-[-0.02em]">
               Bujha AI

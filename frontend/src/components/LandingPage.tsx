@@ -13,6 +13,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
+import { BujhaMark } from "./BujhaMark";
 interface LandingPageProps {
   onTryDemo: () => void;
   onSignIn: () => void;
@@ -73,11 +74,7 @@ export function LandingPage({ onTryDemo, onSignIn }: LandingPageProps) {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="group flex items-center gap-0.5"
           >
-            <img
-              src="/bujhalogo.png"
-              alt="Bujha AI"
-              className="h-11 w-11 object-contain transition-transform duration-200 group-hover:scale-[1.05]"
-            />
+            <BujhaMark className="h-9 w-9 transition-transform duration-200 group-hover:scale-[1.05]" />
              <span className="font-[var(--font-display)] text-sm font-semibold tracking-[-0.02em]">
                Bujha AI
              </span>
@@ -467,11 +464,7 @@ export function LandingPage({ onTryDemo, onSignIn }: LandingPageProps) {
         <section>
           <div className="mx-auto max-w-3xl px-6 py-16 text-center lg:px-8">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--paper)] p-1 transition-transform duration-300 hover:scale-105">
-              <img
-                src="/bujhalogo.png"
-                alt=""
-                className="h-full w-full rounded-lg object-contain"
-              />
+              <BujhaMark title="" className="h-full w-full" />
             </div>
 
             <h2 className="mt-6 font-[var(--font-display)] text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
