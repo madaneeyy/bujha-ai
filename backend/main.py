@@ -908,6 +908,23 @@ def metrics() -> Dict[str, Any]:
     return metrics_service.snapshot()
 
 
+@app.get("/llm/usage")
+def llm_usage() -> Dict[str, Any]:
+    """Remaining LLM allowance as last reported by the provider.
+
+    Read from Groq's rate-limit headers on the most recent call, so it costs
+    no API calls; it is empty until the first question after a restart.
+    """
+    provider = llm_service.get_provider()
+    limits = llm_service.get_rate_limits() if provider == "groq" else None
+    return {
+        "provider": provider,
+        "model": llm_service.get_model(),
+        "limits": limits,
+        "server_time": time.time(),
+    }
+
+
 @app.get("/health")
 def health() -> Dict[str, Any]:
     provider_health = llm_service.check_connection()

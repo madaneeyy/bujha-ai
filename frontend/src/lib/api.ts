@@ -963,3 +963,32 @@ export async function streamAsk(
 
   return finalData;
 }
+/* ============================================================
+   LLM usage (Groq allowance, read from its rate-limit headers)
+   ============================================================ */
+
+export interface LlmLimits {
+  model: string;
+  observed_at: number;
+  requests_per_day: number | null;
+  requests_remaining: number | null;
+  requests_reset_at: number | null;
+  tokens_per_minute: number | null;
+  tokens_remaining: number | null;
+  tokens_reset_at: number | null;
+}
+
+export interface LlmUsage {
+  provider: string;
+  model: string;
+  limits: LlmLimits | null;
+  server_time: number;
+}
+
+export async function getLlmUsage(): Promise<LlmUsage> {
+  return requestJson<LlmUsage>(
+    `${API_BASE_URL}/llm/usage`,
+    { method: "GET", headers: { Accept: "application/json" } },
+    "Could not load LLM usage.",
+  );
+}

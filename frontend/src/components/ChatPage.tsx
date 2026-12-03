@@ -49,6 +49,7 @@ import {
   type EvidenceItem,
   type SourceInfo,
 } from "./EvidencePanel";
+import { LlmUsageBadge } from "./LlmUsageBadge";
 
 // Markdown + KaTeX are loaded only when an answer is shown, keeping them out
 // of the initial bundle (landing, discover and sources pages).
@@ -1669,10 +1670,12 @@ export function ChatPage({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between px-2 pt-1">
-                <p className="font-[var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)]">
+              <div className="flex items-center justify-between gap-3 px-2 pt-1">
+                <p className="hidden font-[var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)] md:block">
                   Enter to send · Shift + Enter for newline
                 </p>
+
+                <LlmUsageBadge busy={sending} />
 
                 <p className="hidden font-[var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)] sm:block">
                   {visibleSelectedSourceCount > 0

@@ -1,4 +1,7 @@
 import os
+import re
+import threading
+import time
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -113,6 +116,10 @@ def chat(
             stream=stream,
         )
 
+        # Groq reports the remaining allowance on every response, including
+        # 429s; keep the latest values for GET /llm/usage.
+        record_rate_limits(response.headers)
+
         response.raise_for_status()
 
         if stream:
@@ -221,6 +228,63 @@ def check_connection() -> Dict[str, Any]:
         "model_available": False,
         "error": f"Unsupported LLM_PROVIDER: {LLM_PROVIDER}",
     }
+
+
+# ------------------------------------------------------------------
+# Groq rate limits (from response headers; no extra API calls)
+# ------------------------------------------------------------------
+
+_rate_limits: Dict[str, Any] = {}
+_rate_lock = threading.Lock()
+_DURATION_RE = re.compile(r"(\d+(?:\.\d+)?)(ms|h|m|s)")
+
+
+def _parse_duration(value: Optional[str]) -> Optional[float]:
+    """Groq reset times look like "6h15m50.4s", "2m59.56s" or "547ms"."""
+    if not value:
+        return None
+    units = {"h": 3600.0, "m": 60.0, "s": 1.0, "ms": 0.001}
+    parts = _DURATION_RE.findall(value.strip())
+    if not parts:
+        return None
+    return sum(float(number) * units[unit] for number, unit in parts)
+
+
+def _int_header(headers: Any, name: str) -> Optional[int]:
+    try:
+        return int(str(headers.get(name)).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def record_rate_limits(headers: Any) -> None:
+    """Store Groq's x-ratelimit-* headers. Requests are per day (rolling),
+    tokens per minute. Groq does not report the daily token allowance."""
+    if not headers or headers.get("x-ratelimit-limit-requests") is None:
+        return
+    now = time.time()
+    request_reset = _parse_duration(headers.get("x-ratelimit-reset-requests"))
+    token_reset = _parse_duration(headers.get("x-ratelimit-reset-tokens"))
+    snapshot = {
+        "model": GROQ_MODEL,
+        "observed_at": now,
+        "requests_per_day": _int_header(headers, "x-ratelimit-limit-requests"),
+        "requests_remaining": _int_header(headers, "x-ratelimit-remaining-requests"),
+        "requests_reset_at": now + request_reset if request_reset is not None else None,
+        "tokens_per_minute": _int_header(headers, "x-ratelimit-limit-tokens"),
+        "tokens_remaining": _int_header(headers, "x-ratelimit-remaining-tokens"),
+        "tokens_reset_at": now + token_reset if token_reset is not None else None,
+    }
+    with _rate_lock:
+        _rate_limits.clear()
+        _rate_limits.update(snapshot)
+
+
+def get_rate_limits() -> Optional[Dict[str, Any]]:
+    """Latest Groq allowance, or None before the first Groq call since the
+    process started (e.g. right after the free Render instance wakes)."""
+    with _rate_lock:
+        return dict(_rate_limits) if _rate_limits else None
 
 
 def extract_content(response: Any) -> str:
