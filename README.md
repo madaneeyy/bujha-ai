@@ -2,764 +2,328 @@
 
 ### Smart Research Dashboard
 
-Bujha AI is a full-stack AI research workspace for discovering, organizing, retrieving, and querying technical knowledge across research papers, GitHub repositories, machine-learning models, and uploaded documents.
+Bujha AI is a full-stack research workspace. You collect papers, uploaded
+documents and GitHub repositories in a workspace, then ask questions that are
+answered from retrieved evidence, with numbered citations you can inspect.
 
-The system combines multi-source research discovery with a hybrid retrieval pipeline consisting of semantic search, BM25, Reciprocal Rank Fusion, relevance filtering, neural reranking, and MMR-based evidence selection before generating grounded responses.
+The project is also an exercise in **measured retrieval engineering**. Every
+retrieval component was evaluated on frozen benchmarks with confidence
+intervals. Components that did not help were removed or switched off, and
+the results are reported as measured, including regressions and negative
+results.
 
-## Features 
-
-### Research Discovery
-
-Search and explore technical resources from:
-
-- [arXiv](https://arxiv.org/) — research papers and metadata
-- [GitHub](https://github.com/) — repositories and source code
-- [Papers With Code](https://paperswithcode.com/) — papers, methods, datasets, and paper-code relationships
-- [Hugging Face](https://huggingface.co/) — models and ML resources
-
-Results from different providers are normalized into a common research representation while preserving provider-specific metadata.
-
-### Workspace-Based Research
-
-Research is organized into persistent workspaces containing:
-
-- Research sources
-- Uploaded documents
-- Papers
-- GitHub repositories
-- Models
-- Chats
-- Recent activity
-
-This allows users to keep related research and conversations together instead of managing isolated searches.
-
-### Research Chat
-
-Users can ask questions against selected sources and documents.
-
-The chat layer supports:
-
-- Persistent conversations
-- Source and document attachments
-- Streaming responses
-- Retrieval metadata
-- Evidence display
-- Source attribution
-
-### Document Processing
-
-Supported formats:
-
-- PDF
-- DOCX
-- XLSX
-- PPTX
-
-Documents are processed into retrieval-friendly chunks while preserving structural metadata such as headings, section hierarchy, page information, chunk type, file path, and chunk indices.
-
-### GitHub Repository Retrieval
-
-Repositories can be used as research sources without sending an entire repository directly to the LLM.
-
-Repository content is:
-
-1. Acquired
-2. Filtered
-3. Chunked
-4. Made searchable
-5. Ranked
-6. Reduced to relevant evidence
-
-Caching and fallback acquisition paths are used to reduce unnecessary repeated repository retrieval.
-
-### Citations
-
-For arXiv-backed research items, Bujha AI can generate:
-
-- APA 7
-- BibTeX
-
-### Recent Activity
-
-Workspace activity is persisted for actions such as:
-
-- Documents added
-- Papers added
-- Models added
-- Repositories added
-- Chats started
-- Research performed
+![Research chat with cited evidence](screenshots/chat.png)
 
 ---
 
-# Architecture
+## Results at a glance
 
-```text
-┌───────────────────────────────┐
-│       React + TypeScript      │
-│           Frontend            │
-└───────────────┬───────────────┘
-                │
-                │ HTTP / JSON / Streaming
-                ▼
-┌───────────────────────────────┐
-│         FastAPI Backend       │
-└───────────────┬───────────────┘
-                │
-        ┌───────┼────────┬──────────────┐
-        │       │        │              │
-        ▼       ▼        ▼              ▼
-   Workspace Research   Chat        Activity
-      APIs      APIs    APIs           APIs
-        │       │        │              │
-        └───────┴────────┴──────────────┘
-                        │
-                        ▼
-             ┌─────────────────────┐
-             │      RAG Layer      │
-             └──────────┬──────────┘
-                        │
-         ┌──────────────┼──────────────┐
-         │              │              │
-         ▼              ▼              ▼
-    Semantic          BM25         Query Routing
-    Retrieval       Retrieval       & Relevance
-         │              │
-         └───────┬──────┘
-                 ▼
-        Reciprocal Rank Fusion
-                 │
-                 ▼
-        Relevance Filtering
-                 │
-                 ▼
-         CrossEncoder Reranking
-                 │
-                 ▼
-          MMR Evidence Selection
-                 │
-                 ▼
-          Grounded LLM Response
-```
+| What was measured | Benchmark | Result |
+|---|---|---|
+| **Document retrieval**, live site (no reranker, 512 MB host) | 99 questions, 3 documents | MRR 0.735, Recall@5 0.793 |
+| **Document retrieval**, best configuration (with int8 cross-encoder reranker) | same | MRR 0.848, Recall@5 0.784 |
+| **GitHub repository retrieval**, before → after | 200 questions, 20 pinned repositories | Hit@5 0.355 → 0.580, MRR 0.276 → 0.446 |
+| **Answer grounding** (LLM judge from a different model family) | 32 answers, 149 claims | 100% of answers cite evidence, 0 invalid citations, 1.8% of cited claims unsupported |
+| **PDF ingestion quality** | 6 live documents, 547 chunks | chunks with duplicated text: 30–36% → ~0% |
+
+Details, protocols and limitations are in [Evaluation](#evaluation).
 
 ---
 
-# Retrieval Pipeline
+## Features
 
-The retrieval pipeline is designed to combine the strengths of lexical and semantic search.
+**Research discovery:** search across
+[OpenAlex](https://openalex.org/) (shown as "Publications": journals,
+conferences and preprints), [arXiv](https://arxiv.org/),
+[GitHub](https://github.com/), Papers With Code and
+[Hugging Face](https://huggingface.co/). Results are normalised into one
+representation, de-duplicated across providers (by arXiv ID and DOI), and
+can be sorted by relevance, date or citation count.
 
-```text
-Query
-  │
-  ▼
-Classification / Routing
-  │
-  ├───────────────┐
-  ▼               ▼
-Semantic          BM25
-Retrieval        Retrieval
-  │               │
-  └───────┬───────┘
-          ▼
-     RRF Fusion
-          ▼
-  Relevance Filtering
-          ▼
- CrossEncoder Reranking
-          ▼
-  MMR Evidence Selection
-          ▼
-   Grounded Context
-          ▼
-        LLM
-          ▼
-     Final Response
-```
+**Workspaces:** persistent collections of papers, uploaded documents,
+repositories, models, chats and an activity log.
 
-## Query Classification
+**Document ingestion:** PDF, DOCX, XLSX and PPTX. PDFs are cleaned
+(ligatures, hyphenation, accents, running headers/footers, page numbers, arXiv
+stamps) and split into structure-aware chunks with page and section
+metadata. Open-access papers can be added straight from search results.
 
-Queries are routed into research-oriented categories such as:
+**Research chat:**
+* streaming answers grounded in retrieved evidence;
+* numbered citations linked to an evidence panel showing the cited passages;
+* a notice when an answer was cut off.
 
-- Factual
-- Methodology
-- Overview
-- Comparison
-- Limitation
-- Cross-source / relationship queries
+**GitHub repositories as sources:** questions about a repository are
+answered from the relevant files only (see the
+[GitHub pipeline](#github-repository-pipeline)).
 
-## Semantic Retrieval
+**Citations:** APA 7 and BibTeX for papers (DOI and venue when known).
 
-Dense retrieval uses:
-
-```text
-sentence-transformers/all-MiniLM-L6-v2
-```
-
-The embedding layer supports both local Sentence Transformer inference and remote Hugging Face inference.
-
-## BM25 Retrieval
-
-BM25 provides lexical retrieval for exact technical terminology, identifiers, filenames, symbols, repository-specific terms, and other keyword-sensitive queries.
-
-Searchable metadata can include:
-
-```text
-path
-category
-section
-parent_section
-section_path
-chunk_type
-language
-symbol
-```
-
-## Reciprocal Rank Fusion
-
-Semantic and BM25 rankings are combined using Reciprocal Rank Fusion (RRF).
-
-This provides a single candidate ranking that benefits from both semantic similarity and exact lexical matching.
-
-## Relevance Filtering
-
-Retrieved candidates are filtered using relevance scoring and duplicate removal before final evidence selection.
-
-## CrossEncoder Reranking
-
-For the document RAG path, candidate chunks can undergo second-stage CrossEncoder reranking to improve query-aware ordering.
-
-## MMR Evidence Selection
-
-Maximum Marginal Relevance is used to reduce redundant evidence while retaining highly relevant primary results.
-
-The selection priority is:
-
-```text
-Relevance
-   ↓
-Exact technical matching
-   ↓
-Complementary evidence
-   ↓
-Diversity
-```
+**Operational endpoints:**
+* `GET /metrics`: per-stage latency (p50 / p95 / max);
+* `GET /llm/usage`: remaining Groq allowance, shown in the chat.
 
 ---
 
-# Structure-Aware Chunking
+## Architecture
 
-Bujha AI does not rely solely on naive fixed-size text splitting.
+```text
+React + TypeScript (Vercel)
+        │  HTTP / JSON / server-sent events
+        ▼
+FastAPI backend (Render, 512 MB)
+  ├── Research search ── OpenAlex · arXiv · GitHub · Papers With Code · Hugging Face
+  ├── Workspaces, sources, chats, activity ── Supabase Postgres + Storage
+  ├── Document RAG ── chunks + 384-d embeddings in Postgres (pgvector)
+  ├── GitHub RAG ── GitHub REST API → file selection → chunking → hybrid retrieval
+  └── Answer generation ── Groq (openai/gpt-oss-120b); Ollama for local development
+```
 
-The chunking pipeline preserves useful structure including:
+### Document RAG pipeline
 
-- Headings
-- Heading hierarchy
-- Parent sections
-- Section paths
-- Paragraphs
-- Lists
-- Fenced code blocks
-- File paths
-- Programming language
-- Chunk type
-- Chunk indices
-- Page information
+```text
+question ─► query classification ─► query expansion
+          ─► BM25 + TF-IDF + dense (MiniLM int8 / pgvector)
+          ─► reciprocal-rank fusion (equal weights) + metadata score
+          ─► query-aware filter ─► cross-encoder reranker (optional, int8)
+          ─► MMR diversity ─► neighbour-chunk expansion ─► context budget
+          ─► LLM with numbered evidence ─► answer with [n] citations
+```
 
-This metadata is available to downstream retrieval and relevance components.
+Embeddings use `fastembed` (ONNX) with the int8 `all-MiniLM-L6-v2`. That costs
+less memory than PyTorch and fits the 512 MB host. The cross-encoder reranker
+is the largest single quality gain (MRR −0.107 without it), but it is off on
+the free host because of memory; the backend enables it automatically when at
+least 1 GB is available.
 
-For code repositories, preserving file paths, language, symbols, and structural information helps distinguish otherwise similar chunks.
+### GitHub repository pipeline
+
+```text
+question ─► path selection   up to 24 files chosen from the repository tree:
+                             legacy path matching fused (RRF) with BM25 over
+                             stemmed path tokens, plus LLM-suggested file names;
+                             primary source ranked above tests/examples/docs
+          ─► content selection  fetch candidates, keep the 5 most relevant files
+          ─► chunking + hybrid BM25/dense retrieval ─► top 5 chunks ─► LLM
+```
+
+The repository is never sent wholesale to the LLM. Each of the measured
+improvements is behind an environment switch (`GITHUB_*` in `.env.example`).
 
 ---
 
-# Research Sources
+## Evaluation
 
-| Source | Purpose |
+All benchmarks follow the same rules:
+* frozen corpora and datasets, recorded by SHA-256;
+* fixed seeds, with model names and versions recorded;
+* paired bootstrap 95% confidence intervals (2,000 resamples);
+* every number reported as measured.
+
+Gold labels are never changed to improve a score.
+
+### Document retrieval: [`evaluation/ABLATION.md`](evaluation/ABLATION.md)
+
+The benchmark covers 99 questions on 3 documents with page-level gold
+labels. 32 of them are author-labelled. The other 67 were drafted by an LLM
+and independently reviewed by an LLM; **they are not human-verified**.
+
+| Configuration | Recall@5 | MRR | nDCG@10 |
+|---|---:|---:|---:|
+| BM25 only | 0.697 | 0.720 | 0.708 |
+| Dense only | 0.595 | 0.512 | 0.530 |
+| BM25 + dense (RRF) | 0.714 | 0.722 | 0.705 |
+| + cross-encoder reranker | 0.753 | 0.827 | 0.761 |
+| Best measured (full pipeline, int8 reranker) | 0.784 | 0.848 | 0.797 |
+| **Live site** (full pipeline, no reranker) | 0.793 | 0.735 | 0.730 |
+
+Findings:
+* **The reranker is the largest contributor.**
+* **Two simplifications cost nothing:** the int8 reranker and equal-weight
+  fusion perform the same as fp32 and hand-tuned weights, so both were
+  adopted.
+* **Query expansion shows no benefit.**
+* **The rule-based query classifier is overfit:** it scores 100% on the
+  questions it was developed on and about 40% on new documents.
+
+### GitHub retrieval: [`evaluation/github_benchmark/GITHUB_RETRIEVAL.md`](evaluation/github_benchmark/GITHUB_RETRIEVAL.md)
+
+The benchmark has 200 locked questions over 20 repositories pinned at fixed
+commits (Python, JS/TS, C/C++, Go and Java). It runs the exact production
+code path, with the GitHub API emulated offline from the checkouts. Each miss
+is attributed to the stage that lost the gold file. All design decisions were
+made on 10 repositories; the other 10 were held out.
+
+| Held-out test (100 questions) | Hit@5 | MRR |
+|---|---:|---:|
+| Before | 0.27 | 0.210 |
+| Path BM25 + primary-source preference + always 5 chunks | 0.41 | 0.317 |
+| + LLM-suggested file names (deployed) | 0.56 | 0.424 |
+
+* **Original bottleneck:** 107 of 129 misses happened before any file was
+  read, at path selection. The retriever also returned only 1–3 of the 5
+  requested chunks because of a similarity threshold.
+* **The LLM step is partly memorisation.** Its benefit is inflated on famous
+  repositories because the LLM may remember their file names. With the
+  repository name withheld, about half of the Hit@5 gain remains. For
+  arbitrary repositories, the defensible figure is 0.27 → 0.41.
+* **Rejected changes:** a file-size prior, a larger candidate pool (worse,
+  and more API calls) and content-stage re-ranking. None gave a reliable gain.
+
+### Answer grounding: [`evaluation/GROUNDING.md`](evaluation/GROUNDING.md)
+
+Answers from `gpt-oss-120b` are split into claims. A judge from a different
+model family (`qwen3.8-27b`) checks each cited claim against the cited
+passages.
+
+* **Citations:** all 32 answers cite evidence, and no citation is invalid.
+* **Support:** 64.5% of cited claims are fully supported (95% CI 50.5–77.9%),
+  33.7% partially supported and 1.8% unsupported.
+* **Main failure mode:** added specifics, i.e. plausible details that are not
+  in the cited passage.
+* **Caveat:** the judge has not been validated against human labels.
+
+### Data quality: [`evaluation/DATA_QUALITY.md`](evaluation/DATA_QUALITY.md)
+
+The chunker added the overlap between neighbouring chunks more than once, and
+PDF artefacts reached the index. After the fix:
+* **duplicated text:** 30–36% of chunks → ~0%;
+* **ligature artefacts:** up to 68% → 0%;
+* **hyphenation breaks:** up to 68% → 0%.
+
+All live documents were re-processed and re-embedded.
+
+### Reproducing
+
+```bash
+python -m evaluation.run_benchmark --dataset evaluation/datasets/benchmark_v2.json
+python -m evaluation.run_grounding                      # needs an LLM API key
+python -m evaluation.github_benchmark.fetch_repos       # ~1.3 GB, pinned commits
+python -m evaluation.github_benchmark.run_github_benchmark --config legacy --config production
+```
+
+The GitHub benchmark's LLM suggestions are cached in the repository, so it
+reproduces without an API key.
+
+---
+
+## Engineering for a free 512 MB host
+
+The deployed backend runs on Render's free tier (512 MB RAM, 0.1 CPU).
+Keeping it inside that budget shaped several decisions:
+
+* **Lazy loading:** models and heavy libraries are imported on first use.
+* **Lean embeddings:** quantised ONNX models (int8 MiniLM) instead of
+  PyTorch, with a 256-token cap.
+* **Memory guard:** the reranker only loads when the container's memory
+  limit allows it.
+* **Robust external APIs:** retries with backoff that honour `Retry-After`.
+  arXiv results come through OpenAlex first, because arXiv's own API often
+  blocks shared cloud IPs. An expired GitHub token falls back to anonymous
+  access.
+* **Graceful degradation:** optional steps such as LLM query expansion have
+  a short timeout and fall back silently.
+* **Observability:** per-stage latency at `/metrics`, LLM allowance at
+  `/llm/usage`.
+* **CI:** GitHub Actions runs the backend tests (163) and the frontend build
+  on every push and pull request.
+
+---
+
+## Technology
+
+| Area | Stack |
 |---|---|
-| arXiv | Research paper discovery and metadata |
-| GitHub | Repository discovery and source-code retrieval |
-| Papers With Code | Papers, methods, datasets, and paper-code relationships |
-| Hugging Face | Model and ML resource discovery |
-
-External results are normalized into a shared `ResearchItem` representation so that different providers can be handled consistently by the application.
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, react-markdown + KaTeX |
+| Backend | Python 3.13, FastAPI, Pydantic, Requests/HTTPX |
+| Retrieval | BM25 (rank-bm25), TF-IDF (scikit-learn), fastembed (ONNX): MiniLM embeddings and cross-encoder, Snowball stemming, RRF, MMR |
+| Data | Supabase Postgres with pgvector, Supabase Storage |
+| LLM | Groq `openai/gpt-oss-120b`; Ollama for local development |
+| Documents | PyMuPDF, pypdf, python-docx, openpyxl, python-pptx |
+| Quality | pytest, GitHub Actions, offline benchmarks with bootstrap CIs |
 
 ---
 
-# Data Architecture
-
-Bujha AI uses **Supabase / PostgreSQL** for application persistence and **Supabase Storage** for uploaded document files.
-
-Core persistent entities include:
+## Project structure
 
 ```text
-workspaces
-workspace_sources
-workspace_documents
-documents
-document_chunks
-chats
-chat_sources
-chat_messages
-recent_activity
+backend/
+  main.py                      API routes, /ask pipeline, settings
+  services/                    LLM, metrics, GitHub settings and query expansion,
+                               document storage, pgvector, paper ingestion
+src/
+  collectors/                  OpenAlex, arXiv, GitHub, Papers With Code, Hugging Face
+  services/
+    research.py                multi-source search, de-duplication, ranking
+    document_rag/              chunker, PDF cleaning, retriever, evidence engine
+    github/                    GitHub content service, path ranking
+    github_rag/                chunker, hybrid retriever, embedding provider
+evaluation/
+  run_benchmark.py             document retrieval ablation
+  run_grounding.py             claim-level grounding with an LLM judge
+  github_benchmark/            GitHub retrieval benchmark (offline API, pinned repos)
+  datasets/                    frozen corpora and question sets
+  *.md                         write-ups: ABLATION, GROUNDING, DATA_QUALITY
+frontend/src/                  React app (chat, evidence panel, discovery, workspaces)
+scripts/                       document re-processing and embedding backfill
+tests/                         unit tests (run in CI)
 ```
-
-### Storage
-
-```text
-Supabase / PostgreSQL
-│
-├── Workspaces
-├── Sources
-├── Documents
-├── Document Chunks
-├── Chats
-├── Messages
-└── Recent Activity
-
-Supabase Storage
-└── Uploaded Documents
-```
-
-The document deletion workflow checks whether an underlying document is still referenced by another workspace before removing persistent document data and its stored file.
 
 ---
 
-# LLM Providers
+## Running locally
 
-Bujha AI supports separate inference paths for production and local development.
-
-### Production
-
-```text
-Provider: Groq
-Model: openai/gpt-oss-120b
-```
-
-### Local Development
-
-```text
-Provider: Ollama
-Model: qwen3:4b-instruct
-```
-
-This keeps the application architecture independent from a single inference environment.
-
----
-
-# Technology Stack
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- Tailwind-style utility classes
-- Lucide React
-
-### Backend
-
-- Python
-- FastAPI
-- Uvicorn
-- Pydantic
-- Requests
-- HTTPX
-- python-dotenv
-
-### Retrieval / AI
-
-- Retrieval-Augmented Generation (RAG)
-- BM25
-- Sentence Transformers
-- `all-MiniLM-L6-v2`
-- Reciprocal Rank Fusion
-- CrossEncoder reranking
-- Maximum Marginal Relevance
-- Query classification
-- Query-aware relevance scoring
-- NumPy
-- scikit-learn
-
-### Database / Storage
-
-- Supabase
-- PostgreSQL
-- Supabase Storage
-
-### Document Processing
-
-- PyPDF
-- PyMuPDF
-- python-docx
-- openpyxl
-- python-pptx
-
-### Research Integrations
-
-- arXiv
-- GitHub REST API
-- Papers With Code
-- Hugging Face API
-- Hugging Face Datasets Server
-
-### Development
-
-- Git
-- GitHub
-- pytest
-- JSON / filesystem caching
-
----
-
-# Project Structure
-
-A simplified view of the application structure:
-
-```text
-.
-├── frontend/
-│   └── ...
-│
-├── backend/
-│   ├── main.py
-│   └── ...
-│
-├── src/
-│   ├── collectors/
-│   │   ├── arxiv.py
-│   │   ├── github.py
-│   │   ├── huggingface.py
-│   │   └── paperswithcode.py
-│   │
-│   ├── clients/
-│   │   └── ...
-│   │
-│   ├── models/
-│   │   └── ...
-│   │
-│   ├── services/
-│   │   ├── research.py
-│   │   ├── relevance.py
-│   │   ├── semantic_search.py
-│   │   ├── context_router.py
-│   │   ├── github_rag/
-│   │   └── document_rag/
-│   │
-│   └── ...
-│
-├── tests/
-│   ├── test_arxiv.py
-│   ├── test_huggingface.py
-│   ├── test_paperswithcode.py
-│   ├── test_research_service.py
-│   └── test_hybrid_retrieval.py
-│
-├── requirements.txt
-└── README.md
-```
-
-The backend follows a service-oriented architecture:
-
-```text
-API Routes
-    ↓
-Application Services
-    ↓
-Research / Retrieval Components
-    ↓
-Persistence + External Providers
-```
-
-Heavy retrieval components are initialized lazily to reduce startup memory pressure in constrained deployment environments.
-
----
-
-# Evaluation
-
-Bujha AI includes a retrieval benchmark to measure search quality quantitatively.
-
-Current benchmark:
-
-| Metric | Result |
-|---|---:|
-| Questions | 32 |
-| Query Classification Accuracy | 100% |
-| MRR | 0.513 |
-| Recall@5 | 0.507 |
-| Recall@10 | 0.708 |
-| nDCG@5 | 0.447 |
-| nDCG@10 | 0.532 |
-
-The evaluation includes:
-
-- Recall@K
-- Precision@K
-- Mean Reciprocal Rank (MRR)
-- nDCG
-- Query classification accuracy
-- Per-question failure analysis
-
-These measurements are intended to evaluate the retrieval pipeline and identify weaknesses rather than claim universal answer accuracy.
-
----
-
-# Development Setup
-
-## Prerequisites
-
-- Python 3.x
-- Node.js
-- npm
-- Supabase project
-- LLM provider credentials
-
-Depending on the selected configuration, you may also need:
-
-- Groq API key
-- Ollama
-- Hugging Face token
-- GitHub token
-
----
-
-## Clone the Repository
+Prerequisites: Python 3.13 (the version CI uses), Node.js 22, a Supabase project,
+and a Groq API key (or a local Ollama).
 
 ```bash
 git clone https://github.com/madaneeyy/smart-research-dashboard.git
-
 cd smart-research-dashboard
-```
 
----
-
-## Backend
-
-Create a virtual environment:
-
-```bash
 python -m venv .venv
-```
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
 
-### Windows
-
-```bash
-.venv\Scripts\activate
-```
-
-### macOS / Linux
-
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Environment Variables
-
-Create a `.env` file using your own credentials.
-
-```env
-SUPABASE_URL=your_supabase_url
-SUPABASE_KEY=your_supabase_key
-
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-120b
-
-OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=qwen3:4b-instruct
-
-HF_TOKEN=your_huggingface_token
-GITHUB_TOKEN=your_github_token
-```
-
-Never commit secrets or API keys to the repository.
-
----
-
-## Run the Backend
-
-```bash
+cp .env.example .env               # then fill in your own keys
 uvicorn backend.main:app --reload
-```
 
----
-
-## Run the Frontend
-
-Install dependencies:
-
-```bash
+cd frontend
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
----
-
-## Run Tests
-
-```bash
-pytest
-```
+Run the tests with `python -m pytest -q`. Every setting is documented in
+[`.env.example`](.env.example). Never commit `.env`.
 
 ---
 
-# Deployment
+## Limitations
 
-The application is designed around the following deployment architecture:
-
-```text
-Frontend
-   │
-   ▼
-Vercel
-
-Backend
-   │
-   ▼
-Render
-
-Database
-   │
-   ▼
-Supabase / PostgreSQL
-
-Document Storage
-   │
-   ▼
-Supabase Storage
-
-LLM
-   │
-   ├── Groq
-   └── Ollama
-```
-
-The embedding provider abstraction also supports remote inference so that deployment environments do not necessarily need to load the local embedding model into the application process.
+* **Benchmarks are small:** document retrieval uses 3 documents, and 67 of
+  its 99 questions are LLM-drafted and not human-verified. Single gold labels
+  can mark a reasonable alternative answer as a miss.
+* **The live site runs without the reranker**, the largest measured quality
+  gain, because of the 512 MB memory limit.
+* **GitHub retrieval** still misses mostly at path selection: it only reads
+  files chosen by path. Large repositories such as Django and gRPC remain
+  weak.
+* **The grounding judge is not validated against human labels.** The
+  generator still adds unsupported specifics in about a third of the cited
+  claims.
+* **The query classifier is rule-based** and does not generalise to new
+  documents.
+* **Latency on the free host** has not been benchmarked under load.
 
 ---
 
-# Current Limitations
+## Author
 
-Bujha AI is an evolving engineering and experimentation project.
-
-Current limitations include:
-
-- Retrieval quality is not uniform across all query types.
-- Some overview and methodology queries have lower recall.
-- Some precise factual queries remain difficult.
-- Dense vector persistence is not currently implemented using `pgvector`.
-- The current benchmark contains 32 questions and is relatively small.
-- Evaluation results should not be interpreted as evidence of large-scale production traffic or commercial-scale usage.
-
-These limitations are documented intentionally so that system capabilities are represented by measurable evidence rather than by broad claims.
-
----
-
-# Roadmap
-
-The following areas are candidates for future development:
-
-### Persistent Vector Search
-
-Evaluate PostgreSQL with `pgvector` for persistent dense-vector storage and scalable vector retrieval.
-
-### Improved Context Reconstruction
-
-Use parent and neighboring chunks to improve context for broad overview and methodology queries.
-
-### Retrieval Ablation Studies
-
-Compare retrieval configurations using the same benchmark:
-
-```text
-BM25
-Dense Retrieval
-Hybrid + RRF
-Hybrid + Reranking
-Hybrid + Reranking + MMR
-```
-
-Measure each configuration using:
-
-- Recall@5
-- Recall@10
-- MRR
-- nDCG
-
-
-# Engineering Principles
-
-Bujha AI follows a few core design principles:
-
-**Evidence before generation**  
-Retrieve relevant evidence before asking the LLM to generate an answer.
-
-**Hybrid retrieval over single-method search**  
-Use both lexical and semantic retrieval because technical queries often require both.
-
-**Structure-aware processing**  
-Preserve document and repository structure where it contributes to retrieval quality.
-
-**Measured improvements**  
-Evaluate retrieval changes with benchmark metrics instead of relying only on qualitative examples.
-
-**Deployment-aware architecture**  
-Keep inference and retrieval components modular so the application can operate under constrained infrastructure.
-
----
-
-# What the Project Demonstrates
-
-Bujha AI brings together practical work across:
-
-- Full-stack application development
-- Backend API engineering
-- AI integration
-- Retrieval-Augmented Generation
-- Information retrieval
-- Semantic search
-- BM25
-- Hybrid retrieval
-- Ranking and reranking
-- Document processing
-- Code retrieval
-- Research-source integration
-- Database design
-- Cloud deployment
-- Retrieval evaluation
-
----
-
-# Repository
-
-**GitHub:**  
-https://github.com/madaneeyy/smart-research-dashboard
-
----
-
-# Author
-
-**Madan Pandey**
-
-Computer Science graduate focused on AI/ML, information retrieval, software engineering, and intelligent applications.
+**Madan Pandey**: computer science graduate focused on information
+retrieval, AI/ML and software engineering.
 
 - GitHub: https://github.com/madaneeyy
 - LinkedIn: https://www.linkedin.com/in/madaneeyy/
 
----
-
 ## License
 
-This project is currently maintained as a personal engineering and research project.
-
-
+MIT. See [LICENSE](LICENSE).
