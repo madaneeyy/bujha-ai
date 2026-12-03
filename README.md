@@ -2,6 +2,9 @@
 
 ### Smart Research Dashboard
 
+**Live demo: [bujha.vercel.app](https://bujha.vercel.app/)**. The free
+backend sleeps when idle, so the first request can take about a minute.
+
 Bujha AI is a full-stack research workspace. You collect papers, uploaded
 documents and GitHub repositories in a workspace, then ask questions that are
 answered from retrieved evidence, with numbered citations you can inspect.
