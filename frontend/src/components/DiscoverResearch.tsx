@@ -36,10 +36,6 @@ const SOURCES = [
   { id: "arxiv", label: "arXiv" },
   { id: "github", label: "GitHub" },
   {
-    id: "paperswithcode",
-    label: "PapersWithCode",
-  },
-  {
     id: "huggingface",
     label: "Hugging Face",
   },
@@ -429,7 +425,6 @@ export function DiscoverResearch({
         openalex: 0,
         arxiv: 0,
         github: 0,
-        paperswithcode: 0,
         huggingface: 0,
       };
 

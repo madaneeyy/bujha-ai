@@ -38,7 +38,7 @@ Details and protocols are in [Evaluation](#evaluation).
 **Research discovery:** search across
 [OpenAlex](https://openalex.org/) (shown as "Publications": journals,
 conferences and preprints), [arXiv](https://arxiv.org/),
-[GitHub](https://github.com/), Papers With Code and
+[GitHub](https://github.com/) and
 [Hugging Face](https://huggingface.co/). Results are normalised into one
 representation, de-duplicated across providers (by arXiv ID and DOI), and
 can be sorted by relevance, date or citation count.
@@ -75,7 +75,7 @@ React + TypeScript (Vercel)
         │  HTTP / JSON / server-sent events
         ▼
 FastAPI backend (Render, 512 MB)
-  ├── Research search ── OpenAlex · arXiv · GitHub · Papers With Code · Hugging Face
+  ├── Research search ── OpenAlex · arXiv · GitHub · Hugging Face
   ├── Workspaces, sources, chats, activity ── Supabase Postgres + Storage
   ├── Document RAG ── chunks + 384-d embeddings in Postgres (pgvector)
   ├── GitHub RAG ── GitHub REST API → file selection → chunking → hybrid retrieval
@@ -255,7 +255,7 @@ backend/
   services/                    LLM, metrics, GitHub settings and query expansion,
                                document storage, pgvector, paper ingestion
 src/
-  collectors/                  OpenAlex, arXiv, GitHub, Papers With Code, Hugging Face
+  collectors/                  OpenAlex, arXiv, GitHub, Hugging Face
   services/
     research.py                multi-source search, de-duplication, ranking
     document_rag/              chunker, PDF cleaning, retriever, evidence engine
