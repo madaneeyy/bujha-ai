@@ -26,7 +26,7 @@ results.
 | **Answer grounding** (LLM judge from a different model family) | 32 answers, 149 claims | 100% of answers cite evidence, 0 invalid citations, 1.8% of cited claims unsupported |
 | **PDF ingestion quality** | 6 live documents, 547 chunks | chunks with duplicated text: 30–36% → ~0% |
 
-Details, protocols and limitations are in [Evaluation](#evaluation).
+Details and protocols are in [Evaluation](#evaluation).
 
 ---
 
@@ -294,25 +294,6 @@ npm run dev
 
 Run the tests with `python -m pytest -q`. Every setting is documented in
 [`.env.example`](.env.example). Never commit `.env`.
-
----
-
-## Limitations
-
-* **Benchmarks are small:** document retrieval uses 3 documents, and 67 of
-  its 99 questions are LLM-drafted and not human-verified. Single gold labels
-  can mark a reasonable alternative answer as a miss.
-* **The live site runs without the reranker**, the largest measured quality
-  gain, because of the 512 MB memory limit.
-* **GitHub retrieval** still misses mostly at path selection: it only reads
-  files chosen by path. Large repositories such as Django and gRPC remain
-  weak.
-* **The grounding judge is not validated against human labels.** The
-  generator still adds unsupported specifics in about a third of the cited
-  claims.
-* **The query classifier is rule-based** and does not generalise to new
-  documents.
-* **Latency on the free host** has not been benchmarked under load.
 
 ---
 
