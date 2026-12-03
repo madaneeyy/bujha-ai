@@ -363,6 +363,14 @@ export function EvidencePanel({
                     <p className="truncate text-xs font-semibold text-[var(--ink)]" title={group.info.title}>
                       {group.info.title}
                     </p>
+                    {group.passages.some((p) => p.item.paper_full_text === false) && (
+                      <p className="mt-0.5 text-[11px] text-[var(--muted)]">
+                        <span className="font-[family-name:var(--font-mono)] text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+                          Abstract only
+                        </span>{" "}
+                        · the full text couldn't be downloaded
+                      </p>
+                    )}
                     {pages.length > 0 && (
                       <p className="mt-0.5 text-[10px] text-[var(--muted)]">
                         {pages.length === 1 ? "Page" : "Pages"} {pages.join(", ")}

@@ -15,6 +15,8 @@ import {
 
 import {
   addResearchSourceToWorkspace,
+  fullTextUnavailableReason,
+  isAbstractOnly,
   getWorkspaceSources,
   searchResearch,
   tryRecordWorkspaceActivity,
@@ -158,6 +160,10 @@ export function DiscoverResearch({
   ] = useState<Set<string>>(
     new Set(),
   );
+
+  // Set when a saved paper only got its abstract indexed.
+  const [savedNotice, setSavedNotice] =
+    useState<string | null>(null);
 
   const [
     activeFilter,
@@ -314,6 +320,7 @@ export function DiscoverResearch({
 
     setAddingSourceKey(key);
     setError(null);
+    setSavedNotice(null);
 
     try {
       const createdSource =
@@ -346,6 +353,14 @@ export function DiscoverResearch({
             },
           },
         );
+
+      if (isAbstractOnly(createdSource)) {
+        setSavedNotice(
+          `“${createdSource.title}” was saved with its abstract only. ` +
+            `${fullTextUnavailableReason(createdSource)} ` +
+            "You can retry from the Sources page, or upload the PDF yourself.",
+        );
+      }
 
       const normalizedSourceType = result.source.trim().toLowerCase();
       const activityConfig =
@@ -947,6 +962,23 @@ export function DiscoverResearch({
           </div>
         )}
 
+        {savedNotice && (
+          <div
+            role="status"
+            className="mb-5 flex items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper-dim)] px-4 py-3 text-xs leading-5 text-[var(--ink-soft)]"
+          >
+            <p className="min-w-0 flex-1">{savedNotice}</p>
+            <button
+              type="button"
+              onClick={() => setSavedNotice(null)}
+              className="shrink-0 rounded-md px-1.5 text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+              aria-label="Dismiss"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         {!searched ? (
           <DiscoveryIntro />
         ) : loading ? (
@@ -1458,9 +1490,12 @@ function availability(result: ResearchItem): {
   if (source === "openalex") {
     return metadata.is_open_access === true
       ? {
-          label: "Full text (open access)",
+          label: "Open access",
           full: true,
-          hint: "A free full text is indexed when you save this paper.",
+          hint:
+            "A free copy is listed. Saving tries to download it; if the host " +
+            "blocks or doesn't respond, only the abstract is indexed and the " +
+            "source is marked “Abstract only”.",
         }
       : {
           label: "Abstract only",

@@ -669,7 +669,7 @@ def format_retrieved_context(
             source_kind = (
                 "Research paper"
                 if first.get("paper_full_text", True)
-                else "Research paper (abstract only; full text not openly available)"
+                else "Research paper (ABSTRACT ONLY: the full text could not be downloaded)"
             )
             source_name = str(first.get("paper_title") or first.get("filename") or first.get("path") or name).strip()
         elif kind == "uploaded_document":
@@ -746,6 +746,7 @@ CORE INSTRUCTIONS:
 - If sources disagree, explain the disagreement rather than silently choosing one.
 - General knowledge may be used for brief explanations of terms or concepts, but do not use it to invent missing source-specific facts.
 - Prefer a useful, natural answer over a discussion of the retrieval process.
+- When a source is marked "ABSTRACT ONLY", only its title, bibliographic details and abstract are available. Say near the start that the answer is based on the abstract, not the full paper. Do not add headings or sections (e.g. Methodology, Results, Findings) that present the abstract as if it were the full paper, and do not infer details the abstract does not state.
 
 CITATIONS:
 - Every evidence item below is labelled "Evidence [n]".
@@ -834,6 +835,10 @@ def serialize_chunk(
             "github_matched_terms"
         ),
     }
+
+    # Research papers saved without their full text (abstract only).
+    if chunk.get("paper_full_text") is False:
+        output["paper_full_text"] = False
 
     diagnostic_fields = [
         "retrieval_rank",

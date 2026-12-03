@@ -8,11 +8,13 @@ that downstream retrieval/chat is identical to uploaded documents and arXiv:
 
 1. The paper has an arXiv version -> delegate to the arXiv ingestion path
    (source_type "arxiv"), which downloads the arXiv PDF.
-2. Otherwise, if OpenAlex lists an open-access PDF -> download and index it.
-3. Otherwise (paywalled, or the publisher blocks the download) -> index the
+2. Otherwise, try every open-access PDF OpenAlex lists (best location first),
+   retrying once when a host does not respond.
+3. Otherwise (paywalled, or every host blocks or times out) -> index the
    title, authors, venue and abstract as a small text document, so the paper
    can still be discussed in chat. ``metadata.full_text`` records which case
-   applied.
+   applied and ``full_text_unavailable_reason`` says why, in plain words.
+   ``retry_paper_full_text`` tries the download again later.
 
 Download URLs always come from OpenAlex (looked up by work ID on the server),
 never from client-supplied metadata.
@@ -21,7 +23,10 @@ never from client-supplied metadata.
 import ipaddress
 import re
 import socket
-from typing import Any
+import time
+from datetime import datetime, timezone
+from typing import Any, Callable
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -33,15 +38,15 @@ from backend.services.arxiv_ingestion_service import (
 )
 from backend.services.document_chunk_service import get_document_chunks
 from backend.services.document_storage_service import get_document
-from backend.services.source_service import create_source, list_sources
+from backend.services.source_service import create_source, get_source, list_sources
 from backend.services.workspace_document_service import (
     create_workspace_document,
+    delete_workspace_document,
     get_workspace_document,
 )
 from src.collectors.openalex import (
     _abstract,
     _arxiv_id,
-    _open_access_pdf,
     _short_id,
     _venue,
     get_openalex_work,
@@ -51,6 +56,12 @@ from src.services.document_rag.document_service import DocumentService
 
 
 MAX_PDF_BYTES = 50 * 1024 * 1024
+DOWNLOAD_TIMEOUT_SECONDS = 45
+RETRY_PAUSE_SECONDS = 2
+
+
+class NotAPdfError(ValueError):
+    """The host answered, but not with a PDF (often an HTML bot check)."""
 
 
 def _is_public_http_url(url: str) -> bool:
@@ -85,7 +96,7 @@ def _download_open_access_pdf(pdf_url: str) -> bytes:
             "Accept": "application/pdf",
         },
     )
-    with urlopen(request, timeout=45) as response:
+    with urlopen(request, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:
         content_length = response.headers.get("Content-Length")
         if content_length and int(content_length) > MAX_PDF_BYTES:
             raise ValueError("The PDF is larger than the 50 MB ingestion limit.")
@@ -95,8 +106,110 @@ def _download_open_access_pdf(pdf_url: str) -> bytes:
         raise ValueError("The PDF is larger than the 50 MB ingestion limit.")
     # Publishers often answer bots with an HTML page instead of the PDF.
     if not data.startswith(b"%PDF-"):
-        raise ValueError("The publisher did not return a PDF.")
+        raise NotAPdfError("The publisher did not return a PDF.")
     return data
+
+
+def _open_access_pdfs(work: dict[str, Any]) -> list[str]:
+    """Every directly downloadable open-access PDF URL, best location first."""
+    candidates = [(work.get("best_oa_location") or {}).get("pdf_url")]
+    for location in work.get("locations") or []:
+        if isinstance(location, dict) and location.get("is_oa"):
+            candidates.append(location.get("pdf_url"))
+
+    urls: list[str] = []
+    for url in candidates:
+        url = str(url or "").strip()
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def _is_transient(exc: Exception) -> bool:
+    """Timeouts and connection failures are worth one more try; refusals are not."""
+    if isinstance(exc, HTTPError):
+        return exc.code >= 500 or exc.code == 429
+    return isinstance(exc, (URLError, TimeoutError, ConnectionError, socket.timeout))
+
+
+def _describe_failure(url: str, exc: Exception) -> str:
+    host = urlparse(url).hostname or url
+    if isinstance(exc, HTTPError):
+        if exc.code in {401, 403}:
+            return f"{host} refused automated downloads (HTTP {exc.code})"
+        if exc.code == 404:
+            return f"{host} answered \"not found\" (HTTP 404)"
+        return f"{host} returned an error (HTTP {exc.code})"
+    if isinstance(exc, NotAPdfError):
+        return f"{host} returned a web page instead of the PDF"
+    if _is_transient(exc):
+        return f"{host} did not respond"
+    return f"{host}: {exc}"
+
+
+def _download_first_available_pdf(
+    urls: list[str],
+    download: Callable[[str], bytes] = _download_open_access_pdf,
+    pause: Callable[[float], None] = time.sleep,
+) -> tuple[bytes | None, str | None, list[str]]:
+    """
+    Try each URL in order; retry a URL once when the host did not respond.
+
+    Returns (pdf bytes, the URL that worked, one plain-language failure per
+    URL that did not).
+    """
+    failures: list[str] = []
+    for url in urls:
+        for attempt in (1, 2):
+            try:
+                return download(url), url, failures
+            except Exception as exc:
+                if attempt == 1 and _is_transient(exc):
+                    pause(RETRY_PAUSE_SECONDS)
+                    continue
+                failures.append(_describe_failure(url, exc))
+                break
+    return None, None, failures
+
+
+def _unavailable_reason(urls: list[str], failures: list[str]) -> str:
+    if not urls:
+        return "No open-access PDF is listed for this paper."
+    return "The full text could not be downloaded: " + "; ".join(failures) + "."
+
+
+def _index_paper(work: dict[str, Any], paper_title: str) -> dict[str, Any]:
+    """Download the open-access PDF (or fall back to the abstract) and store it."""
+    urls = _open_access_pdfs(work)
+    raw_bytes, pdf_url, failures = _download_first_available_pdf(urls)
+    full_text = raw_bytes is not None
+
+    if full_text:
+        filename = f"{_slug(paper_title)}.pdf"
+        content_type = "application/pdf"
+    else:
+        raw_bytes = _abstract_document_text(work, paper_title).encode("utf-8")
+        filename = f"{_slug(paper_title)}_abstract.txt"
+        content_type = "text/plain"
+
+    document = DocumentCache.get_or_extract(
+        filename=filename,
+        raw_bytes=raw_bytes,
+        content_type=content_type,
+        extractor=DocumentService.extract,
+    )
+    document_id, document = _persist_document(
+        document=document,
+        raw_bytes=raw_bytes,
+        content_type=content_type,
+    )
+    return {
+        "document_id": document_id,
+        "document": document,
+        "full_text": full_text,
+        "pdf_url": pdf_url,
+        "reason": None if full_text else _unavailable_reason(urls, failures),
+    }
 
 
 def _slug(text: str, limit: int = 60) -> str:
@@ -199,36 +312,10 @@ def ingest_paper_source(
             return existing
 
     # 2. Open-access full text, 3. otherwise the abstract.
-    full_text = False
-    download_error = None
-    pdf_url = _open_access_pdf(work)
-
-    if pdf_url:
-        try:
-            raw_bytes = _download_open_access_pdf(pdf_url)
-            filename = f"{_slug(paper_title)}.pdf"
-            content_type = "application/pdf"
-            full_text = True
-        except Exception as exc:  # Publisher blocked or not a PDF.
-            download_error = f"{type(exc).__name__}: {exc}"
-
-    if not full_text:
-        raw_bytes = _abstract_document_text(work, paper_title).encode("utf-8")
-        filename = f"{_slug(paper_title)}_abstract.txt"
-        content_type = "text/plain"
-
-    document = DocumentCache.get_or_extract(
-        filename=filename,
-        raw_bytes=raw_bytes,
-        content_type=content_type,
-        extractor=DocumentService.extract,
-    )
-    document_id, document = _persist_document(
-        document=document,
-        raw_bytes=raw_bytes,
-        content_type=content_type,
-    )
-    _ensure_workspace_document(workspace_id, document_id, document)
+    indexed = _index_paper(work, paper_title)
+    document_id = indexed["document_id"]
+    full_text = indexed["full_text"]
+    _ensure_workspace_document(workspace_id, document_id, indexed["document"])
 
     doi = str(work.get("doi") or "").strip() or None
     landing = str(((work.get("primary_location") or {}).get("landing_page_url")) or "").strip() or None
@@ -244,12 +331,10 @@ def ingest_paper_source(
         "cited_by_count": int(work.get("cited_by_count") or 0),
         "document_id": document_id,
         "canonical_url": canonical_url,
-        "pdf_url": pdf_url if full_text else None,
+        "pdf_url": indexed["pdf_url"],
         "full_text": full_text,
-        "full_text_unavailable_reason": (
-            None if full_text
-            else (download_error or "No open-access PDF is listed for this paper.")
-        ),
+        "full_text_unavailable_reason": indexed["reason"],
+        "full_text_checked_at": _now(),
         "title": paper_title,
         "ingestion_status": "ready",
         "source_family": "document",
@@ -272,3 +357,75 @@ def ingest_paper_source(
         url=canonical_url,
         metadata=final_metadata,
     )
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def retry_paper_full_text(workspace_id: str, source_id: str) -> dict[str, Any]:
+    """
+    Try again to download the full text of an abstract-only paper source.
+
+    On success the source points at the new full-text document and the
+    abstract document's workspace association is removed. On failure only the
+    reason and check time are updated; the abstract stays indexed.
+    """
+    source = get_source(source_id)
+    if source is None or str(source.get("workspace_id")) != str(workspace_id):
+        raise LookupError("Source not found in this workspace.")
+    if str(source.get("source_type") or "").strip().lower() != "paper":
+        raise ValueError("Only research papers added from search can be retried.")
+
+    metadata = dict(source.get("metadata") or {})
+    if metadata.get("full_text", True):
+        return source  # Already full text.
+
+    openalex_id = _short_id(str(metadata.get("openalex_id") or ""))
+    if not openalex_id:
+        raise ValueError("This paper has no OpenAlex work ID to retry with.")
+
+    work = get_openalex_work(openalex_id)
+    paper_title = str(source.get("title") or work.get("display_name") or "").strip() or f"Paper {openalex_id}"
+    urls = _open_access_pdfs(work)
+    raw_bytes, pdf_url, failures = _download_first_available_pdf(urls)
+
+    if raw_bytes is None:
+        metadata.update({
+            "full_text_unavailable_reason": _unavailable_reason(urls, failures),
+            "full_text_checked_at": _now(),
+        })
+    else:
+        content_type = "application/pdf"
+        document = DocumentCache.get_or_extract(
+            filename=f"{_slug(paper_title)}.pdf",
+            raw_bytes=raw_bytes,
+            content_type=content_type,
+            extractor=DocumentService.extract,
+        )
+        document_id, document = _persist_document(
+            document=document,
+            raw_bytes=raw_bytes,
+            content_type=content_type,
+        )
+        _ensure_workspace_document(workspace_id, document_id, document)
+
+        old_document_id = str(metadata.get("document_id") or "")
+        if old_document_id and old_document_id != document_id:
+            delete_workspace_document(document_id=old_document_id, workspace_id=workspace_id)
+
+        metadata.update({
+            "document_id": document_id,
+            "pdf_url": pdf_url,
+            "full_text": True,
+            "full_text_unavailable_reason": None,
+            "full_text_checked_at": _now(),
+        })
+
+    response = (
+        supabase.table("workspace_sources")
+        .update({"metadata": metadata})
+        .eq("id", source_id)
+        .execute()
+    )
+    return response.data[0] if response.data else {**source, "metadata": metadata}

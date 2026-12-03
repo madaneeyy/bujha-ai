@@ -290,6 +290,46 @@ export async function deleteWorkspaceSource(
   );
 }
 
+/** Try again to download the full text of a paper saved as abstract only. */
+export async function retryPaperFullText(
+  workspaceId: string,
+  sourceId: string,
+): Promise<WorkspaceSource> {
+  return requestJson<WorkspaceSource>(
+    `${API_BASE_URL}/workspaces/${workspaceId}/sources/${sourceId}/retry-full-text`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+      },
+    },
+    "Unable to retry the full-text download.",
+  );
+}
+
+/** A research paper that was saved with only its abstract indexed. */
+export function isAbstractOnly(source: WorkspaceSource): boolean {
+  return (
+    source.source_type.toLowerCase() === "paper" &&
+    source.metadata?.["full_text"] === false
+  );
+}
+
+export function fullTextUnavailableReason(
+  source: WorkspaceSource,
+): string {
+  const reason = source.metadata?.["full_text_unavailable_reason"];
+  if (typeof reason !== "string" || !reason.trim()) {
+    return "The full text could not be downloaded.";
+  }
+  // Papers saved before the plain-language reasons stored the raw
+  // exception text (e.g. "URLError: <urlopen error ...>").
+  if (/^[A-Za-z]+(Error|Exception):/.test(reason.trim())) {
+    return "The full text could not be downloaded: the host blocked the download or didn't respond.";
+  }
+  return reason.trim();
+}
+
 /* ============================================================
    Documents
    ============================================================ */

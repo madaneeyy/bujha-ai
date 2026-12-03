@@ -13,7 +13,10 @@ from backend.services.source_service import (
     list_sources,
 )
 from backend.services.arxiv_ingestion_service import ingest_arxiv_source
-from backend.services.paper_ingestion_service import ingest_paper_source
+from backend.services.paper_ingestion_service import (
+    ingest_paper_source,
+    retry_paper_full_text,
+)
 from backend.services.workspace_document_service import delete_workspace_document
 
 
@@ -95,6 +98,34 @@ def create_source_endpoint(
             status_code=502,
             detail={
                 "message": "Could not ingest/add source to workspace.",
+                "error": str(exc),
+            },
+        ) from exc
+
+
+@workspace_source_router.post(
+    "/{source_id}/retry-full-text",
+    response_model=SourceResponse,
+)
+def retry_full_text_endpoint(
+    workspace_id: str,
+    source_id: str,
+):
+    """Try again to download the full text of an abstract-only paper."""
+    try:
+        return retry_paper_full_text(
+            workspace_id=workspace_id,
+            source_id=source_id,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "message": "Could not retry the full-text download.",
                 "error": str(exc),
             },
         ) from exc

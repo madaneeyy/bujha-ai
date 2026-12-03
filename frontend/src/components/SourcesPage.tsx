@@ -9,6 +9,7 @@ import {
   Loader2,
   MoreHorizontal,
   Plus,
+  RotateCw,
   Search,
   Trash2,
   Upload,
@@ -19,7 +20,10 @@ import {
 import {
   deleteWorkspaceDocument,
   deleteWorkspaceSource,
+  fullTextUnavailableReason,
   getDocumentPreview,
+  isAbstractOnly,
+  retryPaperFullText,
   getWorkspaceDocuments,
   getWorkspaceSources,
   uploadWorkspaceDocument,
@@ -129,6 +133,33 @@ export function SourcesPage({
     previewError,
     setPreviewError,
   ] = useState<string | null>(null);
+
+  const [retryingSourceId, setRetryingSourceId] =
+    useState<string | null>(null);
+
+  const handleRetryFullText = async (source: WorkspaceSource) => {
+    setRetryingSourceId(source.id);
+    setError(null);
+    try {
+      const updated = await retryPaperFullText(workspace.id, source.id);
+      setSources((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      if (!isAbstractOnly(updated)) {
+        // The abstract document was swapped for the full-text one.
+        const loadedDocuments = await getWorkspaceDocuments(workspace.id);
+        setDocuments(Array.isArray(loadedDocuments) ? loadedDocuments : []);
+      }
+    } catch (retryError) {
+      setError(
+        retryError instanceof Error
+          ? retryError.message
+          : "Unable to retry the full-text download.",
+      );
+    } finally {
+      setRetryingSourceId(null);
+    }
+  };
 
   const loadSources = async () => {
     setLoading(true);
@@ -844,6 +875,10 @@ export function SourcesPage({
                     <SourceRow
                       key={`source-${item.id}`}
                       source={item.source}
+                      retrying={retryingSourceId === item.source.id}
+                      onRetryFullText={() =>
+                        void handleRetryFullText(item.source)
+                      }
                       selected={
                         (
                           isPaperType(item.source.source_type) ||
@@ -1161,6 +1196,8 @@ function SourceRow({
   onDelete,
   selected,
   onToggleSelection,
+  retrying = false,
+  onRetryFullText,
 }: {
   source: WorkspaceSource;
   menuOpen: boolean;
@@ -1169,9 +1206,12 @@ function SourceRow({
   onDelete: () => void;
   selected?: boolean;
   onToggleSelection?: () => void;
+  retrying?: boolean;
+  onRetryFullText?: () => void;
 }) {
   const type =
     source.source_type.toLowerCase();
+  const abstractOnly = isAbstractOnly(source);
 
   return (
     <div
@@ -1229,11 +1269,45 @@ function SourceRow({
                 </span>
               </>
             )}
+
+            {abstractOnly && (
+              <>
+                <span className="h-1 w-1 rounded-full bg-[var(--line)]" />
+                <span className="rounded-sm border border-[var(--line)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+                  Abstract only
+                </span>
+              </>
+            )}
           </div>
+
+          {abstractOnly && (
+            <p className="mt-1.5 max-w-2xl text-[11px] leading-5 text-[var(--ink-soft)]">
+              Only the title and abstract are indexed, so answers can't draw
+              on the paper's body. {fullTextUnavailableReason(source)}{" "}
+              You can retry, or upload the PDF yourself.
+            </p>
+          )}
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:shrink-0">
+        {abstractOnly && onRetryFullText && (
+          <button
+            type="button"
+            onClick={onRetryFullText}
+            disabled={retrying}
+            aria-live="polite"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--line)] px-3 py-2 text-xs font-medium text-[var(--ink-soft)] transition-all duration-200 hover:-translate-y-px hover:bg-[var(--paper-dim)] hover:text-[var(--ink)] hover:shadow-sm disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0"
+          >
+            {retrying ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <RotateCw size={13} />
+            )}
+            {retrying ? "Trying…" : "Retry full text"}
+          </button>
+        )}
+
         {source.url && (
           <button
             type="button"
