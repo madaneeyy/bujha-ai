@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   BookOpen,
   FileText,
-  GitBranch,
   Paperclip,
   Loader2,
   MessageSquare,
@@ -50,6 +49,7 @@ import {
   type SourceInfo,
 } from "./EvidencePanel";
 import { LlmUsageBadge } from "./LlmUsageBadge";
+import { SourceLogo } from "./SourceLogo";
 
 // Markdown + KaTeX are loaded only when an answer is shown, keeping them out
 // of the initial bundle (landing, discover and sources pages).
@@ -1264,10 +1264,7 @@ export function ChatPage({
             {githubSources.length > 0 && (
               <section className="mb-5">
                 <div className="mb-2 flex items-center gap-2 px-1">
-                  <GitBranch
-                    size={12}
-                    className="text-[var(--cyan)]"
-                  />
+                  <SourceLogo source="github" size={12} className="text-[var(--ink)]" />
                   <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
                     GitHub repositories
                   </p>
@@ -1302,8 +1299,8 @@ export function ChatPage({
                             : "border-[var(--line)] hover:bg-[var(--paper-dim)]",
                         ].join(" ")}
                       >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--paper)] text-[var(--cyan)]">
-                          <GitBranch size={14} />
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--paper)] text-[var(--ink)]">
+                          <SourceLogo source="github" size={15} />
                         </div>
 
                         <div className="min-w-0 flex-1">
@@ -1592,7 +1589,7 @@ export function ChatPage({
                       {chip.kind === "arxiv" ? (
                         <BookOpen size={10} />
                       ) : chip.kind === "github" ? (
-                        <GitBranch size={10} />
+                        <SourceLogo source="github" size={10} />
                       ) : (
                         <FileText size={10} />
                       )}

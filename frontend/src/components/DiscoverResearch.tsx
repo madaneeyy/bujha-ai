@@ -6,8 +6,6 @@ import {
   ChevronDown,
   Clock3,
   ExternalLink,
-  GitBranch,
-  Heart,
   Loader2,
   Plus,
   Search,
@@ -25,6 +23,8 @@ import {
 } from "../lib/api";
 import { citationFromResearchItem } from "../lib/citations";
 import { CitationMenu } from "../components/CitationMenu";
+import { SourceLogo } from "./SourceLogo";
+import { SOURCE_TILE } from "../lib/sourceBrands";
 
 interface DiscoverResearchProps {
   workspace: Workspace;
@@ -1819,29 +1819,19 @@ function ResearchIcon({
   const base =
     "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line)]";
 
-  if (source === "github") {
-    return (
-      <div
-        className={`${base} bg-[var(--paper-dim)] text-[var(--ink)]`}
-      >
-        <GitBranch size={18} />
-      </div>
-    );
-  }
-
   if (
+    source === "github" ||
+    source === "arxiv" ||
     source === "huggingface"
   ) {
     return (
-      <div
-        className={`${base} bg-[var(--accent-dim)] text-[var(--accent)]`}
-      >
-        <Heart size={17} />
+      <div className={`${base} ${SOURCE_TILE[source]}`}>
+        <SourceLogo source={source} size={20} />
       </div>
     );
   }
 
-  if (source === "arxiv" || source === "openalex") {
+  if (source === "openalex") {
     return (
       <div
         className={`${base} bg-[var(--cyan-dim)] text-[var(--cyan)]`}

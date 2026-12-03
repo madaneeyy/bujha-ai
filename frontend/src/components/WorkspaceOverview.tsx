@@ -4,7 +4,6 @@ import {
   BookOpen,
   Brain,
   FileText,
-  Code2,
   MessageSquare,
   Plus,
   Search,
@@ -20,6 +19,7 @@ import {
   type WorkspaceSource,
 } from "../lib/api";
 import { RecentActivity } from "./RecentActivity";
+import { SourceLogo } from "./SourceLogo";
 
 interface WorkspaceOverviewProps {
   workspace: Workspace;
@@ -271,7 +271,7 @@ export function WorkspaceOverview({
             />
 
             <StatCard
-              icon={<Code2 size={16} />}
+              icon={<SourceLogo source="github" size={16} />}
               label="GitHub Repos"
               value={statValue(githubCount)}
               description={

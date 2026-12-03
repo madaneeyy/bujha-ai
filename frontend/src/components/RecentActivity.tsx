@@ -2,7 +2,6 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
-  Code2,
   FileText,
   MessageSquare,
   Search,
@@ -12,6 +11,8 @@ import type {
   ActivityType,
   WorkspaceActivity,
 } from "../lib/api";
+import { SourceLogo } from "./SourceLogo";
+import type React from "react";
 
 interface RecentActivityProps {
   activities: WorkspaceActivity[];
@@ -21,9 +22,13 @@ interface RecentActivityProps {
   ) => void;
 }
 
+function GithubIcon({ size = 16 }: { size?: number }) {
+  return <SourceLogo source="github" size={size} />;
+}
+
 const ACTIVITY_META: Record<
   ActivityType,
-  { label: string; icon: typeof FileText }
+  { label: string; icon: React.ComponentType<{ size?: number }> }
 > = {
   document_added: {
     label: "Document added",
@@ -39,7 +44,7 @@ const ACTIVITY_META: Record<
   },
   repository_added: {
     label: "Repository added",
-    icon: Code2,
+    icon: GithubIcon,
   },
   chat_started: {
     label: "Started a new chat",

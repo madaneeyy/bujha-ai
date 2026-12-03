@@ -14,7 +14,6 @@ import {
   Upload,
   WandSparkles,
   X,
-  Code2,
 } from "lucide-react";
 
 import {
@@ -30,6 +29,8 @@ import {
   type WorkspaceSource,
   type DocumentPreview,
 } from "../lib/api";
+import { SourceLogo } from "./SourceLogo";
+import { SOURCE_TILE } from "../lib/sourceBrands";
 type Filter =
   | "all"
   | "documents"
@@ -1282,15 +1283,15 @@ function SourceIcon({
 }: {
   type: string;
 }) {
-  if (type === "github") {
+  if (type === "github" || type === "arxiv" || type === "huggingface") {
     return (
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--paper-dim)] text-[var(--ink)]">
-        <Code2 size={18} />
+      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] ${SOURCE_TILE[type]}`}>
+        <SourceLogo source={type} size={20} />
       </div>
     );
   }
 
-  if (type === "arxiv" || type === "paper") {
+  if (type === "paper") {
     return (
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--cyan-dim)] text-[var(--cyan)]">
         <BookOpen size={18} />

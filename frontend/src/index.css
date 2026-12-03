@@ -20,6 +20,11 @@
   --accent: #ff5a1f;
   --accent-dim: #ffe7da;
 
+  /* Source brand colours (Simple Icons; arXiv lightened in dark mode) */
+  --brand-arxiv: #b31b1b;
+  --brand-arxiv-dim: #fbe9e9;
+  --brand-huggingface: #ffd21e;
+
   --cyan: #1f9dae;
   --cyan-dim: #dff3f5;
 
@@ -78,6 +83,10 @@
 
   --accent: #ff7a45;
   --accent-dim: #3a2314;
+
+  --brand-arxiv: #f0625a;
+  --brand-arxiv-dim: #3a1a1a;
+  --brand-huggingface: #ffd21e;
 
   --cyan: #4bd0e0;
   --cyan-dim: #0e2a2e;

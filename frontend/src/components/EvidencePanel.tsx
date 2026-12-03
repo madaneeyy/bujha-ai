@@ -4,11 +4,11 @@ import {
   ChevronDown,
   ExternalLink,
   FileText,
-  GitBranch,
   SlidersHorizontal,
 } from "lucide-react";
 
 import { citedEvidenceNumbers } from "../lib/answerFormatting";
+import { SourceLogo } from "./SourceLogo";
 
 /** One retrieved passage as returned by /ask (fields vary by retriever). */
 export type EvidenceItem = Record<string, unknown>;
@@ -133,7 +133,8 @@ function fallbackInfo(item: EvidenceItem): SourceInfo {
 function KindIcon({ kind }: { kind: SourceKind }) {
   const className = "shrink-0 text-[var(--cyan)]";
   if (kind === "paper") return <BookOpen size={13} className={className} />;
-  if (kind === "repository") return <GitBranch size={13} className={className} />;
+  if (kind === "repository")
+    return <SourceLogo source="github" size={13} className="text-[var(--ink)]" />;
   return <FileText size={13} className={className} />;
 }
 
