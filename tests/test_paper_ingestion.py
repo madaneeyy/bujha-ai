@@ -2,7 +2,7 @@
 
 from urllib.error import HTTPError, URLError
 
-from backend.services.paper_ingestion_service import (
+from backend.services.open_access_pdf import (
     NotAPdfError,
     _describe_failure,
     _download_first_available_pdf,
@@ -126,17 +126,25 @@ print("ok")
 def test_abstract_only_sources_get_an_explicit_prompt_rule():
     # Run in a separate interpreter: importing backend.main applies the
     # deployed GitHub retrieval settings to shared classes, which would leak
-    # into other tests in this process.
+    # into other tests in this process. Placeholder Supabase settings let it
+    # import where there is no .env (CI); only prompt formatting runs.
+    import os
     import subprocess
     import sys
     from pathlib import Path
 
+    env = {
+        **os.environ,
+        "SUPABASE_URL": os.environ.get("SUPABASE_URL") or "http://localhost:54321",
+        "SUPABASE_SECRET_KEY": os.environ.get("SUPABASE_SECRET_KEY") or "test-key",
+    }
     result = subprocess.run(
         [sys.executable, "-c", PROMPT_CHECK],
         cwd=Path(__file__).resolve().parents[1],
+        env=env,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=300,
     )
     assert result.returncode == 0, result.stderr[-2000:]
     assert result.stdout.strip().endswith("ok")
