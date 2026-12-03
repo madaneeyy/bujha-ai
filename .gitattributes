@@ -1,0 +1,2 @@
+# Benchmark inputs are hashed: keep their bytes exact on every platform.
+evaluation/github_benchmark/*.json -text
