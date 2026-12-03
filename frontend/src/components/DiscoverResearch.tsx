@@ -358,7 +358,7 @@ export function DiscoverResearch({
         setSavedNotice(
           `“${createdSource.title}” was saved with its abstract only. ` +
             `${fullTextUnavailableReason(createdSource)} ` +
-            "You can retry from the Sources page, or upload the PDF yourself.",
+            "You can retry from the Sources page.",
         );
       }
 

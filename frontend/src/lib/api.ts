@@ -307,25 +307,6 @@ export async function retryPaperFullText(
   );
 }
 
-/** Replace an abstract-only paper's text with a PDF the user supplies. */
-export async function attachPaperPdf(
-  workspaceId: string,
-  sourceId: string,
-  file: File,
-): Promise<WorkspaceSource> {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  return requestJson<WorkspaceSource>(
-    `${API_BASE_URL}/workspaces/${workspaceId}/sources/${sourceId}/full-text-pdf`,
-    {
-      method: "POST",
-      body: formData,
-    },
-    `Could not attach ${file.name}.`,
-  );
-}
-
 /** Where a paper's full text came from (e.g. "PubMed Central"), if recorded. */
 export function fullTextOrigin(source: WorkspaceSource): string | null {
   const origin = source.metadata?.["full_text_origin"];
