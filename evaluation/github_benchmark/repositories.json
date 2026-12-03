@@ -1,0 +1,165 @@
+{
+  "description": "Pinned repositories for the GitHub retrieval benchmark (E13 lock). description/language/default_branch were read from the GitHub API on 2026-12-02 and are only used to emulate the repository-metadata endpoint.",
+  "repositories": {
+    "R01": {
+      "name": "flask",
+      "repository": "pallets/flask",
+      "commit": "d73fa1cdcbd8b1465c151db8924ba58b1dd14e35",
+      "default_branch": "main",
+      "description": "The Python micro framework for building web applications.",
+      "language": "Python"
+    },
+    "R02": {
+      "name": "fastapi",
+      "repository": "fastapi/fastapi",
+      "commit": "50113da16fec53b66b80d75e80a89296de4fa5a5",
+      "default_branch": "master",
+      "description": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+      "language": "Python"
+    },
+    "R03": {
+      "name": "pgvector",
+      "repository": "pgvector/pgvector",
+      "commit": "efa08fda9ec485d80292d0487a77939c087dedcc",
+      "default_branch": "master",
+      "description": "Open-source vector similarity search for Postgres",
+      "language": "C"
+    },
+    "R04": {
+      "name": "django",
+      "repository": "django/django",
+      "commit": "850e026cbfbe65944a5e0dc50e47c7ac64143708",
+      "default_branch": "main",
+      "description": "The Web framework for perfectionists with deadlines.",
+      "language": "Python"
+    },
+    "R05": {
+      "name": "sqlalchemy",
+      "repository": "sqlalchemy/sqlalchemy",
+      "commit": "d633a7a7bc7561ca55ba73e44b9c719427b4b4f7",
+      "default_branch": "main",
+      "description": "The Database Toolkit for Python",
+      "language": "Python"
+    },
+    "R06": {
+      "name": "pydantic",
+      "repository": "pydantic/pydantic",
+      "commit": "f543f06749b5c0adba7c9a1d31ff229b3d045d1a",
+      "default_branch": "main",
+      "description": "Data validation using Python type hints",
+      "language": "Python"
+    },
+    "R07": {
+      "name": "celery",
+      "repository": "celery/celery",
+      "commit": "b6fa6b304c0ed010c23d7a4e4ece0b72ee4b29bb",
+      "default_branch": "main",
+      "description": "Distributed Task Queue (development branch)",
+      "language": "Python"
+    },
+    "R08": {
+      "name": "requests",
+      "repository": "psf/requests",
+      "commit": "dae7ef63b4df6eded86637f251fc4e3a06c3b479",
+      "default_branch": "main",
+      "description": "A simple, yet elegant, HTTP library.",
+      "language": "Python"
+    },
+    "R09": {
+      "name": "express",
+      "repository": "expressjs/express",
+      "commit": "3ce6d0eb86e9d93529ff3191c6bb5db8ce6e72c8",
+      "default_branch": "master",
+      "description": "Fast, unopinionated, minimalist web framework for node.",
+      "language": "JavaScript"
+    },
+    "R10": {
+      "name": "axios",
+      "repository": "axios/axios",
+      "commit": "ed95c083f574e869bfe894866d95a01825f8ff4e",
+      "default_branch": "v1.x",
+      "description": "Promise based HTTP client for the browser and node.js",
+      "language": "JavaScript"
+    },
+    "R11": {
+      "name": "nestjs",
+      "repository": "nestjs/nest",
+      "commit": "14151790e1abe870abc3bbf00f88786fc3ebe509",
+      "default_branch": "master",
+      "description": "A progressive TypeScript framework for Node.js backends: from a small API in one file to efficient, scalable, enterprise-grade systems 🚀",
+      "language": "TypeScript"
+    },
+    "R12": {
+      "name": "grpc",
+      "repository": "grpc/grpc",
+      "commit": "6327adbfbca3cc527e2883281b5d6bac0f759e5b",
+      "default_branch": "master",
+      "description": "C++ based gRPC (C++, Python, Ruby, Objective-C, PHP, C#)",
+      "language": "C++"
+    },
+    "R13": {
+      "name": "protobuf",
+      "repository": "protocolbuffers/protobuf",
+      "commit": "cb6214cafa11a17ec8172b2f6b9b380447f6e542",
+      "default_branch": "main",
+      "description": "Protocol Buffers - Google's data interchange format",
+      "language": "C++"
+    },
+    "R14": {
+      "name": "curl",
+      "repository": "curl/curl",
+      "commit": "91e0ed51a57d65c33a09d912eb4dec23e7efa667",
+      "default_branch": "master",
+      "description": "A command line tool and library for transferring data with URL syntax, supporting DICT, FILE, FTP, FTPS, GOPHER, GOPHERS, HTTP, HTTPS, IMAP, IMAPS, LDAP, LDAPS, MQTT, MQTTS, POP3, POP3S, RTSP, SCP, SFTP, SMTP, SMTPS, TELNET, TFTP, WS and WSS. libcurl offers a myriad of powerful features",
+      "language": "C"
+    },
+    "R15": {
+      "name": "gin",
+      "repository": "gin-gonic/gin",
+      "commit": "dcaa4296d111981ffb31ac3eba90bb63e1eb5ab9",
+      "default_branch": "master",
+      "description": "Gin is a high-performance HTTP web framework written in Go. It provides a Martini-like API but with significantly better performance—up to 40 times faster—thanks to httprouter. Gin is designed for building REST APIs, web applications, and microservices.",
+      "language": "Go"
+    },
+    "R16": {
+      "name": "cobra",
+      "repository": "spf13/cobra",
+      "commit": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+      "default_branch": "main",
+      "description": "A Commander for modern Go CLI interactions",
+      "language": "Go"
+    },
+    "R17": {
+      "name": "hugo",
+      "repository": "gohugoio/hugo",
+      "commit": "a374b865f7e99cccafcbe443dcdb47552b91af3c",
+      "default_branch": "master",
+      "description": "The world’s fastest framework for building websites.",
+      "language": "Go"
+    },
+    "R18": {
+      "name": "kustomize",
+      "repository": "kubernetes-sigs/kustomize",
+      "commit": "f046d36815fef17364b0d38202adc1561e06512d",
+      "default_branch": "master",
+      "description": "Customization of kubernetes YAML configurations",
+      "language": "Go"
+    },
+    "R19": {
+      "name": "spring-framework",
+      "repository": "spring-projects/spring-framework",
+      "commit": "5b424c04316940d7a2baffbe4cd518597382d3f0",
+      "default_branch": "main",
+      "description": "Spring Framework",
+      "language": "Java"
+    },
+    "R20": {
+      "name": "junit-framework",
+      "repository": "junit-team/junit-framework",
+      "commit": "75687a0001ebac11dbeca8f887fe7a42b3253030",
+      "default_branch": "main",
+      "description": "✅ The programmer-friendly testing framework for Java and the JVM",
+      "language": "Java"
+    }
+  }
+}

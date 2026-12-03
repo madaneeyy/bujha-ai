@@ -13,8 +13,10 @@ from dotenv import load_dotenv
 
 try:
     from .github_cache import GitHubCache
+    from . import path_ranking
 except ImportError:  # pragma: no cover - fallback for flat/script usage
     from github_cache import GitHubCache
+    import path_ranking
 
 
 # =============================================================
@@ -97,6 +99,40 @@ class GitHubContentService:
 
     # Source files actually included in the final query context.
     MAX_QUERY_SOURCE_FILES = 5
+
+    # Path ranking for query-specific file selection:
+    #   "lexical": legacy literal path matching (_score_file_path)
+    #   "fused":   reciprocal-rank fusion of the legacy ranking with BM25 over
+    #              stemmed path tokens (path_ranking.bm25_path_scores)
+    # See evaluation/github_benchmark/GITHUB_RETRIEVAL.md.
+    PATH_RANKING = "lexical"
+
+    # Prefer primary source files over tests, examples, benchmarks and docs
+    # unless the question asks for those (path_ranking.wanted_roles).
+    PREFER_PRIMARY_FILES = False
+
+    # Content-stage ranking of the fetched candidate files:
+    #   "legacy": _score_file_content (+ path score) only
+    #   "fused":  reciprocal-rank fusion of the legacy content score, the
+    #             path-stage rank and BM25 over the fetched file contents
+    CONTENT_RANKING = "legacy"
+
+    # Weight of a "larger files first" ranking in the fused path ranking,
+    # applied only among files that already match the question. File sizes
+    # come with the recursive tree response, so this costs no API calls.
+    # 0 disables it.
+    SIZE_PRIOR_WEIGHT = 0.0
+
+    # Optional query expansion for file selection: when enabled and an
+    # expander is installed, it receives the question and the repository
+    # layout and returns likely file / class / directory names. They are
+    # added to the query used for path ranking only; chunk retrieval keeps
+    # the original question. The backend installs an LLM-based expander
+    # (backend/services/github_query_expansion.py).
+    QUERY_EXPANSION = False
+    query_expander = None  # callable(question, repository, description, layout) -> list[str]
+    MAX_EXPANSION_TERMS = 10
+    MAX_LAYOUT_ENTRIES = 160
 
     # Maximum source characters fetched from one file before focusing.
     MAX_SOURCE_FILE_FETCH_CHARS = 50000
@@ -839,6 +875,7 @@ class GitHubContentService:
         truncated = bool(data.get("truncated"))
 
         paths: list[str] = []
+        sizes: dict[str, int] = {}
         if isinstance(tree, list):
             for item in tree:
                 if item.get("type") != "blob":
@@ -846,6 +883,8 @@ class GitHubContentService:
                 path = str(item.get("path") or "").strip()
                 if path:
                     paths.append(path)
+                    if isinstance(item.get("size"), int):
+                        sizes[path] = item["size"]
 
         # A large/truncated recursive tree is not an error anymore when a
         # query is available. Discover only query-relevant branches instead.
@@ -869,7 +908,21 @@ class GitHubContentService:
 
         result = sorted(set(paths))
         _github_cache.set("tree", result, owner, repository, branch)
+        _github_cache.set("tree_sizes", sizes, owner, repository, branch)
         return result
+
+    @classmethod
+    def _tree_sizes(cls, github_url: str, branch: str | None = None) -> dict[str, int]:
+        """File sizes from the last recursive tree response ({} if unknown)."""
+        try:
+            metadata = cls.fetch_repository_metadata(github_url)
+            branch = branch or metadata["default_branch"]
+            sizes = _github_cache.get(
+                "tree_sizes", metadata["owner"], metadata["repository"], branch
+            )
+        except Exception:
+            return {}
+        return sizes if isinstance(sizes, dict) else {}
 
     # =============================================================
     # CACHE MANAGEMENT
@@ -1920,6 +1973,141 @@ class GitHubContentService:
     # =============================================================
 
     @classmethod
+    def _fuse_path_rankings(
+        cls,
+        candidates: list[dict],
+        supported_paths: list[str],
+        query: str,
+        sizes: dict[str, int] | None = None,
+    ) -> list[dict]:
+        """Fuse the legacy path ranking with BM25 over stemmed path tokens.
+
+        Files that only BM25 finds (no literal match) enter the candidate
+        list with the legacy score 0 and a reason saying why. With file
+        sizes and SIZE_PRIOR_WEIGHT > 0, a "larger first" ranking of the
+        matching files is fused in with that weight.
+        """
+        bm25 = path_ranking.bm25_path_scores(supported_paths, query)
+        bm25_ranking = [
+            path
+            for path in sorted(bm25, key=lambda p: (-bm25[p], len(p), p))
+            if bm25[path] > 0
+        ]
+        legacy_ranking = [item["path"] for item in candidates]
+        by_path = {item["path"]: item for item in candidates}
+        rankings = [legacy_ranking, bm25_ranking]
+        weights = [1.0, 1.0]
+        if sizes and cls.SIZE_PRIOR_WEIGHT > 0:
+            matching = set(legacy_ranking) | set(bm25_ranking)
+            rankings.append(
+                sorted(matching, key=lambda p: (-sizes.get(p, 0), len(p), p))
+            )
+            weights.append(float(cls.SIZE_PRIOR_WEIGHT))
+        fused: list[dict] = []
+        for path in path_ranking.fuse_rankings(rankings, weights=weights):
+            item = dict(
+                by_path.get(path)
+                or {"path": path, "score": 0.0, "matched_terms": [], "reasons": []}
+            )
+            if bm25.get(path, 0.0) > 0:
+                item["reasons"] = list(item.get("reasons", [])) + [
+                    f"stemmed path BM25 {bm25[path]:.2f}"
+                ]
+            fused.append(item)
+        return fused
+
+    @classmethod
+    def repository_layout(cls, github_url: str, branch: str | None = None) -> list[str]:
+        """Compact repository map for the query expander: directories up to
+        two levels deep plus root files, excluding vendored/build folders."""
+        try:
+            tree = cls.fetch_repository_tree(github_url, branch=branch)
+        except Exception:
+            return []
+        directories: set[str] = set()
+        root_files: list[str] = []
+        for path in tree:
+            parts = [p for p in path.replace("\\", "/").split("/") if p]
+            if not parts or {p.lower() for p in parts} & cls.EXCLUDED_PARTS:
+                continue
+            if len(parts) == 1:
+                root_files.append(parts[0])
+                continue
+            directories.add(parts[0] + "/")
+            if len(parts) > 2:
+                directories.add(parts[0] + "/" + parts[1] + "/")
+        layout = sorted(directories) + sorted(root_files)
+        return layout[: cls.MAX_LAYOUT_ENTRIES]
+
+    @classmethod
+    def _expand_query_for_paths(
+        cls,
+        github_url: str,
+        query: str,
+        branch: str | None,
+        metadata: dict,
+    ) -> str:
+        """Question plus expander-suggested names, for path ranking only.
+        Any failure falls back to the plain question."""
+        try:
+            terms = cls.query_expander(
+                question=query,
+                repository=f"{metadata.get('owner')}/{metadata.get('repository')}",
+                description=str(metadata.get("description") or ""),
+                layout=cls.repository_layout(github_url, branch),
+            ) or []
+        except Exception as exc:
+            print("GitHub query expansion warning:", exc)
+            return query
+        clean: list[str] = []
+        for term in terms:
+            term = str(term).strip().strip("`'\"")
+            if term and len(term) <= 80 and term not in clean:
+                clean.append(term)
+        clean = clean[: cls.MAX_EXPANSION_TERMS]
+        if not clean:
+            return query
+        print("GitHub query expansion:", ", ".join(clean))
+        return query + "\n" + " ".join(clean)
+
+    @classmethod
+    def _fuse_content_rankings(
+        cls,
+        scored: list[dict],
+        path_order: list[str],
+        query: str,
+    ) -> list[dict]:
+        """Fuse three rankings of the fetched files: the legacy content
+        score (already the order of ``scored``), the path-stage rank, and
+        BM25 over the fetched text."""
+        texts = {
+            str(item.get("path")): str(item.get("content") or "")[: cls.MAX_SOURCE_FILE_FETCH_CHARS]
+            for item in scored
+        }
+        bm25 = path_ranking.bm25_text_scores(texts, query)
+        legacy_ranking = [str(item.get("path")) for item in scored]
+        path_ranking_list = [p for p in path_order if p in texts]
+        bm25_ranking = sorted(texts, key=lambda p: (-bm25[p], len(p), p))
+        order = path_ranking.fuse_rankings([legacy_ranking, path_ranking_list, bm25_ranking])
+        by_path = {str(item.get("path")): item for item in scored}
+        return [by_path[p] for p in order if p in by_path]
+
+    @classmethod
+    def _prefer_wanted_roles(cls, items: list[dict], query: str) -> list[dict]:
+        """Stable re-order: files whose role the question asks for (primary
+        source unless it mentions tests, examples, benchmarks or docs) first."""
+        wanted = path_ranking.wanted_roles(query)
+        return sorted(
+            items,
+            key=lambda item: (
+                0
+                if item.get("is_readme")
+                or path_ranking.path_role(str(item.get("path") or "")) in wanted
+                else 1
+            ),
+        )
+
+    @classmethod
     def select_relevant_source_files(
         cls,
         github_url: str,
@@ -1950,6 +2138,7 @@ class GitHubContentService:
         )
 
         candidates = []
+        supported_paths: list[str] = []
 
         for path in tree:
             normalized = path.replace("\\", "/")
@@ -1966,6 +2155,8 @@ class GitHubContentService:
 
             if set(cls._path_parts(normalized)) & cls.EXCLUDED_PARTS:
                 continue
+
+            supported_paths.append(normalized)
 
             score, matched, reasons = cls._score_file_path(
                 normalized,
@@ -1991,6 +2182,19 @@ class GitHubContentService:
                 item["path"],
             )
         )
+
+        if cls.PATH_RANKING == "fused" and supported_paths:
+            candidates = cls._fuse_path_rankings(
+                candidates,
+                supported_paths,
+                query,
+                sizes=cls._tree_sizes(github_url, branch)
+                if cls.SIZE_PRIOR_WEIGHT > 0
+                else None,
+            )
+
+        if cls.PREFER_PRIMARY_FILES and candidates:
+            candidates = cls._prefer_wanted_roles(candidates, query)
 
         # ---------------------------------------------------------
         # Robust fallback for broad / underspecified questions.
@@ -3260,9 +3464,14 @@ class GitHubContentService:
             return documents
 
         # Specific technical question: preserve existing query-focused retrieval.
+        path_query = (
+            cls._expand_query_for_paths(github_url, query, resolved_branch, metadata)
+            if cls.QUERY_EXPANSION and callable(cls.query_expander)
+            else query
+        )
         candidates = cls.select_relevant_source_files(
             github_url=github_url,
-            query=query,
+            query=path_query,
             branch=resolved_branch,
             max_files=cls.MAX_CANDIDATE_FILES,
         )
@@ -3397,6 +3606,16 @@ class GitHubContentService:
                 item.get("path", ""),
             )
         )
+
+        if cls.CONTENT_RANKING == "fused":
+            scored_candidates = cls._fuse_content_rankings(
+                scored_candidates,
+                path_order=[str(c.get("path")) for c in candidates],
+                query=query,
+            )
+
+        if cls.PREFER_PRIMARY_FILES:
+            scored_candidates = cls._prefer_wanted_roles(scored_candidates, query)
 
         selected = scored_candidates[: cls.MAX_QUERY_SOURCE_FILES]
         documents: list[dict] = []

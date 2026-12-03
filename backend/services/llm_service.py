@@ -70,6 +70,7 @@ def chat(
     *,
     messages: List[Dict[str, str]],
     stream: bool = False,
+    timeout: Optional[float] = None,
 ) -> Any:
     """
     Generate a response using the configured LLM provider.
@@ -108,7 +109,7 @@ def chat(
             GROQ_BASE_URL,
             headers=_groq_headers(),
             json=payload,
-            timeout=(15, 120),
+            timeout=(min(15, timeout), timeout) if timeout else (15, 120),
             stream=stream,
         )
 

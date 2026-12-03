@@ -1,0 +1,3104 @@
+{
+ "axios/axios::Where are client errors converted into structured objects that retain useful request or response context while redacting sensitive configuration values?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "AxiosError",
+   "createError",
+   "enhanceError",
+   "error",
+   "core",
+   "helpers",
+   "lib/core",
+   "lib/helpers",
+   "cancel",
+   "adapters"
+  ]
+ },
+ "axios/axios::Where does the browser transport resolve request configuration and turn network events into successful responses, cancellations, or errors?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "xhrAdapter",
+   "lib/adapters/xhr.js",
+   "dispatchRequest",
+   "lib/core/dispatchRequest.js",
+   "transformRequest",
+   "cancelToken",
+   "onreadystatechange",
+   "adapter",
+   "requestConfig",
+   "responseError"
+  ]
+ },
+ "axios/axios::Where does the documentation explain how request and response interception is ordered and how synchronous interception failures are handled?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "interceptors",
+   "Axios.interceptors",
+   "request-interceptors",
+   "response-interceptors",
+   "lib/core/Axios.js",
+   "docs/guide",
+   "docs/api",
+   "docs/usage",
+   "lib/core/InterceptorManager.js",
+   "README.md"
+  ]
+ },
+ "axios/axios::Where does the library select a compatible transport implementation based on the capabilities of the current environment?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "adapters",
+   "httpAdapter",
+   "xhrAdapter",
+   "fetchAdapter",
+   "nodeAdapter",
+   "dispatchRequest",
+   "getDefaultAdapter",
+   "platform",
+   "env",
+   "defaults"
+  ]
+ },
+ "axios/axios::Where does the project document how an HTTP request is made in a minimal application and how the client is imported and initialized?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "README.md",
+   "docs/pages/guide",
+   "docs/pages/getting-started",
+   "examples/get",
+   "examples/abort-controller",
+   "docs/README.md",
+   "docs/pages/api",
+   "docs/pages/usage",
+   "index.js",
+   "docs/pages/basic"
+  ]
+ },
+ "axios/axios::Where does the server-side network transport manage proxies, redirects, socket failures, cancellation, and request dispatch?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "httpAdapter",
+   "dispatchRequest",
+   "proxy",
+   "redirect",
+   "cancelToken",
+   "socket",
+   "request",
+   "adapter",
+   "transport",
+   "handleResponse"
+  ]
+ },
+ "axios/axios::Where does the standards-based web transport handle request options, authentication, streaming, response processing, and cancellation-related helpers?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "dispatchRequest",
+   "AxiosHeaders",
+   "AxiosError",
+   "CancelToken",
+   "adapter",
+   "xhrAdapter",
+   "fetchAdapter",
+   "transformRequest",
+   "transformResponse",
+   "stream"
+  ]
+ },
+ "axios/axios::Where is a request handed from the core client into an environment-specific transport while cancellation and adapter errors are handled?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "dispatchRequest",
+   "adapters",
+   "httpAdapter",
+   "xhrAdapter",
+   "cancelToken",
+   "lib/core",
+   "lib/adapters",
+   "lib/cancel",
+   "lib/helpers",
+   "settle"
+  ]
+ },
+ "axios/axios::Where is the central request client connected to configuration merging, URL construction, request dispatch, and interceptor processing?": {
+  "layout_entries": 68,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Axios.js",
+   "dispatchRequest",
+   "mergeConfig",
+   "buildURL",
+   "request",
+   "interceptors",
+   "lib/core",
+   "axios.js",
+   "request.js",
+   "core/Axios"
+  ]
+ },
+ "celery/celery::Where are broker-backed result operations reconnected and pending subscriptions restored after a connection interruption?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ResultConsumer",
+   "ResultBackend",
+   "BrokerConnection",
+   "reconnect",
+   "pending_subscriptions",
+   "on_connection_error",
+   "restore_subscriptions",
+   "transport",
+   "BaseResultBackend",
+   "connection_lost"
+  ]
+ },
+ "celery/celery::Where are composite task workflows represented and coordinated so that chains, groups, callbacks, and error callbacks can be combined?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "canvas.py",
+   "chain",
+   "group",
+   "chord",
+   "signature",
+   "celery/canvas",
+   "tasks.py",
+   "callback",
+   "errback",
+   "workflow"
+  ]
+ },
+ "celery/celery::Where are configuration namespaces and default options normalized so that older and newer setting names can be interpreted consistently?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "celery/app/conf.py",
+   "celery/app/defaults.py",
+   "celery/app/utils.py",
+   "celery/utils/namespaces.py",
+   "celery/app/registry.py",
+   "celery/app/config.py",
+   "celery/app/settings.py",
+   "celery/app/worker.py",
+   "celery/backends/base.py",
+   "celery/utils/compat.py"
+  ]
+ },
+ "celery/celery::Where does the message layer turn task routing information and queue defaults into messages suitable for broker delivery?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "producer.py",
+   "task_message",
+   "publish",
+   "routing_key",
+   "default_queue",
+   "task_publish",
+   "celery/app/producer",
+   "celery/worker/producer",
+   "celery/app/task.py",
+   "celery/utils/serialization"
+  ]
+ },
+ "celery/celery::Where does the result-waiting path recover from a broker or result-store connection failure instead of repeatedly spinning without backoff?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ResultConsumer",
+   "ResultBackend",
+   "on_connection_error",
+   "maybe_wait",
+   "retry_policy",
+   "backoff",
+   "recover",
+   "connection_lost",
+   "wait_for_result",
+   "event_loop"
+  ]
+ },
+ "celery/celery::Where does the scheduler decide whether a scheduled entry is ready, including cases where an entry must be requeued for a later retry time?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "celery/beat",
+   "Scheduler",
+   "ScheduleEntry",
+   "is_due",
+   "next_run_time",
+   "apply_async",
+   "beat_schedule",
+   "retry_eta",
+   "Entry",
+   "schedule"
+  ]
+ },
+ "celery/celery::Where does the worker execution path distinguish successful completion, retries, ignored work, rejection, and failures?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "worker/consumer.py",
+   "worker/worker.py",
+   "worker/request.py",
+   "TaskRequest",
+   "on_success",
+   "on_retry",
+   "on_failure",
+   "on_reject",
+   "on_ignore",
+   "TaskState"
+  ]
+ },
+ "celery/celery::Where does the worker load task modules and initialize them as part of worker startup?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "celery.worker.consumer",
+   "celery.worker.main",
+   "celery.worker.state",
+   "celery.worker.bootsteps",
+   "celery.app.loader",
+   "celery.app.task",
+   "celery.worker.init",
+   "celery.worker.autoscale",
+   "celery.worker.process",
+   "celery.worker.task_consumer"
+  ]
+ },
+ "celery/celery::Where is the application object responsible for registering tasks and coordinating application-level configuration?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "celery/app/app.py",
+   "Celery",
+   "celery/app/base.py",
+   "app.conf",
+   "celery/app/main.py",
+   "celery/app/registry.py",
+   "celery/app/task.py",
+   "celery/app/default_app.py",
+   "celery/app/builtins.py",
+   "celery/app/utils.py"
+  ]
+ },
+ "celery/celery::Where is the execution context for an individual task represented, including message metadata and execution options?": {
+  "layout_entries": 84,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "worker/request.py",
+   "TaskRequest",
+   "celery/app/task.py",
+   "Task",
+   "AsyncResult",
+   "task/request",
+   "celery/worker/request",
+   "task_context",
+   "Message",
+   "execution_options"
+  ]
+ },
+ "curl/curl::Where are command-line transfer settings for cookies, redirects, request targets, and related transport options represented?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "tool_cfgable",
+   "tool_getparam",
+   "tool_operate",
+   "CURLOPT_FOLLOWLOCATION",
+   "CURLOPT_COOKIE",
+   "CURLOPT_URL",
+   "cmdline",
+   "tool_setopt",
+   "curl_easy_setopt",
+   "src/tool.c"
+  ]
+ },
+ "curl/curl::Where are transport and protocol error codes translated into human-readable diagnostic messages?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "curl_easy_strerror",
+   "tool_cb_dbg.c",
+   "tool_msg.c",
+   "tool_operate.c",
+   "tool_util.c",
+   "tool_help.c",
+   "tool_error.c",
+   "error.c",
+   "tool_msg.h",
+   "tool_cb_dbg.h"
+  ]
+ },
+ "curl/curl::Where does intermediary tunneling represent the transition from connection setup to an established tunnel?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "proxy_connect",
+   "tunnel",
+   "CONNECT",
+   "Curl_http",
+   "Curl_ssl",
+   "proxy_tunnel",
+   "http_connect",
+   "proxy_state",
+   "tunnel_setup",
+   "proxy_handshake"
+  ]
+ },
+ "curl/curl::Where does payload decoding enforce a limit on the number of chained compression steps?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "content_encoding",
+   "decode",
+   "max_compress",
+   "max_chained",
+   "gzip",
+   "zlib",
+   "http.c",
+   "tool_cb.c",
+   "curl_easy.c",
+   "curl_multi.c"
+  ]
+ },
+ "curl/curl::Where does the connection state record whether handler and filter shutdown has already occurred?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "connstate",
+   "handler_shutdown",
+   "filter_shutdown",
+   "Curl_easy",
+   "Curl_multi",
+   "state.c",
+   "conncache",
+   "Curl_handler",
+   "Curl_filter",
+   "connection_state"
+  ]
+ },
+ "curl/curl::Where does the media-transfer implementation reject a response whose sequence identifier does not match the request?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "http2.c",
+   "nghttp2",
+   "stream_id",
+   "Curl_http2",
+   "http2_recv",
+   "http2_send",
+   "h2_frame",
+   "h2_stream",
+   "curl_multi",
+   "curl_easy"
+  ]
+ },
+ "curl/curl::Where is a structured service-alternative header value parsed into the corresponding internal representation?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "http.c",
+   "parseheader",
+   "Curl_http",
+   "Curl_http2",
+   "http2.c",
+   "http2.h",
+   "header.c",
+   "header.h",
+   "Curl_http_parse",
+   "Curl_http2_parse"
+  ]
+ },
+ "curl/curl::Where is the default path selected when a supplied path is empty or does not begin with a slash?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "tool_get_path",
+   "default_path",
+   "Curl_tool",
+   "get_default_path",
+   "path_is_absolute",
+   "empty_path",
+   "curl_default_path",
+   "path_resolve",
+   "url_path",
+   "config_path"
+  ]
+ },
+ "curl/curl::Where is the first name-value pair of an incoming header parsed into the request-state representation?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "src/tool_http.c",
+   "src/tool_headers.c",
+   "lib/http.c",
+   "lib/http2.c",
+   "include/curl/curl.h",
+   "src/tool_operate.c",
+   "lib/http2.c",
+   "src/tool_mime.c",
+   "src/tool_cb_hdr.c",
+   "lib/http.c"
+  ]
+ },
+ "curl/curl::Where is the protocol-specific handler interface wired into the generic transfer machinery?": {
+  "layout_entries": 61,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Curl_handler",
+   "protocols",
+   "Curl_easy",
+   "Curl_multi",
+   "Curl_conn",
+   "Curl_perform",
+   "Curl_init",
+   "Curl_setup",
+   "url.c",
+   "transfer.c"
+  ]
+ },
+ "django/django::Where are framework-level exceptions converted into HTTP responses during request processing?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "core/handlers",
+   "middleware",
+   "exception",
+   "BaseHandler",
+   "ExceptionMiddleware",
+   "process_exception",
+   "response",
+   "views/debug",
+   "handler500",
+   "request_finished"
+  ]
+ },
+ "django/django::Where does Django connect model field metadata to backend database structure changes?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "django/db/models/options.py",
+   "django/db/migrations/operations/models.py",
+   "django/db/backends/base/schema_editor.py",
+   "django/db/backends/base/schema.py",
+   "django/db/migrations/state.py",
+   "django/db/migrations/loader.py",
+   "django/db/models/fields/__init__.py",
+   "django/db/models/fields/related.py",
+   "django/db/migrations/serializer.py",
+   "django/db/migrations/migration.py"
+  ]
+ },
+ "django/django::Where is URL pattern matching connected to the execution of the selected view?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "django/urls",
+   "resolver",
+   "resolve",
+   "urlconf",
+   "get_resolver",
+   "resolve_path",
+   "view_func",
+   "handler404",
+   "handler500",
+   "url_patterns"
+  ]
+ },
+ "django/django::Where is application configuration coordinated with the framework-wide collection and loading of installed applications?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "django/apps/config.py",
+   "AppConfig",
+   "apps.py",
+   "django/apps/registry.py",
+   "AppConfig.ready",
+   "INSTALLED_APPS",
+   "django/conf/global_settings.py",
+   "django/setup.py",
+   "django/apps/__init__.py",
+   "django/apps/config.py"
+  ]
+ },
+ "django/django::Where is authentication integrated into request processing so that downstream code can access the current user state?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "AuthenticationMiddleware",
+   "middleware",
+   "auth",
+   "request.user",
+   "django.contrib.auth",
+   "process_request",
+   "get_user",
+   "SessionMiddleware",
+   "RemoteUserMiddleware",
+   "auth.middleware"
+  ]
+ },
+ "django/django::Where is incoming HTTP request processing connected to the framework's middleware and response pipeline?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "django/core/handlers/base.py",
+   "django/core/handlers/wsgi.py",
+   "django/middleware",
+   "process_request",
+   "process_response",
+   "get_response",
+   "middleware.py",
+   "request_handler",
+   "response_middleware",
+   "handler404"
+  ]
+ },
+ "django/django::Where is the ORM machinery responsible for constructing and evaluating database operations implemented?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "models.py",
+   "query.py",
+   "manager.py",
+   "sql/compiler.py",
+   "sql/where.py",
+   "expressions.py",
+   "aggregates.py",
+   "lookups.py",
+   "functions.py",
+   "db/models"
+  ]
+ },
+ "django/django::Where is the mechanism that loads and resolves configured applications before they are used by the framework?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "django/apps/config.py",
+   "AppConfig",
+   "apps.registry",
+   "django/apps/__init__.py",
+   "AppConfig.ready",
+   "apps.get_app_config",
+   "apps.populate",
+   "AppConfig.label",
+   "django/apps/apps.py",
+   "AppConfig.name"
+  ]
+ },
+ "django/django::Where is the model validation process that checks field and model constraints implemented?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "full_clean",
+   "clean_fields",
+   "Model.validate",
+   "Model.clean",
+   "Model._meta",
+   "django/db/models/base.py",
+   "django/core/validators",
+   "django/db/models/fields",
+   "django/db/models/options.py",
+   "django/db/models/constraints.py"
+  ]
+ },
+ "expressjs/express::Where are request properties such as headers, host information, protocol, address, and path exposed to application code?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "request.js",
+   "req",
+   "request-prototype",
+   "http.IncomingMessage",
+   "express.request",
+   "app.request",
+   "router",
+   "middleware",
+   "request-properties",
+   "request-header"
+  ]
+ },
+ "expressjs/express::Where are response helpers provided for sending data, JSON, files, redirects, headers, and rendered output?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "lib/response.js",
+   "response.js",
+   "res.send",
+   "res.json",
+   "res.sendFile",
+   "res.redirect",
+   "res.render",
+   "response helpers",
+   "express response",
+   "res.set"
+  ]
+ },
+ "expressjs/express::Where are router methods and handler dispatch behavior exercised to verify that the routing interface behaves as expected?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "router",
+   "route",
+   "dispatch",
+   "app.use",
+   "app.get",
+   "test/acceptance",
+   "test/router",
+   "test/route",
+   "middleware",
+   "express"
+  ]
+ },
+ "expressjs/express::Where does the framework preserve request parameters correctly while execution enters and leaves nested routing layers?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "router",
+   "layer",
+   "mergeParams",
+   "params",
+   "dispatch",
+   "handle",
+   "express/lib/router",
+   "express/lib/router/layer",
+   "express/lib/router/index",
+   "nested routing"
+  ]
+ },
+ "expressjs/express::Where does the project record behavioral changes involving response headers and conditional request freshness handling?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "response.js",
+   "request.js",
+   "fresh.js",
+   "etag.js",
+   "conditional-get",
+   "cache-control",
+   "middleware/conditional",
+   "utils/etag",
+   "lib/response",
+   "lib/request"
+  ]
+ },
+ "expressjs/express::Where is a working example of configuring views and custom response behavior for an application with session-backed state?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "examples/session",
+   "examples/view-constructor",
+   "examples/view-locals",
+   "session",
+   "views",
+   "customResponse",
+   "res.render",
+   "req.session",
+   "app.set('view engine')",
+   "app.use(session"
+  ]
+ },
+ "expressjs/express::Where is an application initialized with its default configuration, middleware setup, and route-related methods?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "lib/application.js",
+   "application",
+   "express",
+   "router",
+   "middleware",
+   "init",
+   "defaultConfig",
+   "app.js",
+   "index.js",
+   "createApplication"
+  ]
+ },
+ "expressjs/express::Where is an example of application-level error-page configuration and a custom setting that controls the verbosity of errors?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "examples/error-pages",
+   "examples/error",
+   "lib/application.js",
+   "lib/router",
+   "lib/utils",
+   "test/acceptance/error",
+   "test/fixtures/error",
+   "index.js",
+   "Readme.md",
+   "package.json"
+  ]
+ },
+ "expressjs/express::Where is the framework's documented quick-start path for installation, application setup, middleware, and basic usage described?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Readme.md",
+   "examples/hello-world",
+   "Installation",
+   "Getting Started",
+   "express()",
+   "app.listen",
+   "middleware",
+   "router",
+   "app.use",
+   "basic usage"
+  ]
+ },
+ "expressjs/express::Where is the top-level application assembled from the request, response, and routing components that make up the framework interface?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "lib/express.js",
+   "lib/application.js",
+   "express.js",
+   "application.js",
+   "router",
+   "request",
+   "response",
+   "middleware",
+   "app",
+   "index.js"
+  ]
+ },
+ "fastapi/fastapi::Where are failures encountered while resolving request dependencies handled?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "fastapi/dependencies",
+   "dependency_overrides",
+   "Depends",
+   "DependencyError",
+   "RequestValidationError",
+   "dependency_resolver",
+   "resolve_dependencies",
+   "dependency_error_handler",
+   "dependency_utils",
+   "dependency_exceptions"
+  ]
+ },
+ "fastapi/fastapi::Where are parameters extracted, validated, and prepared for dependency and endpoint execution?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "fastapi/dependencies",
+   "fastapi/params.py",
+   "fastapi/routing.py",
+   "fastapi/dependencies/models.py",
+   "fastapi/dependencies/utils.py",
+   "fastapi/dependencies/depends.py",
+   "fastapi/dependencies/parameter.py",
+   "fastapi/dependencies/validation.py",
+   "fastapi/dependencies/dependant.py",
+   "fastapi/dependencies/solvers.py"
+  ]
+ },
+ "fastapi/fastapi::Where are the security dependency classes for token-based authentication flows defined?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "fastapi/security/oauth2.py",
+   "fastapi/security/httpbearer.py",
+   "fastapi/security/api_key.py",
+   "OAuth2PasswordBearer",
+   "HTTPBearer",
+   "APIKeyHeader",
+   "SecurityScopes",
+   "oauth2_scheme",
+   "BearerToken"
+  ]
+ },
+ "fastapi/fastapi::Where do the user guides explain organizing an application into multiple routers and exposing endpoints?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sub_applications",
+   "router",
+   "include_router",
+   "path_operation_advanced_configuration",
+   "routing",
+   "multiple_routers",
+   "app.include_router",
+   "router_example",
+   "router_configuration",
+   "router_usage"
+  ]
+ },
+ "fastapi/fastapi::Where is dependency resolution performed before endpoint functions are invoked?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "fastapi/dependencies",
+   "Depends",
+   "solve_dependencies",
+   "request_depends",
+   "dependency_overrides",
+   "routing.py",
+   "APIRoute",
+   "dependant",
+   "fastapi/params.py",
+   "fastapi/utils.py"
+  ]
+ },
+ "fastapi/fastapi::Where is the OpenAPI schema generated from the application's declared API information?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "fastapi/openapi",
+   "get_openapi",
+   "openapi_schema",
+   "schema.py",
+   "generate_schema",
+   "openapi_utils",
+   "app.openapi",
+   "openapi_generator",
+   "openapi_schema.py",
+   "openapi_route"
+  ]
+ },
+ "fastapi/fastapi::Where is the main application object and its top-level request handling behavior implemented?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "FastAPI",
+   "applications.py",
+   "routing.py",
+   "APIRoute",
+   "Starlette",
+   "request",
+   "router",
+   "middleware",
+   "dependency_overrides",
+   "openapi"
+  ]
+ },
+ "fastapi/fastapi::Where is the process that turns an incoming request into the appropriate endpoint execution path implemented?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "routing.py",
+   "APIRouter",
+   "FastAPI",
+   "starlette.routing",
+   "dispatch",
+   "request",
+   "endpoint",
+   "dependencies",
+   "application.py",
+   "router"
+  ]
+ },
+ "fastapi/fastapi::Where is the relationship between application setup and route registration implemented?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "applications.py",
+   "routing.py",
+   "FastAPI",
+   "APIRouter",
+   "add_api_route",
+   "include_router",
+   "APIRoute",
+   "router",
+   "register_route",
+   "setup"
+  ]
+ },
+ "fastapi/fastapi::Where is the security scheme implementation that supports token-based authentication flows defined?": {
+  "layout_entries": 117,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "oauth2.py",
+   "api_key.py",
+   "http_bearer.py",
+   "security_scopes.py",
+   "oauth2_password_bearer.py",
+   "http_basic.py",
+   "fastapi/security",
+   "OAuth2PasswordBearer",
+   "APIKeyHeader",
+   "HTTPBearer"
+  ]
+ },
+ "gin-gonic/gin::Where are default form values and the parser used to assign request values to struct fields represented?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "binding",
+   "bind",
+   "bindData",
+   "StructValidator",
+   "form",
+   "Default",
+   "mapForm",
+   "bindForm",
+   "bindQuery",
+   "bindJSON"
+  ]
+ },
+ "gin-gonic/gin::Where are route groups represented together with their path prefix and shared middleware chain?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "routergroup.go",
+   "RouterGroup",
+   "Group",
+   "Use",
+   "handlers",
+   "basePath",
+   "middleware",
+   "gin.go",
+   "NewGroup",
+   "engine.go"
+  ]
+ },
+ "gin-gonic/gin::Where are the default responses for unmatched routes and unsupported methods defined?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "NoRoute",
+   "NoMethod",
+   "routergroup.go",
+   "gin.go",
+   "context.go",
+   "handleNotFound",
+   "methodNotAllowed",
+   "defaultHandler",
+   "http.StatusNotFound",
+   "http.StatusMethodNotAllowed"
+  ]
+ },
+ "gin-gonic/gin::Where are the request-scoped key types and reserved keys represented?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "context.go",
+   "type ContextKey",
+   "reservedKeys",
+   "requestKey",
+   "gin.Context",
+   "key type",
+   "request scoped",
+   "ContextKey",
+   "reservedKey",
+   "context_key"
+  ]
+ },
+ "gin-gonic/gin::Where can a route be registered for multiple HTTP methods through one group-level operation?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "routergroup.go",
+   "RouterGroup",
+   "Group",
+   "Any",
+   "Handle",
+   "GET",
+   "POST",
+   "PUT",
+   "DELETE",
+   "PATCH"
+  ]
+ },
+ "gin-gonic/gin::Where does a request query value fall back to a caller-provided default when the key is absent?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DefaultQuery",
+   "DefaultQueryArray",
+   "Query",
+   "GetQuery",
+   "c.Query",
+   "c.DefaultQuery",
+   "context.go",
+   "routergroup",
+   "gin.go",
+   "utils"
+  ]
+ },
+ "gin-gonic/gin::Where does binary request binding validate the destination type before unmarshalling message bytes?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "binding",
+   "binary.go",
+   "bind.go",
+   "Validate",
+   "Unmarshal",
+   "request_binding",
+   "decoder",
+   "mime",
+   "multipart",
+   "json"
+  ]
+ },
+ "gin-gonic/gin::Where does structured request binding reject a missing request body before decoding into the destination object?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "binding",
+   "ShouldBind",
+   "ShouldBindJSON",
+   "bindData",
+   "bindBody",
+   "json",
+   "bind.go",
+   "binding.go",
+   "bind_struct",
+   "request_body"
+  ]
+ },
+ "gin-gonic/gin::Where is the configuration shape for request logging defined, including the formatter and output destination?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "logger.go",
+   "LoggerWithFormatter",
+   "LoggerWithWriter",
+   "logFormatter",
+   "logOutput",
+   "DefaultWriter",
+   "gin.Logger",
+   "logrus",
+   "logrusFormatter",
+   "logrusOutput"
+  ]
+ },
+ "gin-gonic/gin::Where is the framework-wide middleware chain attached so it applies to every request, including error and static-file handling?": {
+  "layout_entries": 67,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "gin.go",
+   "routergroup.go",
+   "Engine",
+   "Use",
+   "middleware",
+   "Handlers",
+   "Default",
+   "router",
+   "router.go",
+   "handler"
+  ]
+ },
+ "gohugoio/hugo::How are batches of JavaScript or stylesheet transformations coordinated so that multiple assets can be processed consistently?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "resource_transformers",
+   "minifiers",
+   "postpub",
+   "pipeline",
+   "assets",
+   "js",
+   "css",
+   "bundler",
+   "transform",
+   "resources"
+  ]
+ },
+ "gohugoio/hugo::How are command-line settings combined with site configuration and other defaults before a build starts?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "cmd",
+   "config",
+   "LoadConfig",
+   "MergeConfig",
+   "BuildCfg",
+   "flags",
+   "hugo",
+   "command",
+   "settings",
+   "ConfigProvider"
+  ]
+ },
+ "gohugoio/hugo::How does page state propagate through the content map so that related content can be updated and resolved consistently?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "related",
+   "contentmap",
+   "pageState",
+   "pagesfromdata",
+   "resolve",
+   "update",
+   "page",
+   "site",
+   "deps",
+   "hugolib"
+  ]
+ },
+ "gohugoio/hugo::How does the execution layer invoke external programs while preserving arguments, environment, and process errors?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ExecCommand",
+   "RunCommand",
+   "CommandContext",
+   "Exec",
+   "Run",
+   "Process",
+   "Cmd",
+   "hexec",
+   "hexec",
+   "externalProgram"
+  ]
+ },
+ "gohugoio/hugo::How does the filesystem abstraction resolve paths and expose content consistently to the rest of the site-building system?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "hugofs",
+   "FileSystem",
+   "BaseFS",
+   "Mount",
+   "PathSpec",
+   "Open",
+   "ReadDir",
+   "FileInfo",
+   "SourceSpec",
+   "Filesystem"
+  ]
+ },
+ "gohugoio/hugo::How does the module subsystem resolve dependencies while maintaining module state and handling conflicting versions or requirements?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "modules",
+   "modfile",
+   "modgraph",
+   "moduleResolver",
+   "moduleState",
+   "dependency",
+   "require",
+   "replace",
+   "modcache",
+   "module.Version"
+  ]
+ },
+ "gohugoio/hugo::How does the rendering process coordinate concurrent work and cancellation across its processing lifecycle?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "render",
+   "pipeline",
+   "worker",
+   "context",
+   "cancel",
+   "sync",
+   "parallel",
+   "dispatcher",
+   "job",
+   "concurrency"
+  ]
+ },
+ "gohugoio/hugo::How does the server startup path connect configuration, filesystem state, and the long-running serving lifecycle?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "cmd/server",
+   "ServeCmd",
+   "NewServer",
+   "ConfigProvider",
+   "Filesystem",
+   "hugofs",
+   "livereload",
+   "ServeOptions",
+   "Run",
+   "Serve"
+  ]
+ },
+ "gohugoio/hugo::How does the template subsystem store, look up, and manage templates across the rendering lifecycle?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "tpl",
+   "template",
+   "tmpl",
+   "lookup",
+   "parse",
+   "execute",
+   "templateCache",
+   "templateFuncs",
+   "templateHandler",
+   "templateManager"
+  ]
+ },
+ "gohugoio/hugo::How is a site build coordinated across content processing, output generation, and mutable site state?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "hugolib",
+   "sitesmatrix",
+   "publisher",
+   "build",
+   "render",
+   "pipeline",
+   "siteState",
+   "pagesfromdata",
+   "resources",
+   "output"
+  ]
+ },
+ "grpc/grpc::Where are failures in custom build operations wrapped in a project-specific exception with diagnostic context?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "BuildError",
+   "GrpcBuildException",
+   "BuildOperation",
+   "OperationFailed",
+   "build_context",
+   "custom_build",
+   "diagnostic_context",
+   "grpc_build",
+   "build_exception",
+   "BuildFailure"
+  ]
+ },
+ "grpc/grpc::Where are server-side streaming and unary handler types represented in the C++ API?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ServerUnaryCall",
+   "ServerReaderWriter",
+   "ServerAsyncReaderWriter",
+   "ServerAsyncReader",
+   "ServerAsyncWriter",
+   "grpc::ServerContext",
+   "grpc::internal::RpcMethod",
+   "grpc::internal::RpcService",
+   "grpc::internal::ServerAsyncStreamingInterface",
+   "grpc::internal::ServerAsyncUnaryCall"
+  ]
+ },
+ "grpc/grpc::Where can per-call session data be registered and later recovered through the server-side call context?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "server_context.h",
+   "ServerContext",
+   "SetUserData",
+   "GetUserData",
+   "grpc::ServerContext",
+   "include/grpcpp/server_context.h",
+   "src/cpp/server_context.h",
+   "AddInitialMetadata",
+   "AddTrailingMetadata",
+   "CallContext"
+  ]
+ },
+ "grpc/grpc::Where does a service handler translate an invalid request condition into a non-OK RPC status with a specific code and detail?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "grpc::Status",
+   "grpc::StatusCode",
+   "Validate",
+   "ServerContext",
+   "CallData",
+   "src/cpp/server",
+   "src/core/server",
+   "InvalidArgument",
+   "grpc::ServerUnaryReactor",
+   "grpc::ServerCallback"
+  ]
+ },
+ "grpc/grpc::Where does the PHP extension expose the endpoint associated with an active RPC connection?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "src/php/channel.c",
+   "src/php/call.c",
+   "grpc_get_peer",
+   "grpc_channel_get_target",
+   "php_grpc_channel",
+   "php_grpc_call",
+   "grpc_php_extension",
+   "grpc_php_stream",
+   "grpc_php_server",
+   "grpc_php_client"
+  ]
+ },
+ "grpc/grpc::Where does the command-line compiler support converting typed messages between text and binary representations?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "grpc_cli",
+   "grpc_cli_main",
+   "grpc_cli.cc",
+   "proto2json",
+   "json_to_proto",
+   "grpc_cli_tool",
+   "grpc_cli_binary_to_text",
+   "grpc_cli_text_to_binary",
+   "src/cpp/cli"
+  ]
+ },
+ "grpc/grpc::Where does the server expose a distinct status when its synchronous worker pool cannot accept more work?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "SyncServer",
+   "worker_pool",
+   "Server::Call",
+   "grpc_core::Server",
+   "grpc::StatusCode::UNAVAILABLE",
+   "grpc::ServerBuilder",
+   "grpc_core::ExecCtx",
+   "grpc_core::grpc_server",
+   "grpc_core::grpc_server_register_method",
+   "grpc_core::grpc_server_ref"
+  ]
+ },
+ "grpc/grpc::Where is the public lifecycle contract for initializing the native runtime and shutting it down defined?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "grpc_init",
+   "grpc_shutdown",
+   "grpc_cpp_init",
+   "grpc_cpp_shutdown",
+   "src/core/lib/gprpp",
+   "include/grpcpp",
+   "src/cpp",
+   "grpcpp.h",
+   "src/core/lib/gpr",
+   "src/core/lib/surface"
+  ]
+ },
+ "grpc/grpc::Where is the shutdown completion mechanism represented in the server implementation?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Server::Shutdown",
+   "grpc_server_shutdown",
+   "grpc_server_notify_when_done",
+   "NotifyWhenDone",
+   "grpc_server_impl",
+   "grpc_server_finish",
+   "Server::WaitForShutdown",
+   "grpc_server_shutdown_and_notify",
+   "grpc_server::Shutdown",
+   "grpc_server::NotifyWhenDone"
+  ]
+ },
+ "grpc/grpc::Where is transport shutdown connected to cleanup through the transport manager, and how are data and metadata forwarded through the interceptor chain?": {
+  "layout_entries": 160,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "TransportManager",
+   "transport_manager",
+   "ShutdownTransport",
+   "grpc_core::transport_manager",
+   "grpc_core::transport",
+   "ClientInterceptor",
+   "ServerInterceptor",
+   "interceptor_chain",
+   "MetadataBatch",
+   "CallData"
+  ]
+ },
+ "junit-team/junit-framework::How are different test-selection requests represented so that the engine can distinguish classes, methods, and other discovery targets?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ClassSelector",
+   "MethodSelector",
+   "DiscoverySelector",
+   "TestDescriptor",
+   "EngineDiscoveryRequest",
+   "UniqueId",
+   "TestEngine",
+   "SelectorResolver",
+   "DiscoveryRequestResolver",
+   "TestIdentifier"
+  ]
+ },
+ "junit-team/junit-framework::How are discovery requests assembled from selectors, filters, and configuration options before the test engine runs?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "LauncherDiscoveryRequestBuilder",
+   "DiscoveryRequest",
+   "DiscoverySelectors",
+   "DiscoveryFilters",
+   "ConfigurationParameters",
+   "junit-platform-launcher/src",
+   "junit-platform-engine/src",
+   "engine/discovery",
+   "engine/configuration",
+   "engine/selector"
+  ]
+ },
+ "junit-team/junit-framework::How does a class-based test descriptor represent test-instance state and coordinate nested test lifecycle events?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ClassTestDescriptor",
+   "TestInstance",
+   "TestInstanceLifecycle",
+   "NestedTestDescriptor",
+   "TestDescriptor",
+   "JUnitJupiterEngine",
+   "TestEngine",
+   "TestMethodTestDescriptor",
+   "TestInstancePostProcessor",
+   "TestInstancePreDestroy"
+  ]
+ },
+ "junit-team/junit-framework::How does parameter resolution coordinate multiple resolvers and report ambiguous or invalid resolution attempts?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ParameterResolver",
+   "ExtensionContext",
+   "ParameterResolutionException",
+   "ParameterResolverRegistry",
+   "TestTemplateInvocationContext",
+   "ExtensionConfigurationException",
+   "ParameterResolverFactory",
+   "ResolverStrategy",
+   "AmbiguousResolutionException",
+   "InvalidParameterException"
+  ]
+ },
+ "junit-team/junit-framework::How does the extension context expose shared state, configuration, and resources to extensions during a test lifecycle?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ExtensionContext",
+   "ExtensionContext.java",
+   "ExtensionContext$Store",
+   "ExtensionContext$Namespace",
+   "ConfigurationParameters",
+   "TestInstance",
+   "TestMethod",
+   "TestClass",
+   "ExecutionCondition",
+   "ParameterResolver"
+  ]
+ },
+ "junit-team/junit-framework::How does the hierarchical executor coordinate worker threads, task scheduling, and orderly shutdown during parallel test execution?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "HierarchicalTestExecutor",
+   "ParallelExecutionConfiguration",
+   "TestExecutor",
+   "EngineExecutionContext",
+   "ThreadPoolExecutor",
+   "ExecutionListener",
+   "ParallelExecutionConfigurationStrategy",
+   "TestEngine",
+   "ExecutorService",
+   "ShutdownHook"
+  ]
+ },
+ "junit-team/junit-framework::How does the reflection utility discover members and invoke them while handling accessibility and invocation failures?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ReflectionUtils",
+   "MethodInvoker",
+   "ClassUtils",
+   "invokeMethod",
+   "findMethods",
+   "makeAccessible",
+   "isPublic",
+   "MemberSelector",
+   "ReflectionException",
+   "org.junit.platform.commons.util"
+  ]
+ },
+ "junit-team/junit-framework::How does the temporary-directory deletion strategy decide when cleanup should occur and how does it handle deletion failures?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "TemporaryDirectory",
+   "TempDir",
+   "TempDirectory",
+   "TempDirExtension",
+   "TempDirResolver",
+   "TempDirProvider",
+   "TempDirCleanup",
+   "TempDirDeletion",
+   "TempDirStrategy",
+   "TempDirFailureHandler"
+  ]
+ },
+ "junit-team/junit-framework::How does the temporary-directory support create and manage test-scoped filesystem resources across a test lifecycle?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "TempDir",
+   "TemporaryDirectory",
+   "TempDirExtension",
+   "org.junit.jupiter.api.io.TempDir",
+   "ExtensionContext",
+   "BeforeEachCallback",
+   "AfterEachCallback",
+   "TestInstancePostProcessor",
+   "junit-jupiter-api",
+   "junit-jupiter-engine"
+  ]
+ },
+ "junit-team/junit-framework::How is a parameterized test class configuration represented so that test parameters can be resolved consistently?": {
+  "layout_entries": 65,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "junit-jupiter-params",
+   "ParameterizedTest",
+   "ArgumentsProvider",
+   "MethodSource",
+   "CsvSource",
+   "TestTemplateInvocationContextProvider",
+   "ParameterResolver",
+   "junit-jupiter-params/src",
+   "ParameterizedTestExtension",
+   "JUnitParams"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How are YAML nodes traversed and rewritten while preserving their structured representation?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "kyaml",
+   "filtersutil",
+   "node",
+   "walk",
+   "rewrite",
+   "yaml",
+   "transform",
+   "fieldmeta",
+   "resid",
+   "copyutil"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How are function runtime types and configuration represented so that different execution environments can be supported?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "FunctionConfig",
+   "FunctionSpec",
+   "RuntimeConfig",
+   "ContainerRuntime",
+   "ExecRuntime",
+   "fnruntime",
+   "FunctionRunner",
+   "FunctionSpecV1",
+   "FunctionConfigV1",
+   "kyaml/fn"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How does the Helm integration turn chart configuration into generated resources that can enter the broader customization pipeline?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "helm",
+   "helmChart",
+   "helmGenerator",
+   "helmChartInflator",
+   "helmChartTransformer",
+   "helmChartInflate",
+   "helmChartGenerator",
+   "helmChartPlugin",
+   "helmChartLoader",
+   "helmChartResource"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How does the function-processing pipeline pass structured resources through multiple processing stages while propagating errors?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "kyaml/runfn",
+   "kyaml/fn",
+   "functionpipeline",
+   "processor",
+   "resourcefilter",
+   "errorhandler",
+   "pipeline.go",
+   "fnrun",
+   "fnframework",
+   "fnexec"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How does the main project configuration model represent resource-generation settings and other build options?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "kustomization",
+   "ConfigMapGenerator",
+   "SecretGenerator",
+   "generatorOptions",
+   "buildOptions",
+   "ResourceOptions",
+   "patchesStrategicMerge",
+   "commonLabels",
+   "commonAnnotations",
+   "transformers"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How does the resource map retain and transform resources while applying configuration-dependent behavior?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "api/resmap",
+   "ResMap",
+   "resourceMap",
+   "Transformer",
+   "ConfigMap",
+   "Apply",
+   "Patch",
+   "Generator",
+   "Load",
+   "Transform"
+  ]
+ },
+ "kubernetes-sigs/kustomize::How does the target-building layer accumulate resources and coordinate errors during a customization build?": {
+  "layout_entries": 101,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "target.go",
+   "krusty",
+   "targetBuilder",
+   "accumulator",
+   "errorAccumulator",
+   "resmap",
+   "resourcefactory",
+   "loader",
+   "kusttarget",
+   "build"
+  ]
+ },
+ "nestjs/nest::Where are connection events registered and translated into framework connection-state behavior?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "gateway",
+   "websocket",
+   "socket.io",
+   "ws",
+   "connection",
+   "onConnect",
+   "onDisconnect",
+   "client-proxy",
+   "transport",
+   "microservices"
+  ]
+ },
+ "nestjs/nest::Where are framework and module lifecycle hooks coordinated during shutdown?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "graceful-shutdown",
+   "onApplicationShutdown",
+   "onModuleDestroy",
+   "Lifecycle",
+   "ShutdownService",
+   "processSignal",
+   "app.close",
+   "ApplicationShutdown",
+   "module-destroy",
+   "shutdown-hook"
+  ]
+ },
+ "nestjs/nest::Where are gateway metadata entries discovered and converted into message handlers for a WebSocket gateway?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "gateway-metadata-explorer",
+   "gateway-metadata-accessor",
+   "websockets",
+   "socket.io",
+   "ws-adapter",
+   "gateway",
+   "message-handler",
+   "gateway-context",
+   "socket-gateway",
+   "metadata"
+  ]
+ },
+ "nestjs/nest::Where are transport serializers and deserializers initialized from the microservice configuration?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "packages/microservices",
+   "transport",
+   "serializer",
+   "deserializer",
+   "microservice-options",
+   "client",
+   "server",
+   "rpc",
+   "tcp",
+   "kafka"
+  ]
+ },
+ "nestjs/nest::Where does one web-server integration maintain request-parser registration state while exposing framework-specific request and route handling?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "platform-express",
+   "platform-fastify",
+   "http-adapter",
+   "request-parser",
+   "router",
+   "express-adapter",
+   "fastify-adapter",
+   "middleware",
+   "request-methods",
+   "route-handler"
+  ]
+ },
+ "nestjs/nest::Where does the framework state object resolve a requested module and fail when that module cannot be found?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ModuleResolver",
+   "resolveModule",
+   "moduleFactory",
+   "ModuleTokenFactory",
+   "NestContainer",
+   "loadInstance",
+   "InstanceLoader",
+   "DependencyScanner",
+   "InvalidModuleException",
+   "moduleRef"
+  ]
+ },
+ "nestjs/nest::Where does the framework turn discovered RPC methods into handlers and account for different streaming modes?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "microservices",
+   "rpc",
+   "server",
+   "grpc",
+   "streaming",
+   "rpc-context",
+   "rpc-method",
+   "rpc-handler",
+   "transport",
+   "client-proxy"
+  ]
+ },
+ "nestjs/nest::Where is incoming streaming work buffered when asynchronous guards or interceptors can delay handler execution?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "http-adapter",
+   "stream",
+   "request",
+   "buffer",
+   "guards",
+   "interceptors",
+   "execution-context",
+   "router-execution-context",
+   "pipe",
+   "handler"
+  ]
+ },
+ "nestjs/nest::Where is the adapter contract defined for continuing the middleware or route chain with the next callback?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "http-adapter",
+   "express-adapter",
+   "fastify-adapter",
+   "middleware",
+   "next",
+   "router",
+   "platform-express",
+   "platform-fastify",
+   "core/interfaces",
+   "common/interfaces"
+  ]
+ },
+ "nestjs/nest::Where is version-aware HTTP request processing combined with framework-level error handling for one web-server integration?": {
+  "layout_entries": 104,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "versioning",
+   "httpAdapterHost",
+   "exceptionFilter",
+   "express",
+   "fastify",
+   "platform-express",
+   "platform-fastify",
+   "versioning.middleware",
+   "httpException",
+   "requestVersion"
+  ]
+ },
+ "pallets/flask::Where are application commands exposed and configured for execution from the command line?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "cli.py",
+   "FlaskGroup",
+   "flask.cli",
+   "__main__.py",
+   "flask.main",
+   "click.command",
+   "flask run",
+   "flask shell",
+   "flask routes",
+   "flask init"
+  ]
+ },
+ "pallets/flask::Where are exceptions raised during request processing converted into the framework's error responses?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "app.py",
+   "errorhandler.py",
+   "exceptions.py",
+   "http_exception.py",
+   "handle_exception",
+   "handle_http_exception",
+   "error.py",
+   "abort.py",
+   "flask/app.py",
+   "flask/errorhandler.py"
+  ]
+ },
+ "pallets/flask::Where does the documentation explain the basic process for getting a Flask application running?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "docs/tutorial",
+   "quickstart",
+   "getting-started",
+   "app.py",
+   "flaskr",
+   "README.md",
+   "examples/tutorial",
+   "basic_app",
+   "run.py",
+   "flask/__init__.py"
+  ]
+ },
+ "pallets/flask::Where is URL matching connected to dispatching an incoming request to its application endpoint?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "routing.py",
+   "url_map.py",
+   "add_url_rule",
+   "dispatch_request",
+   "MapAdapter",
+   "app.py",
+   "view_functions",
+   "blueprints.py",
+   "werkzeug.routing",
+   "url_defaults"
+  ]
+ },
+ "pallets/flask::Where is command-line application behavior and command dispatch integrated with the framework?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "cli.py",
+   "FlaskGroup",
+   "AppGroup",
+   "click",
+   "flask.cli",
+   "ScriptInfo",
+   "run_command",
+   "shell_command",
+   "routes_command",
+   "flask_command"
+  ]
+ },
+ "pallets/flask::Where is per-user state loaded, represented, and persisted across requests?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "session",
+   "sessions.py",
+   "session_interface",
+   "SecureCookieSessionInterface",
+   "flask.sessions",
+   "flask.g",
+   "request_context",
+   "cookie",
+   "flask_login",
+   "user_loader"
+  ]
+ },
+ "pallets/flask::Where is the application lifecycle behavior that pushes and pops request-related context implemented?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "flask/ctx.py",
+   "RequestContext",
+   "AppContext",
+   "push",
+   "pop",
+   "request_context",
+   "app_context",
+   "g",
+   "current_app",
+   "request"
+  ]
+ },
+ "pallets/flask::Where is the main application object responsible for coordinating request handling and application behavior implemented?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "src/flask/app.py",
+   "Flask",
+   "flask/app.py",
+   "Flask.__init__",
+   "Flask.__call__",
+   "Flask.wsgi_app",
+   "Flask.dispatch_request",
+   "Flask.handle_request",
+   "Flask.before_request",
+   "Flask.after_request"
+  ]
+ },
+ "pallets/flask::Where is the mechanism for associating application-specific session behavior with request processing implemented?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sessions.py",
+   "SessionInterface",
+   "SecureCookieSessionInterface",
+   "app.session_interface",
+   "request_context",
+   "request_ctx",
+   "before_request",
+   "after_request",
+   "app.process_response",
+   "flask/app.py"
+  ]
+ },
+ "pallets/flask::Where is the request context created, managed, and made available while a request is being processed?": {
+  "layout_entries": 26,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "appctx.py",
+   "request_context",
+   "RequestContext",
+   "ctx.py",
+   "globals.py",
+   "request.py",
+   "app.py",
+   "flask.ctx",
+   "flask.globals",
+   "flask.appctx"
+  ]
+ },
+ "pgvector/pgvector::Where are the shared declarations and data structures used by the graph-based nearest-neighbor index defined?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "graph.h",
+   "graph.c",
+   "ann.h",
+   "ann.c",
+   "index.h",
+   "index.c",
+   "knn.h",
+   "knn.c",
+   "vector.h",
+   "vector.c"
+  ]
+ },
+ "pgvector/pgvector::Where is maintenance behavior for IVF indexes implemented?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ivf.c",
+   "ivf.h",
+   "ivf_index",
+   "ivfflat",
+   "ivf_maintenance",
+   "ivf_build",
+   "ivf_update",
+   "src/ivf",
+   "src/ivfflat",
+   "maintenance.c"
+  ]
+ },
+ "pgvector/pgvector::Where is scanning behavior for IVF indexes implemented?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ivf",
+   "ivfflat",
+   "ivf_scan",
+   "ivfflat_scan",
+   "vector_scan",
+   "index_scan",
+   "ivf.c",
+   "ivfflat.c",
+   "scan.c",
+   "src/ivf"
+  ]
+ },
+ "pgvector/pgvector::Where is the SQL-side definition of the extension's primary database type and related objects represented?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sql/pgvector--",
+   "sql/pgvector.sql",
+   "sql/pgvector--*.sql",
+   "vector.control",
+   "sql/create_type",
+   "sql/definition",
+   "sql/extension",
+   "src/",
+   "test/sql/",
+   "test/expected/"
+  ]
+ },
+ "pgvector/pgvector::Where is the connection between the SQL extension layer and the native implementation of its primary database type established?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "src/vector.c",
+   "src/vector.h",
+   "sql/vector.sql",
+   "sql/vector--*.sql",
+   "vector.control",
+   "pg_vector",
+   "PG_FUNCTION_INFO_V1",
+   "CREATE TYPE vector",
+   "extension--1.0.sql",
+   "src/extension.c"
+  ]
+ },
+ "pgvector/pgvector::Where is the core PostgreSQL data type implementation for storing and operating on fixed-dimensional numeric values?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "src/vector.c",
+   "src/vector.h",
+   "src/pgvector.c",
+   "src/pgvector.h",
+   "sql/vector.sql",
+   "vector.control",
+   "src/float8vector.c",
+   "src/float8vector.h",
+   "src/vector_ops.c",
+   "src/vector_type.c"
+  ]
+ },
+ "pgvector/pgvector::Where is the core construction logic for the approximate vector index implemented?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ivfflat",
+   "hnsw",
+   "index.c",
+   "vector_index.c",
+   "approx.c",
+   "ann.c",
+   "build_index",
+   "pgvector",
+   "src",
+   "sql"
+  ]
+ },
+ "pgvector/pgvector::Where is the graph-based approximate nearest-neighbor index implementation and its shared declarations defined?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "hnsw.c",
+   "hnsw.h",
+   "graph.c",
+   "graph.h",
+   "ann.c",
+   "ann.h",
+   "index.c",
+   "index.h",
+   "src/hnsw",
+   "src/graph"
+  ]
+ },
+ "pgvector/pgvector::Where is the vector extension's database-level interface documented for users?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "README.md",
+   "sql/vector.sql",
+   "vector.control",
+   "test/sql",
+   "test/perl",
+   "test/t",
+   "CHANGELOG.md",
+   "src",
+   "Makefile",
+   "Dockerfile"
+  ]
+ },
+ "pgvector/pgvector::Where is vector insertion behavior for an IVF index implemented?": {
+  "layout_entries": 17,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "src/ivf",
+   "src/ivfflat",
+   "src/ivfflat.c",
+   "src/ivfflat.h",
+   "src/ivf.c",
+   "src/ivf.h",
+   "src/index",
+   "src/vector_index",
+   "src/insert",
+   "src/ivf_insert"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does JSON parsing consult a type registry when handling dynamically typed message content?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "TypeRegistry",
+   "JsonParseOptions",
+   "MessageFactory",
+   "DynamicMessage",
+   "json_util",
+   "util/json",
+   "JsonParser",
+   "type_registry",
+   "google::protobuf::util",
+   "json_parser.cc"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does UTF-8 decoding detect replacement-character output and distinguish invalid byte sequences from valid encodings of that character?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "utf8",
+   "utf8_util",
+   "utf8_decode",
+   "utf8.cc",
+   "utf8.h",
+   "unicode",
+   "InvalidUTF8",
+   "replacement_character",
+   "utf8_validation",
+   "utf8_parser"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does a textual field-mask representation get converted into a structured mask while validating its field paths?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "field_mask_util",
+   "FieldMask",
+   "ValidateFieldMask",
+   "ParseFieldMask",
+   "field_mask.pb",
+   "field_mask.proto",
+   "field_mask_test",
+   "field_mask_util.cc",
+   "field_mask_util.h",
+   "field_mask_validation"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does reflective RPC dispatch verify that a method descriptor belongs to the expected service before invoking it?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "service_reflection",
+   "rpc",
+   "method_descriptor",
+   "reflection",
+   "grpc",
+   "server",
+   "rpc_service",
+   "google/protobuf",
+   "upb",
+   "proto"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does the JSON parser reject trailing content after a complete document has been consumed?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "json_parser.cc",
+   "upb_json_parser",
+   "ParseJson",
+   "RejectTrailing",
+   "Consume",
+   "Trailing",
+   "ParseMessage",
+   "json_util",
+   "Parse",
+   "json_reader"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does the Python extension avoid accessing module state during interpreter finalization?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "PyModuleDef",
+   "PyModule_Create",
+   "PyModule_GetState",
+   "Py_Finalize",
+   "module_state",
+   "PyModuleDef_Slot",
+   "capi",
+   "python/google/_upb/_message.c",
+   "python/google/_upb/_descriptor.c",
+   "python/google/_upb/_extension.c"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does the Python extension validate boolean input for a runtime allocation-control setting?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "allocation_control",
+   "runtime",
+   "bool",
+   "Validate",
+   "python",
+   "google.protobuf",
+   "runtime_allocation",
+   "allocation_control_setting",
+   "bool_validator",
+   "runtime_options"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does the Python runtime reject a value that does not have the expected runtime object representation before continuing?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "google.protobuf.internal",
+   "message.py",
+   "ValidateMessage",
+   "CheckField",
+   "type_check",
+   "field_descriptor",
+   "DecodeError",
+   "MessageFactory",
+   "reflection.py",
+   "python/_message.py"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does the Python runtime verify that an object matches the expected type metadata before continuing?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "_VerifyField",
+   "CheckFieldDescriptor",
+   "ValidateField",
+   "type_check",
+   "MessageMeta",
+   "MessageFactory",
+   "descriptor_pb2",
+   "reflection.py",
+   "message.py",
+   "field_type"
+  ]
+ },
+ "protocolbuffers/protobuf::Where does the runtime select different UTF-8 processing implementations according to the execution platform?": {
+  "layout_entries": 154,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "utf8_util",
+   "utf8_validation",
+   "utf8_lite",
+   "utf8_win",
+   "utf8_linux",
+   "utf8_impl",
+   "utf8_selector",
+   "port/utf8",
+   "upb/util/utf8",
+   "google/protobuf/utf8"
+  ]
+ },
+ "psf/requests::Where are authentication handlers applied to prepared requests, including behavior that may need to react to an authentication challenge?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "auth.py",
+   "sessions.py",
+   "models.py",
+   "adapters.py",
+   "hooks.py",
+   "utils.py",
+   "api.py",
+   "structures.py",
+   "exceptions.py",
+   "status_codes.py"
+  ]
+ },
+ "psf/requests::Where are connection, timeout, proxy, TLS, and response-related failures represented as distinct client-facing error types?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "exceptions.py",
+   "RequestException",
+   "ConnectionError",
+   "Timeout",
+   "ProxyError",
+   "SSLError",
+   "HTTPError",
+   "URLRequired",
+   "TooManyRedirects",
+   "requests.exceptions"
+  ]
+ },
+ "psf/requests::Where are environment and platform details converted into values used when preparing or sending HTTP requests?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sessions.py",
+   "adapters.py",
+   "utils.py",
+   "models.py",
+   "auth.py",
+   "hooks.py",
+   "structures.py",
+   "api.py",
+   "compat.py",
+   "exceptions.py"
+  ]
+ },
+ "psf/requests::Where does a reusable client preserve settings such as cookies, authentication, and proxy configuration across multiple requests?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sessions.py",
+   "Session",
+   "session",
+   "adapters.py",
+   "auth.py",
+   "cookies.py",
+   "proxy",
+   "request",
+   "client",
+   "api"
+  ]
+ },
+ "psf/requests::Where does the HTTP transport layer create and maintain connection pools while handling TLS and proxy-related connection details?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "adapters.py",
+   "sessions.py",
+   "HTTPAdapter",
+   "PoolManager",
+   "urllib3",
+   "connectionpool",
+   "proxy",
+   "ssl",
+   "poolmanager.py",
+   "transport"
+  ]
+ },
+ "psf/requests::Where does the library maintain cookie state and reconstruct cookie-related headers when requests and responses move between components?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "cookies.py",
+   "sessions.py",
+   "RequestsCookieJar",
+   "CookieJar",
+   "session.py",
+   "cookiejar",
+   "cookie",
+   "request.py",
+   "response.py",
+   "utils.py"
+  ]
+ },
+ "psf/requests::Where does the project verify URL preparation, redirect handling, cookies, and request construction through behavioral tests?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "tests/test_requests.py",
+   "tests/test_redirects.py",
+   "tests/test_cookies.py",
+   "tests/test_sessions.py",
+   "tests/test_models.py",
+   "tests/test_api.py",
+   "tests/test_preparedrequest.py",
+   "tests/test_http.py",
+   "tests/test_auth.py",
+   "tests/test_adapters.py"
+  ]
+ },
+ "psf/requests::Where does the request preparation process ensure that authentication is applied at the correct point relative to cookies and other prepared request state?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sessions.py",
+   "auth.py",
+   "models.py",
+   "request.py",
+   "PreparedRequest",
+   "Session.prepare_request",
+   "prepare_auth",
+   "prepare_cookies",
+   "cookies.py",
+   "auth"
+  ]
+ },
+ "psf/requests::Where is an outgoing HTTP request assembled from its method, URL, headers, body, cookies, and authentication information?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "models.py",
+   "sessions.py",
+   "adapters.py",
+   "api.py",
+   "auth.py",
+   "cookies.py",
+   "structures.py",
+   "hooks.py",
+   "request.py",
+   "utils.py"
+  ]
+ },
+ "psf/requests::Where is the public package entry point documented together with a minimal example of issuing an HTTP request and inspecting its result?": {
+  "layout_entries": 29,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "README.md",
+   "docs/user/quickstart.rst",
+   "docs/user/advanced.rst",
+   "requests.get",
+   "requests.request",
+   "Response",
+   "Session",
+   "examples",
+   "basic usage",
+   "http request"
+  ]
+ },
+ "pydantic/pydantic::Where are URL-like field values validated while their components are exposed for use by the rest of the library?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "anyurl",
+   "httpurl",
+   "url",
+   "url_validator",
+   "validators",
+   "pydantic/_internal",
+   "pydantic/types",
+   "pydantic_core",
+   "url_str",
+   "urlparse"
+  ]
+ },
+ "pydantic/pydantic::Where are custom serialization hooks connected to the core serialization machinery for model values?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "serialization_hook",
+   "json_encoders",
+   "model_dump",
+   "to_json",
+   "core_schema",
+   "pydantic/_internal/_serialization.py",
+   "pydantic-core/src/pydantic_core/_serialization.py",
+   "custom_serialization",
+   "model_config",
+   "serializer"
+  ]
+ },
+ "pydantic/pydantic::Where are reusable field and model validation decorators connected to schema generation and error handling?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "field_validator",
+   "model_validator",
+   "validate_arguments",
+   "pydantic/_internal",
+   "core_schema",
+   "validation_decorator",
+   "schema_generation",
+   "error_handling",
+   "validation_error",
+   "decorators.py"
+  ]
+ },
+ "pydantic/pydantic::Where can arbitrary Python types be adapted into the library's validation and serialization interface without defining a full model class?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "TypeAdapter",
+   "type_adapter",
+   "_type_adapter.py",
+   "register_type_adapter",
+   "custom_type_adapter",
+   "json_encoders",
+   "custom_encoders",
+   "serialization",
+   "pydantic/_internal/_type_adapter.py",
+   "type_adapter_registry"
+  ]
+ },
+ "pydantic/pydantic::Where does the implementation apply type-level constraints directly to a core representation or wrap it with additional validation when necessary?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "core_schema.py",
+   "constrained_types.py",
+   "type_constraints",
+   "validate_core",
+   "wrap_validator",
+   "pydantic/_internal",
+   "pydantic/v1",
+   "pydantic_core",
+   "schema_wrapper",
+   "field_constraints"
+  ]
+ },
+ "pydantic/pydantic::Where does the library translate validation and serialization configuration into the lower-level configuration consumed by its core engine?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "model_config",
+   "core_schema",
+   "prepare_config",
+   "config.py",
+   "schema.py",
+   "pydantic/_internal/_config.py",
+   "pydantic/_internal/_schema_generation.py",
+   "pydantic/_internal/_model_construction.py",
+   "pydantic/_internal/_core_schema.py",
+   "pydantic/_internal/_serialization.py"
+  ]
+ },
+ "pydantic/pydantic::Where is JSON input parsed and validated while supporting strict handling and serialization back to JSON?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "parse_raw",
+   "json_loads",
+   "BaseModel",
+   "json.py",
+   "model_json",
+   "json_encoder",
+   "pydantic/_internal/_json.py",
+   "pydantic/v1/main.py",
+   "pydantic_core/core_schema.py",
+   "pydantic_core/_pydantic_core.py"
+  ]
+ },
+ "pydantic/pydantic::Where is the logic that turns annotated Python types into the internal validation representation used by the library?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "pydantic/_internal/schema_generator.py",
+   "pydantic/_internal/_schema_generation.py",
+   "core_schema",
+   "model_fields",
+   "type_adapter",
+   "validate_model",
+   "parse_obj_as",
+   "model_config",
+   "field_validator",
+   "schema.py"
+  ]
+ },
+ "pydantic/pydantic::Where is the machinery that builds model classes, collects inherited fields, and prepares them for validation?": {
+  "layout_entries": 53,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "pydantic/main.py",
+   "pydantic/_internal/_model_construction.py",
+   "pydantic/_internal/_fields.py",
+   "pydantic/_internal/_validators.py",
+   "pydantic/_internal/_config.py",
+   "pydantic/_internal/_schema_generator.py",
+   "pydantic/_internal/_model_metaclass.py",
+   "pydantic/_internal/_model_schema.py",
+   "pydantic/_internal/_decorators.py",
+   "pydantic/_internal/_typing_extra.py"
+  ]
+ },
+ "spf13/cobra::How are command and option definitions converted into a man-page representation that reflects the command hierarchy?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Man",
+   "GenerateMan",
+   "GenMan",
+   "Usage",
+   "Help",
+   "Command",
+   "Flag",
+   "RootCmd",
+   "AddCommand",
+   "CommandHierarchy"
+  ]
+ },
+ "spf13/cobra::How are positional arguments validated differently when a command has subcommands versus when it acts as a leaf command?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ValidateArgs",
+   "Args",
+   "PositionalArgs",
+   "ValidArgs",
+   "ValidArgsFunction",
+   "TraverseChildren",
+   "Traverse",
+   "HasSubCommands",
+   "IsLeaf",
+   "Command"
+  ]
+ },
+ "spf13/cobra::How can applications register initialization and finalization hooks around command execution?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "OnInitialize",
+   "PersistentPreRun",
+   "PreRun",
+   "PostRun",
+   "PersistentPostRun",
+   "Execute",
+   "RunE",
+   "Run",
+   "command.go",
+   "cobra.go"
+  ]
+ },
+ "spf13/cobra::How does command execution normalize and surface errors while allowing callers to control standard input, output, and error streams?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Execute",
+   "RunE",
+   "SetIn",
+   "SetOut",
+   "SetErr",
+   "SilenceUsage",
+   "SilenceErrors",
+   "PersistentPreRun",
+   "Args",
+   "Command"
+  ]
+ },
+ "spf13/cobra::How does shell completion choose results for required flags and file or directory arguments?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "shell_completions.go",
+   "completions.go",
+   "requiredFlags",
+   "fileComp",
+   "dirComp",
+   "ValidArgsFunction",
+   "FlagCompletion",
+   "cobra.Command",
+   "completionFn",
+   "flagCompletion"
+  ]
+ },
+ "spf13/cobra::How does the CLI framework construct and execute a command hierarchy while preserving inherited command context and output streams?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "Command",
+   "Execute",
+   "AddCommand",
+   "PersistentPreRun",
+   "RunE",
+   "SetOut",
+   "SetErr",
+   "InheritedFlags",
+   "PersistentFlags",
+   "context"
+  ]
+ },
+ "spf13/cobra::How does the documentation generator represent command and option metadata in YAML output?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "doc",
+   "site",
+   "yaml",
+   "GenerateDocs",
+   "CommandDoc",
+   "OptionDoc",
+   "metadata",
+   "cobra.yaml",
+   "docgen",
+   "markdown"
+  ]
+ },
+ "spf13/cobra::How does the documentation layer preserve command hierarchy and option details when producing reStructuredText output?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "GenRst",
+   "Rst",
+   "RstTree",
+   "RstCmd",
+   "RstDoc",
+   "commandHierarchy",
+   "flagDetails",
+   "GenerateRst",
+   "RstOutput",
+   "DocRst"
+  ]
+ },
+ "spf13/cobra::How does the framework report invalid combinations of required or mutually exclusive options?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "MarkFlagRequired",
+   "MarkFlagsMutuallyExclusive",
+   "requiredFlags",
+   "mutuallyExclusive",
+   "flagError",
+   "InvalidFlagCombination",
+   "ValidateRequiredFlags",
+   "ValidateMutualExclusion",
+   "ErrInvalidFlag",
+   "PreRunE"
+  ]
+ },
+ "spf13/cobra::How is active-help behavior enabled or disabled through environment-based configuration during shell completion?": {
+  "layout_entries": 41,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "ActiveHelp",
+   "CobraActiveHelp",
+   "CobraActiveHelpEnv",
+   "CobraActiveHelpEnabled",
+   "CobraActiveHelpDisabled",
+   "activeHelpEnv",
+   "activeHelpEnabled",
+   "completionActiveHelp",
+   "shellCompletion",
+   "active_help.go"
+  ]
+ },
+ "spring-projects/spring-framework::How are reactive request handlers composed into a routing function and then executed for an incoming request?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "RouterFunction",
+   "RouterFunctions",
+   "HandlerFunction",
+   "RequestPredicate",
+   "ServerResponse",
+   "RouterFunctionDsl",
+   "WebFluxConfiguration",
+   "WebHandler",
+   "HttpHandler",
+   "FunctionalEndpoint"
+  ]
+ },
+ "spring-projects/spring-framework::How does a JMS listener container manage worker concurrency, startup, and shutdown while consuming messages?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DefaultMessageListenerContainer",
+   "SimpleMessageListenerContainer",
+   "AbstractMessageListenerContainer",
+   "JmsListenerContainerFactory",
+   "JmsListenerEndpoint",
+   "taskExecutor",
+   "concurrency",
+   "shutdown",
+   "startup",
+   "receiveTimeout"
+  ]
+ },
+ "spring-projects/spring-framework::How does the MVC request-mapping layer select and invoke a controller method while preparing its arguments and return handling?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DispatcherServlet",
+   "RequestMappingHandlerMapping",
+   "RequestMappingHandlerAdapter",
+   "HandlerMethod",
+   "HandlerMethodArgumentResolver",
+   "HandlerMethodReturnValueHandler",
+   "WebMvcConfigurationSupport",
+   "HandlerExecutionChain",
+   "HandlerAdapter",
+   "MvcUriComponentsBuilder"
+  ]
+ },
+ "spring-projects/spring-framework::How does the XML mapping layer convert between Java objects and XML while respecting configured mapping rules?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "spring-oxm",
+   "oxm",
+   "Jaxb2Marshaller",
+   "Marshaller",
+   "Unmarshaller",
+   "XmlMapping",
+   "XmlBeanDefinitionReader",
+   "XmlBeanFactory",
+   "XmlBeanDefinitionParser",
+   "XmlBeanDefinitionWriter"
+  ]
+ },
+ "spring-projects/spring-framework::How does the application context coordinate initialization, refresh, and shutdown across managed components?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "AbstractApplicationContext",
+   "ConfigurableApplicationContext",
+   "refresh",
+   "registerShutdownHook",
+   "DefaultLifecycleProcessor",
+   "SmartLifecycle",
+   "LifecycleProcessor",
+   "ContextRefreshListener",
+   "ApplicationContextInitializer",
+   "ShutdownHook"
+  ]
+ },
+ "spring-projects/spring-framework::How does the bean factory register, resolve, and create managed objects while handling singleton state and dependencies?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DefaultListableBeanFactory",
+   "AbstractBeanFactory",
+   "SingletonBeanRegistry",
+   "BeanDefinition",
+   "AutowireCapableBeanFactory",
+   "BeanFactoryUtils",
+   "RootBeanDefinition",
+   "FactoryBean",
+   "BeanPostProcessor",
+   "ResolvableDependency"
+  ]
+ },
+ "spring-projects/spring-framework::How does the binding layer convert incoming property values into target object state while applying validation and binding rules?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "WebDataBinder",
+   "DataBinder",
+   "BindingResult",
+   "BeanWrapper",
+   "BeanWrapperImpl",
+   "PropertyValues",
+   "PropertyEditor",
+   "Validator",
+   "BindingAwareModelMap",
+   "ServletRequestDataBinder"
+  ]
+ },
+ "spring-projects/spring-framework::How does the central MVC dispatcher route an incoming request to the appropriate handler and then coordinate the response?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DispatcherServlet",
+   "HandlerMapping",
+   "HandlerAdapter",
+   "RequestMappingHandlerMapping",
+   "RequestMappingHandlerAdapter",
+   "WebMvcConfigurationSupport",
+   "HandlerExecutionChain",
+   "HandlerMethod",
+   "MvcEndpoint",
+   "HttpRequestHandler"
+  ]
+ },
+ "spring-projects/spring-framework::How does the lifecycle processor coordinate start and stop phases when multiple managed components have ordering or dependency relationships?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DefaultLifecycleProcessor",
+   "LifecycleProcessor",
+   "SmartLifecycle",
+   "Lifecycle",
+   "phase",
+   "start",
+   "stop",
+   "ApplicationContext",
+   "AbstractApplicationContext",
+   "org/springframework/context/support"
+  ]
+ },
+ "spring-projects/spring-framework::How does the servlet base class coordinate request processing with servlet lifecycle and context initialization?": {
+  "layout_entries": 76,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "DispatcherServlet",
+   "FrameworkServlet",
+   "HttpServlet",
+   "WebApplicationContext",
+   "ServletContext",
+   "ServletConfig",
+   "WebMvc",
+   "AbstractHandlerMapping",
+   "ServletRegistration",
+   "ServletContextInitializer"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where are ORM-level database operations assembled and transformed before they are sent toward execution?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "orm/session.py",
+   "orm/query.py",
+   "orm/unitofwork.py",
+   "orm/persistence.py",
+   "orm/mapper.py",
+   "orm/strategies.py",
+   "orm/loading.py",
+   "orm/state.py",
+   "orm/attributes.py",
+   "orm/compiled.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where are database dialect implementations connected to the generic SQL compilation and execution machinery?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "dialects",
+   "postgresql",
+   "sqlite",
+   "mysql",
+   "oracle",
+   "mssql",
+   "sql/compiler",
+   "engine/default",
+   "engine/create",
+   "sql/visitors"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where does the project documentation explain SQLAlchemy's object-relational mapping approach and its main persistence patterns?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "lib/sqlalchemy/orm/",
+   "session.py",
+   "mapper.py",
+   "declarative_base.py",
+   "unitofwork.py",
+   "persistence.py",
+   "README.rst",
+   "CHANGES.rst",
+   "orm/relationship.py",
+   "orm/query.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is ORM relationship configuration represented and processed?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "relationships.py",
+   "mapper.py",
+   "properties.py",
+   "relationship",
+   "orm",
+   "decl_api.py",
+   "attributes.py",
+   "relationship_property",
+   "mapper_registry.py",
+   "orm/configure_mappers.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is SQL statement compilation translated into dialect-specific SQL?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sql/compiler.py",
+   "dialects",
+   "default.py",
+   "compiler",
+   "sql/visitors.py",
+   "engine/default.py",
+   "dialect.py",
+   "sql/ddl.py",
+   "sql/elements.py",
+   "sql/util.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is the ORM component responsible for coordinating persistent object state and database transactions implemented?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "orm/session.py",
+   "orm/unitofwork.py",
+   "orm/state.py",
+   "orm/mapper.py",
+   "orm/persistence.py",
+   "Session",
+   "UnitOfWork",
+   "sessionmaker",
+   "orm/scoping.py",
+   "orm/attributes.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is the core SQL expression system that represents and combines database expressions implemented?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "sqlalchemy/sql/elements.py",
+   "sqlalchemy/sql/expression.py",
+   "sqlalchemy/sql/selectable.py",
+   "sqlalchemy/sql/functions.py",
+   "sqlalchemy/sql/visitors.py",
+   "sqlalchemy/sql/compiler.py",
+   "sqlalchemy/sql/schema.py",
+   "sqlalchemy/sql/ddl.py",
+   "sqlalchemy/sql/util.py",
+   "sqlalchemy/sql/base.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is the engine interface that manages connections to database backends implemented?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "engine.py",
+   "engine/base.py",
+   "engine/default.py",
+   "engine/connection.py",
+   "engine/url.py",
+   "create_engine",
+   "engine/strategies.py",
+   "engine/engine.py",
+   "engine/pool.py",
+   "engine/transaction.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is the mapping between Python classes and database tables configured and maintained?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "orm/mapping.py",
+   "orm/declarative.py",
+   "orm/registry.py",
+   "mapper.py",
+   "declarative_base",
+   "registry",
+   "mapper_registry",
+   "declarative_base.py",
+   "orm/configure_mappers",
+   "orm/decl_api.py"
+  ]
+ },
+ "sqlalchemy/sqlalchemy::Where is transaction state coordinated between the ORM persistence layer and database connection machinery?": {
+  "layout_entries": 50,
+  "model": "openai/gpt-oss-120b",
+  "terms": [
+   "session.py",
+   "unitofwork.py",
+   "transaction.py",
+   "engine.py",
+   "connection.py",
+   "orm/session.py",
+   "orm/unitofwork.py",
+   "orm/persistence.py",
+   "engine/transaction.py",
+   "orm/state.py"
+  ]
+ }
+}

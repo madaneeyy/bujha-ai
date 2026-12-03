@@ -57,6 +57,12 @@ except ImportError:
 # Heavy RAG modules are imported lazily inside the request paths/getters.
 # This keeps Render startup below the 512 MiB limit.
 from src.services.github.github_content import GitHubContentService
+from backend.services.github_query_expansion import expand_query as _expand_github_query
+from backend.services.github_settings import configure_github_retrieval, relevance_filter_enabled
+
+# GitHub file-selection settings from the environment (defaults: the
+# configuration measured best on the GitHub retrieval benchmark).
+GITHUB_RETRIEVAL_SETTINGS = configure_github_retrieval(GitHubContentService, _expand_github_query)
 from src.services.document_rag.document_service import DocumentService
 from src.services.document_rag.document_cache import DocumentCache
 from src.services.context_router import ContextRouter
@@ -114,7 +120,12 @@ def get_hybrid_retriever():
             rrf_k=60,
             candidate_multiplier=4,
             mmr_lambda=0.75,
-            relevance_filter_enabled=True,
+            # The semantic relevance filter cut the requested 5 chunks to
+            # 1-3 on most GitHub questions (0.30 cosine is high for code vs
+            # natural-language questions with the current MiniLM model).
+            # Returning top_k chunks raised file-level Hit@5 on the GitHub
+            # benchmark; GITHUB_RELEVANCE_FILTER=true restores the filter.
+            relevance_filter_enabled=relevance_filter_enabled(),
             relevance_threshold=0.30,
             relevance_relative_threshold=0.70,
             near_duplicate_threshold=0.92,
@@ -124,7 +135,9 @@ def get_hybrid_retriever():
             complementarity_bonus_weight=0.10,
             protected_primary_count=2,
             protected_primary_margin=0.08,
-            minimum_results=1,
+            minimum_results=(
+                1 if relevance_filter_enabled() else MAX_TOP_K
+            ),
         )
     return _hybrid_retriever
 

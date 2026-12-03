@@ -261,3 +261,5 @@ evaluation.rar
 
 # Local editor settings
 .vscode/
+# Pinned checkouts for the GitHub retrieval benchmark (fetch_repos.py)
+evaluation/github_benchmark/repos/
