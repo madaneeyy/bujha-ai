@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from backend.services.source_service import (
@@ -14,6 +14,8 @@ from backend.services.source_service import (
 )
 from backend.services.arxiv_ingestion_service import ingest_arxiv_source
 from backend.services.paper_ingestion_service import (
+    MAX_UPLOADED_PDF_BYTES,
+    attach_uploaded_pdf,
     ingest_paper_source,
     retry_paper_full_text,
 )
@@ -126,6 +128,37 @@ def retry_full_text_endpoint(
             status_code=502,
             detail={
                 "message": "Could not retry the full-text download.",
+                "error": str(exc),
+            },
+        ) from exc
+
+
+@workspace_source_router.post(
+    "/{source_id}/full-text-pdf",
+    response_model=SourceResponse,
+)
+async def attach_full_text_pdf_endpoint(
+    workspace_id: str,
+    source_id: str,
+    file: UploadFile = File(...),
+):
+    """Replace an abstract-only paper's text with a PDF the user uploads."""
+    raw_bytes = await file.read(MAX_UPLOADED_PDF_BYTES + 1)
+    try:
+        return attach_uploaded_pdf(
+            workspace_id=workspace_id,
+            source_id=source_id,
+            raw_bytes=raw_bytes,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "message": "Could not attach the PDF.",
                 "error": str(exc),
             },
         ) from exc

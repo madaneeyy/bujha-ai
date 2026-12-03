@@ -19,7 +19,9 @@ import {
 
 import {
   deleteWorkspaceDocument,
+  attachPaperPdf,
   deleteWorkspaceSource,
+  fullTextOrigin,
   fullTextUnavailableReason,
   getDocumentPreview,
   isAbstractOnly,
@@ -155,6 +157,27 @@ export function SourcesPage({
         retryError instanceof Error
           ? retryError.message
           : "Unable to retry the full-text download.",
+      );
+    } finally {
+      setRetryingSourceId(null);
+    }
+  };
+
+  const handleAttachPdf = async (source: WorkspaceSource, file: File) => {
+    setRetryingSourceId(source.id);
+    setError(null);
+    try {
+      const updated = await attachPaperPdf(workspace.id, source.id, file);
+      setSources((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      );
+      const loadedDocuments = await getWorkspaceDocuments(workspace.id);
+      setDocuments(Array.isArray(loadedDocuments) ? loadedDocuments : []);
+    } catch (attachError) {
+      setError(
+        attachError instanceof Error
+          ? attachError.message
+          : "Unable to attach the PDF.",
       );
     } finally {
       setRetryingSourceId(null);
@@ -879,6 +902,9 @@ export function SourcesPage({
                       onRetryFullText={() =>
                         void handleRetryFullText(item.source)
                       }
+                      onAttachPdf={(file) =>
+                        void handleAttachPdf(item.source, file)
+                      }
                       selected={
                         (
                           isPaperType(item.source.source_type) ||
@@ -1198,6 +1224,7 @@ function SourceRow({
   onToggleSelection,
   retrying = false,
   onRetryFullText,
+  onAttachPdf,
 }: {
   source: WorkspaceSource;
   menuOpen: boolean;
@@ -1208,10 +1235,13 @@ function SourceRow({
   onToggleSelection?: () => void;
   retrying?: boolean;
   onRetryFullText?: () => void;
+  onAttachPdf?: (file: File) => void;
 }) {
   const type =
     source.source_type.toLowerCase();
   const abstractOnly = isAbstractOnly(source);
+  const origin = abstractOnly ? null : fullTextOrigin(source);
+  const pdfInput = useRef<HTMLInputElement>(null);
 
   return (
     <div
@@ -1270,6 +1300,15 @@ function SourceRow({
               </>
             )}
 
+            {origin && type === "paper" && (
+              <>
+                <span className="h-1 w-1 rounded-full bg-[var(--line)]" />
+                <span className="text-[10px] text-[var(--muted)]">
+                  Full text from {origin}
+                </span>
+              </>
+            )}
+
             {abstractOnly && (
               <>
                 <span className="h-1 w-1 rounded-full bg-[var(--line)]" />
@@ -1284,13 +1323,39 @@ function SourceRow({
             <p className="mt-1.5 max-w-2xl text-[11px] leading-5 text-[var(--ink-soft)]">
               Only the title and abstract are indexed, so answers can't draw
               on the paper's body. {fullTextUnavailableReason(source)}{" "}
-              You can retry, or upload the PDF yourself.
+              If you can get the PDF (for example through your library),
+              upload it here.
             </p>
           )}
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:shrink-0">
+        {abstractOnly && onAttachPdf && (
+          <>
+            <input
+              ref={pdfInput}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) onAttachPdf(file);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => pdfInput.current?.click()}
+              disabled={retrying}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--ink)] px-3 py-2 text-xs font-medium text-[var(--paper)] transition-all duration-200 hover:-translate-y-px hover:shadow-sm disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+              <Upload size={13} />
+              Upload PDF
+            </button>
+          </>
+        )}
+
         {abstractOnly && onRetryFullText && (
           <button
             type="button"
@@ -1304,7 +1369,7 @@ function SourceRow({
             ) : (
               <RotateCw size={13} />
             )}
-            {retrying ? "Trying…" : "Retry full text"}
+            {retrying ? "Working…" : "Retry full text"}
           </button>
         )}
 
