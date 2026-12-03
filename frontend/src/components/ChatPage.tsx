@@ -1032,10 +1032,10 @@ export function ChatPage({
               className="animate-pulse text-[var(--paper)]"
             />
           </div>
-          <p className="mt-4 font-[var(--font-display)] text-sm font-semibold">
+          <p className="mt-4 font-[family-name:var(--font-display)] text-sm font-semibold">
             Opening research chat
           </p>
-          <p className="mt-1 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
+          <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
             Loading workspace context
           </p>
         </div>
@@ -1066,12 +1066,12 @@ export function ChatPage({
                 size={14}
                 className="text-[var(--cyan)]"
               />
-              <p className="truncate font-[var(--font-display)] text-sm font-semibold">
+              <p className="truncate font-[family-name:var(--font-display)] text-sm font-semibold">
                 {activeChat?.title ?? "New Chat"}
               </p>
             </div>
 
-            <p className="mt-0.5 truncate font-[var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
+            <p className="mt-0.5 truncate font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
               {workspace.name} · Research AI
             </p>
           </div>
@@ -1092,7 +1092,7 @@ export function ChatPage({
             <span className="hidden sm:inline">Sources</span>
             {visibleSelectedSourceCount >
               0 && (
-              <span className="rounded-full bg-[var(--paper)] px-1.5 py-0.5 font-[var(--font-mono)] text-[8px]">
+              <span className="rounded-full bg-[var(--paper)] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[8px]">
                 {visibleSelectedSourceCount}
               </span>
             )}
@@ -1116,7 +1116,7 @@ export function ChatPage({
           </div>
 
           <div className="px-4 pb-2 pt-4">
-            <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
+            <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
               Recent chats
             </p>
           </div>
@@ -1140,7 +1140,7 @@ export function ChatPage({
                   <p className="truncate text-xs font-medium text-[var(--ink)]">
                     {chat.title || "New Chat"}
                   </p>
-                  <p className="mt-0.5 font-[var(--font-mono)] text-[8px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                  <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[8px] uppercase tracking-[0.08em] text-[var(--muted)]">
                     {formatChatDate(chat.updated_at ?? chat.created_at)}
                   </p>
                 </button>
@@ -1265,10 +1265,10 @@ export function ChatPage({
               <section className="mb-5">
                 <div className="mb-2 flex items-center gap-2 px-1">
                   <SourceLogo source="github" size={12} className="text-[var(--ink)]" />
-                  <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
                     GitHub repositories
                   </p>
-                  <span className="ml-auto font-[var(--font-mono)] text-[8px] text-[var(--muted)]">
+                  <span className="ml-auto font-[family-name:var(--font-mono)] text-[8px] text-[var(--muted)]">
                     {selectedGithubSourceIds.size}/{githubSources.length}
                   </span>
                 </div>
@@ -1307,7 +1307,7 @@ export function ChatPage({
                           <p className="truncate text-xs font-medium">
                             {source.title || "GitHub repository"}
                           </p>
-                          <p className="mt-1 truncate font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                          <p className="mt-1 truncate font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                             {source.url || sourceId}
                           </p>
                         </div>
@@ -1335,10 +1335,10 @@ export function ChatPage({
               <section className="mb-5">
                 <div className="mb-2 flex items-center gap-2 px-1">
                   <BookOpen size={12} className="text-[var(--cyan)]" />
-                  <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
                     Papers
                   </p>
-                  <span className="ml-auto font-[var(--font-mono)] text-[8px] text-[var(--muted)]">
+                  <span className="ml-auto font-[family-name:var(--font-mono)] text-[8px] text-[var(--muted)]">
                     {selectedArxivSourceIds.size}/{arxivSources.length}
                   </span>
                 </div>
@@ -1372,7 +1372,7 @@ export function ChatPage({
                           <p className="line-clamp-2 text-xs font-medium">
                             {source.title || "Untitled paper"}
                           </p>
-                          <p className="mt-1 truncate font-[var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                          <p className="mt-1 truncate font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
                             {arxivId ? `arXiv · ${arxivId}` : "arXiv paper"}
                           </p>
                         </div>
@@ -1495,7 +1495,7 @@ export function ChatPage({
                       ? "Clear all"
                       : "Select all"}
                   </span>
-                  <span className="font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                  <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                     {selectedDocumentCount}/{documents.length}
                   </span>
                 </button>
@@ -1527,7 +1527,7 @@ export function ChatPage({
                         <p className="truncate text-xs font-medium">
                           {document.filename}
                         </p>
-                        <p className="mt-1 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.09em] text-[var(--muted)]">
+                        <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.09em] text-[var(--muted)]">
                           {document.pages
                             ? `${document.pages} pages`
                             : document.content_type || "Document"}
@@ -1584,7 +1584,7 @@ export function ChatPage({
                   {selectedSourceChips.slice(0, 4).map((chip) => (
                     <span
                       key={chip.key}
-                      className="inline-flex max-w-52 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--ink-soft)]"
+                      className="inline-flex max-w-52 items-center gap-1.5 rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[9px] text-[var(--ink-soft)]"
                     >
                       {chip.kind === "arxiv" ? (
                         <BookOpen size={10} />
@@ -1598,7 +1598,7 @@ export function ChatPage({
                   ))}
 
                   {selectedSourceChips.length > 4 && (
-                    <span className="rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                    <span className="rounded-full border border-[var(--line-soft)] bg-[var(--paper-dim)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                       +
                       {selectedSourceChips.length - 4}{" "}
                       more
@@ -1668,13 +1668,13 @@ export function ChatPage({
               </div>
 
               <div className="flex items-center justify-between gap-3 px-2 pt-1">
-                <p className="hidden font-[var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)] md:block">
+                <p className="hidden font-[family-name:var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)] md:block">
                   Enter to send · Shift + Enter for newline
                 </p>
 
                 <LlmUsageBadge busy={sending} />
 
-                <p className="hidden font-[var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)] sm:block">
+                <p className="hidden font-[family-name:var(--font-mono)] text-[8px] uppercase tracking-[0.1em] text-[var(--muted)] sm:block">
                   {visibleSelectedSourceCount > 0
                     ? `${visibleSelectedSourceCount} source${
                         visibleSelectedSourceCount ===
@@ -1709,11 +1709,11 @@ function ChatEmptyState({
         <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[var(--paper)] bg-[var(--accent)]" />
       </div>
 
-      <p className="mt-6 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.15em] text-[var(--muted)]">
+      <p className="mt-6 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.15em] text-[var(--muted)]">
         {workspace.name}
       </p>
 
-      <h1 className="mt-2 font-[var(--font-display)] text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+      <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
         What can I help you investigate?
       </h1>
 

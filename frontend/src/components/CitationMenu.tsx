@@ -91,7 +91,7 @@ function CitationOption({
   return (
     <div className="mb-2 rounded-lg border border-[var(--line-soft)] bg-[var(--paper-dim)] p-2.5 last:mb-0">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
+        <span className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
           {label}
         </span>
 

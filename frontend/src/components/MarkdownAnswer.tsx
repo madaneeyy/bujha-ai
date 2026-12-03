@@ -24,7 +24,7 @@ function buildComponents(onCite?: (n: number) => void): Components {
           <button
             type="button"
             onClick={() => onCite?.(n)}
-            className="mx-0.5 inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-md border border-[var(--line)] bg-[var(--paper-dim)] px-1 align-middle font-[var(--font-mono)] text-[10px] font-semibold leading-none text-[var(--cyan)] transition-colors hover:border-[var(--cyan)] hover:bg-[var(--cyan-dim)]"
+            className="mx-0.5 inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-md border border-[var(--line)] bg-[var(--paper-dim)] px-1 align-middle font-[family-name:var(--font-mono)] text-[10px] font-semibold leading-none text-[var(--cyan)] transition-colors hover:border-[var(--cyan)] hover:bg-[var(--cyan-dim)]"
             title={`Show evidence ${n}`}
             aria-label={`Show evidence ${n}`}
           >
@@ -45,12 +45,12 @@ function buildComponents(onCite?: (n: number) => void): Components {
       );
     },
     h1: ({ children }) => (
-      <h3 className="mt-5 mb-2 font-[var(--font-display)] text-base font-semibold text-[var(--ink)] first:mt-0">
+      <h3 className="mt-5 mb-2 font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink)] first:mt-0">
         {children}
       </h3>
     ),
     h2: ({ children }) => (
-      <h3 className="mt-5 mb-2 font-[var(--font-display)] text-base font-semibold text-[var(--ink)] first:mt-0">
+      <h3 className="mt-5 mb-2 font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink)] first:mt-0">
         {children}
       </h3>
     ),
@@ -100,8 +100,8 @@ function buildComponents(onCite?: (n: number) => void): Components {
       <code
         className={
           className
-            ? `${className} font-[var(--font-mono)]`
-            : "rounded bg-[var(--paper-dim)] px-1 py-0.5 font-[var(--font-mono)] text-[0.85em]"
+            ? `${className} font-[family-name:var(--font-mono)]`
+            : "rounded bg-[var(--paper-dim)] px-1 py-0.5 font-[family-name:var(--font-mono)] text-[0.85em]"
         }
       >
         {children}

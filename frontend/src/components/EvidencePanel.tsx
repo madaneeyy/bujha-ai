@@ -178,7 +178,7 @@ function PassageView({
       <div className="flex flex-wrap items-center gap-2 text-[10px] text-[var(--muted)]">
         <span
           className={[
-            "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md border px-1 font-[var(--font-mono)] text-[10px] font-semibold",
+            "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md border px-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold",
             passage.cited
               ? "border-[var(--line)] bg-[var(--paper-dim)] text-[var(--cyan)]"
               : "border-[var(--line-soft)] text-[var(--muted)]",
@@ -188,7 +188,7 @@ function PassageView({
         </span>
         {page !== null && <span>Page {page}</span>}
         {section && <span className="truncate">{section}</span>}
-        {path && <span className="truncate font-[var(--font-mono)]">{path}</span>}
+        {path && <span className="truncate font-[family-name:var(--font-mono)]">{path}</span>}
       </div>
 
       {excerpt && (
@@ -214,7 +214,7 @@ function PassageView({
       )}
 
       {showDetails && (scores.length > 0 || queryType) && (
-        <p className="mt-2 font-[var(--font-mono)] text-[9px] leading-4 text-[var(--muted)]">
+        <p className="mt-2 font-[family-name:var(--font-mono)] text-[9px] leading-4 text-[var(--muted)]">
           {[`rank ${passage.number}`, ...scores, queryType && `query type ${queryType}`]
             .filter(Boolean)
             .join("  ·  ")}

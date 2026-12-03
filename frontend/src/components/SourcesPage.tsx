@@ -596,12 +596,12 @@ export function SourcesPage({
           <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <div className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--cyan)]" />
                   Research sources
                 </div>
 
-                <h1 className="mt-2 font-[var(--font-display)] text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+                <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
                   Sources
                 </h1>
 
@@ -910,7 +910,7 @@ export function SourcesPage({
         <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
           <div className="pointer-events-auto flex w-full max-w-2xl items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--ink)] px-4 py-3 text-[var(--paper)] shadow-xl sm:px-5">
             <div className="min-w-0">
-              <p className="font-[var(--font-display)] text-sm font-semibold">
+              <p className="font-[family-name:var(--font-display)] text-sm font-semibold">
                 {selectedDocumentIds.size +
                   selectedSourceIds.size}{" "}
                 source
@@ -1079,7 +1079,7 @@ function DocumentRow({
           </p>
 
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[var(--muted)]">
-            <span className="rounded-md bg-[var(--paper-dim)] px-2 py-1 font-[var(--font-mono)] uppercase tracking-[0.05em]">
+            <span className="rounded-md bg-[var(--paper-dim)] px-2 py-1 font-[family-name:var(--font-mono)] uppercase tracking-[0.05em]">
               {formatContentType(
                 document.content_type,
               )}
@@ -1214,7 +1214,7 @@ function SourceRow({
           </p>
 
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+            <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
               {sourceTypeLabel(
                 type,
               )}
@@ -1408,11 +1408,11 @@ function PreviewModal({
       >
         <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-4">
           <div className="min-w-0">
-            <p className="font-[var(--font-display)] text-sm font-semibold">
+            <p className="font-[family-name:var(--font-display)] text-sm font-semibold">
               {document.filename}
             </p>
 
-            <p className="mt-1 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.1em] text-[var(--muted)]">
               Readable preview
             </p>
           </div>
@@ -1465,7 +1465,7 @@ function PreviewModal({
           ) : (
             <article className="mx-auto min-h-full max-w-3xl rounded-xl border border-[var(--line-soft)] bg-[var(--paper)] px-6 py-7 shadow-sm sm:px-10 sm:py-9">
               <div className="mb-7 flex flex-wrap items-center gap-2 border-b border-[var(--line-soft)] pb-5">
-                <span className="rounded-md bg-[var(--paper-dim)] px-2.5 py-1.5 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                <span className="rounded-md bg-[var(--paper-dim)] px-2.5 py-1.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
                   {formatContentType(
                     document.content_type,
                   )}
@@ -1482,7 +1482,7 @@ function PreviewModal({
                   )}
               </div>
 
-              <pre className="whitespace-pre-wrap break-words font-[var(--font-mono)] text-xs leading-6 text-[var(--ink-soft)]">
+              <pre className="whitespace-pre-wrap break-words font-[family-name:var(--font-mono)] text-xs leading-6 text-[var(--ink-soft)]">
                 {preview?.content ||
                   "No readable text is available for this document."}
               </pre>
@@ -1535,11 +1535,11 @@ function DeleteDialog({
           <Trash2 size={17} />
         </div>
 
-        <p className="mt-6 font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+        <p className="mt-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
           Remove {target.kind}
         </p>
 
-        <h2 className="mt-2 font-[var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
           Remove this source?
         </h2>
 
@@ -1611,7 +1611,7 @@ function EmptyState({
         <FileText size={18} />
       </div>
 
-      <h3 className="mt-5 font-[var(--font-display)] text-lg font-semibold">
+      <h3 className="mt-5 font-[family-name:var(--font-display)] text-lg font-semibold">
         {hasQuery
           ? "No matching sources"
           : "No sources yet"}

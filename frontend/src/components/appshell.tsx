@@ -94,7 +94,7 @@ export function AppShell({
             <BujhaMark className="h-8 w-8 shrink-0" />
 
             {sidebarExpanded && (
-              <span className="truncate font-[var(--font-display)] text-sm font-semibold tracking-[-0.02em]">
+              <span className="truncate font-[family-name:var(--font-display)] text-sm font-semibold tracking-[-0.02em]">
                 Bujha AI
               </span>
             )}
@@ -118,7 +118,7 @@ export function AppShell({
         <div className={sidebarExpanded ? "px-3 py-4" : "px-2 py-4"}>
           {sidebarExpanded && (
             <div className="flex items-center justify-between px-2">
-              <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
                 Workspace
               </p>
 
@@ -145,15 +145,15 @@ export function AppShell({
             title={!sidebarExpanded ? workspace.name : undefined}
           >
             {!sidebarExpanded ? (
-              <span className="font-[var(--font-display)] text-xs font-semibold">
+              <span className="font-[family-name:var(--font-display)] text-xs font-semibold">
                 {workspace.name.charAt(0).toUpperCase()}
               </span>
             ) : (
               <>
-                <p className="truncate font-[var(--font-display)] text-xs font-semibold">
+                <p className="truncate font-[family-name:var(--font-display)] text-xs font-semibold">
                   {workspace.name}
                 </p>
-                <p className="mt-1 truncate font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                <p className="mt-1 truncate font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                   Demo workspace
                 </p>
               </>
@@ -162,7 +162,7 @@ export function AppShell({
         </div>
         <nav className={sidebarExpanded ? "px-3" : "px-2"}>
           {sidebarExpanded && (
-            <p className="px-2 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
+            <p className="px-2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
               Research
             </p>
           )}
@@ -284,11 +284,11 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-[var(--line)] bg-[var(--paper)]/95 px-6 backdrop-blur-xl lg:px-8">
           <div className="min-w-0">
-            <p className="truncate font-[var(--font-display)] text-sm font-semibold">
+            <p className="truncate font-[family-name:var(--font-display)] text-sm font-semibold">
               {workspace.name}
             </p>
 
-            <p className="hidden font-[var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)] sm:block">
+            <p className="hidden font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)] sm:block">
               Research workspace
             </p>
           </div>
@@ -373,11 +373,11 @@ export function AppShell({
                 />
               </div>
 
-              <p className="mt-6 font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="mt-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
                 Demo workspace
               </p>
 
-              <h2 className="mt-2 font-[var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
+              <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
                 Ready for more?
               </h2>
 
@@ -455,11 +455,11 @@ export function AppShell({
                 <Trash2 size={17} />
               </div>
 
-              <p className="mt-6 font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <p className="mt-6 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
                 Permanent action
               </p>
 
-              <h2 className="mt-2 font-[var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
+              <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
                 Delete workspace?
               </h2>
 

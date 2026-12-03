@@ -43,7 +43,7 @@ export function LlmUsageBadge({ busy }: { busy: boolean }) {
 
   const limits = usage.limits;
   const base =
-    "font-[var(--font-mono)] text-[8px] uppercase tracking-[0.1em]";
+    "font-[family-name:var(--font-mono)] text-[8px] uppercase tracking-[0.1em]";
 
   if (!limits || limits.requests_remaining == null || limits.requests_per_day == null) {
     return (

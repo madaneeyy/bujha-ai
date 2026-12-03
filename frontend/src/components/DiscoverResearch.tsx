@@ -558,12 +558,12 @@ export function DiscoverResearch({
         <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
           <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                 Research discovery
               </div>
 
-              <h1 className="mt-3 max-w-2xl font-[var(--font-display)] text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl">
+              <h1 className="mt-3 max-w-2xl font-[family-name:var(--font-display)] text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl">
                 Find the research behind the question.
               </h1>
 
@@ -686,7 +686,7 @@ export function DiscoverResearch({
                       event.stopPropagation()
                     }
                   >
-                    <p className="px-2 py-1.5 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
+                    <p className="px-2 py-1.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
                       Search across
                     </p>
 
@@ -728,7 +728,7 @@ export function DiscoverResearch({
                       "openalex",
                     ) && (
                       <div className="mt-2 border-t border-[var(--line-soft)] px-2.5 pt-3 pb-1">
-                        <p className="mb-2 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
+                        <p className="mb-2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]">
                           Paper filters
                         </p>
 
@@ -956,16 +956,16 @@ export function DiscoverResearch({
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.13em] text-[var(--muted)]">
+                  <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.13em] text-[var(--muted)]">
                     Discovery results
                   </span>
 
-                  <span className="rounded-full bg-[var(--paper-dim)] px-2 py-0.5 font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                  <span className="rounded-full bg-[var(--paper-dim)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                     {results.length}
                   </span>
                 </div>
 
-                <h2 className="mt-2 font-[var(--font-display)] text-xl font-semibold tracking-[-0.02em]">
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold tracking-[-0.02em]">
                   {query.trim()}
                 </h2>
 
@@ -1028,7 +1028,7 @@ export function DiscoverResearch({
                   className="mx-auto text-[var(--muted)]"
                 />
 
-                <h3 className="mt-4 font-[var(--font-display)] text-base font-semibold">
+                <h3 className="mt-4 font-[family-name:var(--font-display)] text-base font-semibold">
                   No results in this filter
                 </h3>
 
@@ -1078,7 +1078,7 @@ export function DiscoverResearch({
 
             {totalPages > 1 && (
               <div className="mt-6 flex flex-col gap-3 border-t border-[var(--line-soft)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.1em] text-[var(--muted)]">
+                <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.1em] text-[var(--muted)]">
                   Showing{" "}
                   {startIndex + 1}
                   {"–"}
@@ -1104,7 +1104,7 @@ export function DiscoverResearch({
                     ← Previous
                   </button>
 
-                  <div className="min-w-28 text-center font-[var(--font-mono)] text-[9px] uppercase tracking-[0.1em] text-[var(--muted)]">
+                  <div className="min-w-28 text-center font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.1em] text-[var(--muted)]">
                     Page {safePage} of{" "}
                     {totalPages}
                   </div>
@@ -1192,7 +1192,7 @@ function ResearchResultCard({
             <div className="min-w-0 flex-1">
               {/* Venue · type · year */}
               <p
-                className="truncate font-[var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]"
+                className="truncate font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.13em] text-[var(--muted)]"
                 title={eyebrow.join(" · ")}
               >
                 {eyebrow.map((part, index) => (
@@ -1215,7 +1215,7 @@ function ResearchResultCard({
                 ))}
               </p>
 
-              <h3 className="mt-2 max-w-4xl font-[var(--font-display)] text-lg font-semibold leading-6 tracking-[-0.015em]">
+              <h3 className="mt-2 max-w-4xl font-[family-name:var(--font-display)] text-lg font-semibold leading-6 tracking-[-0.015em]">
                 {result.title}
               </h3>
 
@@ -1585,14 +1585,14 @@ function ProviderMetadata({
             href={`https://doi.org/${doi}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-[var(--font-mono)] text-[10px] text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
+            className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
           >
             DOI {doi}
           </a>
         )}
 
         {arxivId && (
-          <span className="font-[var(--font-mono)] text-[10px] text-[var(--muted)]">
+          <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--muted)]">
             arXiv:{arxivId}
           </span>
         )}
@@ -1637,7 +1637,7 @@ function DiscoveryIntro() {
             />
           </div>
 
-          <h2 className="mt-6 max-w-xl font-[var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
+          <h2 className="mt-6 max-w-xl font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.025em]">
             Start with a question, not a source.
           </h2>
 
@@ -1666,7 +1666,7 @@ function DiscoveryIntro() {
       </div>
 
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6">
-        <p className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
+        <p className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
           Search pipeline
         </p>
 
@@ -1713,7 +1713,7 @@ function PipelineStep({
   return (
     <div className="flex gap-3">
       <div className="flex flex-col items-center">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper-dim)] font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper-dim)] font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
           {index}
         </span>
 

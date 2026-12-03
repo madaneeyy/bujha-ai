@@ -506,11 +506,11 @@ function LoadingScreen() {
           <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--paper)]" />
         </div>
 
-        <p className="mt-4 font-[var(--font-display)] text-sm font-semibold">
+        <p className="mt-4 font-[family-name:var(--font-display)] text-sm font-semibold">
           Restoring workspace
         </p>
 
-        <p className="mt-1 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
+        <p className="mt-1 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
           Please wait
         </p>
       </div>

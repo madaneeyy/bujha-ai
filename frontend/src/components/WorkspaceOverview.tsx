@@ -141,13 +141,13 @@ export function WorkspaceOverview({
 
       <div className="border-b border-[var(--line)]">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
-          <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+          <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
             Workspace
           </p>
 
           <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-[var(--font-display)] text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+              <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
                 {workspace.name}
               </h1>
 
@@ -203,7 +203,7 @@ export function WorkspaceOverview({
           </SectionLabel>
 
           <div className="mt-3">
-            <h2 className="font-[var(--font-display)] text-2xl font-semibold tracking-[-0.02em]">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.02em]">
               Build your research workspace.
             </h2>
 
@@ -327,7 +327,7 @@ export function WorkspaceOverview({
                 <BookOpen size={19} />
               </div>
 
-              <h3 className="mt-5 font-[var(--font-display)] text-lg font-semibold">
+              <h3 className="mt-5 font-[family-name:var(--font-display)] text-lg font-semibold">
                 Your research will appear here
               </h3>
 
@@ -361,7 +361,7 @@ export function WorkspaceOverview({
 
         <section className="mt-10 border-t border-[var(--line-soft)] pt-6">
           <div className="flex flex-col gap-2 text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.08em]">
+            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.08em]">
               Workspace ID · {workspace.id}
             </p>
 
@@ -384,7 +384,7 @@ function SectionLabel({
   children: React.ReactNode;
 }) {
   return (
-    <p className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--muted)]">
+    <p className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--muted)]">
       <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
       {children}
     </p>
@@ -413,12 +413,12 @@ function StatCard({
           {icon}
         </div>
 
-        <span className="font-[var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
+        <span className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
           Live
         </span>
       </div>
 
-      <p className="mt-6 font-[var(--font-display)] text-3xl font-semibold tracking-[-0.03em]">
+      <p className="mt-6 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[-0.03em]">
         {value}
       </p>
 
@@ -463,12 +463,12 @@ function ActionCard({
           {icon}
         </div>
 
-        <span className="font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+        <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
           {step}
         </span>
       </div>
 
-      <h3 className="mt-5 font-[var(--font-display)] text-base font-semibold">
+      <h3 className="mt-5 font-[family-name:var(--font-display)] text-base font-semibold">
         {title}
       </h3>
 

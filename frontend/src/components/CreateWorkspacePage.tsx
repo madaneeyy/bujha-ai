@@ -53,7 +53,7 @@ export function CreateWorkspacePage({
           <div className="flex items-center gap-1.5">
             <BujhaMark className="h-8 w-8" />
 
-            <span className="font-[var(--font-display)] text-sm font-semibold tracking-[-0.02em]">
+            <span className="font-[family-name:var(--font-display)] text-sm font-semibold tracking-[-0.02em]">
               Bujha AI
             </span>
           </div>
@@ -93,12 +93,12 @@ export function CreateWorkspacePage({
           {/* Intro */}
 
           <div className="mx-auto max-w-2xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--paper)] px-3 py-1.5 font-[var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--paper)] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               Your first workspace
             </div>
 
-            <h1 className="mt-6 font-[var(--font-display)] text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
+            <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
               Give your research
               <br />
               <span className="text-[var(--accent)]">
@@ -156,11 +156,11 @@ export function CreateWorkspacePage({
                 )}
 
                 <div>
-                  <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
                     Step 01
                   </p>
 
-                  <h2 className="mt-2 font-[var(--font-display)] text-xl font-semibold">
+                  <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold">
                     Start with the basics
                   </h2>
 
@@ -193,7 +193,7 @@ export function CreateWorkspacePage({
                       className="w-full rounded-lg border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-sm outline-none transition-all duration-200 placeholder:text-[var(--muted)] focus:border-[var(--ink-soft)] focus:ring-2 focus:ring-[var(--line-soft)]"
                     />
 
-                    <span className="pointer-events-none absolute bottom-3 right-3 font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                    <span className="pointer-events-none absolute bottom-3 right-3 font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                       {name.length}/80
                     </span>
                   </div>
@@ -217,7 +217,7 @@ export function CreateWorkspacePage({
                       Description
                     </label>
 
-                    <span className="font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                    <span className="font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                       Optional
                     </span>
                   </div>
@@ -234,7 +234,7 @@ export function CreateWorkspacePage({
                     className="mt-2 w-full resize-none rounded-lg border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-sm leading-6 outline-none transition-all duration-200 placeholder:text-[var(--muted)] focus:border-[var(--ink-soft)] focus:ring-2 focus:ring-[var(--line-soft)]"
                   />
 
-                  <div className="mt-1.5 text-right font-[var(--font-mono)] text-[9px] text-[var(--muted)]">
+                  <div className="mt-1.5 text-right font-[family-name:var(--font-mono)] text-[9px] text-[var(--muted)]">
                     {description.length}/300
                   </div>
                 </div>
@@ -244,12 +244,12 @@ export function CreateWorkspacePage({
                 <div className="my-8 h-px bg-[var(--line-soft)]" />
 
                 <div>
-                  <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
                     Starting point
                   </p>
 
                   <div className="mt-2 flex flex-col justify-between gap-1 sm:flex-row sm:items-end">
-                    <h3 className="font-[var(--font-display)] text-base font-semibold">
+                    <h3 className="font-[family-name:var(--font-display)] text-base font-semibold">
                       How would you like to begin?
                     </h3>
 
@@ -264,7 +264,7 @@ export function CreateWorkspacePage({
                         <span className="h-2 w-2 rounded-full bg-white" />
                       </div>
                       <div>
-                        <p className="font-[var(--font-display)] text-sm font-semibold">
+                        <p className="font-[family-name:var(--font-display)] text-sm font-semibold">
                           Blank workspace
                         </p>
                         <p className="mt-1 text-xs leading-5 text-[var(--ink-soft)]">
@@ -303,7 +303,7 @@ export function CreateWorkspacePage({
               </div>
             </div>
 
-            <p className="mt-5 text-center font-[var(--font-mono)] text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+            <p className="mt-5 text-center font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
               Your workspace is private by default
             </p>
           </div>
@@ -337,7 +337,7 @@ function StepIndicator({
     >
       <span
         className={[
-          "flex h-7 w-7 items-center justify-center rounded-md border font-[var(--font-mono)] text-[9px] font-semibold",
+          "flex h-7 w-7 items-center justify-center rounded-md border font-[family-name:var(--font-mono)] text-[9px] font-semibold",
           active
             ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
             : "border-[var(--line)] bg-[var(--paper)]",

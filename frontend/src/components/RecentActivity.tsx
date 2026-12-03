@@ -107,11 +107,11 @@ export function RecentActivity({
     <section className="mt-12">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 font-[var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--muted)]">
+          <p className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--muted)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
             Recent activity
           </p>
-          <h2 className="mt-3 font-[var(--font-display)] text-2xl font-semibold tracking-[-0.02em]">
+          <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.02em]">
             What you've been working on.
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ink-soft)]">
@@ -123,7 +123,7 @@ export function RecentActivity({
       <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--paper)]">
         {loading ? (
           <div className="px-6 py-14 text-center">
-            <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
               Loading recent activity
             </p>
           </div>
@@ -132,7 +132,7 @@ export function RecentActivity({
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--paper-dim)] text-[var(--ink-soft)]">
               <Search size={18} />
             </div>
-            <h3 className="mt-4 font-[var(--font-display)] text-base font-semibold">
+            <h3 className="mt-4 font-[family-name:var(--font-display)] text-base font-semibold">
               No activity yet
             </h3>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">
@@ -175,7 +175,7 @@ export function RecentActivity({
                       <p className="truncate text-sm font-semibold text-[var(--ink)]">
                         {meta.label}
                       </p>
-                      <span className="shrink-0 font-[var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                      <span className="shrink-0 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.08em] text-[var(--muted)]">
                         {formatRelativeTime(activity.created_at)}
                       </span>
                     </div>
