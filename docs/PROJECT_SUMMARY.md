@@ -59,10 +59,3 @@ free-tier hosting with **512 MB of RAM**.
 * **Report negative results.** Several plausible ideas were measured and
   rejected: query expansion, a file-size prior, a larger candidate pool and
   content re-ranking.
-
-## Limitations I document
-
-* **Small benchmarks:** the document set covers 3 documents, and two thirds
-  of its questions are LLM-drafted and not human-verified.
-* **No reranker on the free host,** because of memory.
-* **The grounding judge has not been validated** against human labels.
