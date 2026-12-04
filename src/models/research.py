@@ -41,7 +41,7 @@ class ResearchItem(BaseModel):
     pipeline_tag: str | None = None
 
     # ---------------------------------------------------------
-    # PapersWithCode-specific metadata
+    # Paper details (conference = the OpenAlex venue)
     # ---------------------------------------------------------
 
     tasks: list[str] = Field(

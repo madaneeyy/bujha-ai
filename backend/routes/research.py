@@ -26,8 +26,7 @@ class ResearchSearchRequest(BaseModel):
         default=None,
         description=(
             "Sources to search. "
-            "Valid values: arxiv, openalex, github, "
-            "paperswithcode, huggingface."
+            "Valid values: arxiv, openalex, github, huggingface."
         ),
     )
 
@@ -53,12 +52,6 @@ class ResearchSearchRequest(BaseModel):
     )
 
     github_limit: int = Field(
-        default=20,
-        ge=1,
-        le=50,
-    )
-
-    paperswithcode_limit: int = Field(
         default=20,
         ge=1,
         le=50,
@@ -132,7 +125,7 @@ class ResearchItemResponse(BaseModel):
     pipeline_tag: str | None = None
 
     # ---------------------------------------------------------
-    # PapersWithCode-specific
+    # Paper details (conference = the OpenAlex venue)
     # ---------------------------------------------------------
 
     tasks: list[str] = Field(
@@ -177,7 +170,6 @@ def search_research(
             sources=request.sources,
             arxiv_limit=request.arxiv_limit,
             github_limit=request.github_limit,
-            paperswithcode_limit=request.paperswithcode_limit,
             huggingface_limit=request.huggingface_limit,
             sort_by=request.sort_by,
             search_mode=request.search_mode,
@@ -237,7 +229,7 @@ def search_research(
             pipeline_tag=result.pipeline_tag,
 
             # -------------------------------------------------
-            # PapersWithCode
+            # Paper details
             # -------------------------------------------------
 
             tasks=result.tasks,

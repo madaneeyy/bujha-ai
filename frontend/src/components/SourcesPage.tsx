@@ -282,8 +282,7 @@ export function SourcesPage({
           item.kind === "document") ||
         (activeFilter === "papers" &&
           item.kind === "source" &&
-          (isPaperType(item.source.source_type) ||
-            item.source.source_type.toLowerCase() === "paperswithcode")) ||
+          isPaperType(item.source.source_type)) ||
         (activeFilter ===
           "repositories" &&
           item.kind === "source" &&
@@ -598,7 +597,7 @@ export function SourcesPage({
   const paperCount =
     sources.filter((source) => {
       const type = source.source_type.toLowerCase();
-      return type === "arxiv" || type === "paper" || type === "paperswithcode";
+      return type === "arxiv" || type === "paper";
     }).length;
 
   const repositoryCount =
@@ -1804,8 +1803,6 @@ function sourceTypeLabel(
       return "Repository";
     case "huggingface":
       return "Hugging Face";
-    case "paperswithcode":
-      return "PapersWithCode";
     default:
       return sourceType || "Source";
   }

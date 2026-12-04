@@ -196,7 +196,7 @@ def huggingface_model_to_item(
     fields.
 
     Hugging Face-specific information is mapped to the dedicated
-    ResearchItem fields so that the Streamlit UI can display it.
+    ResearchItem fields so that the frontend can display it.
     """
 
     return ResearchItem(

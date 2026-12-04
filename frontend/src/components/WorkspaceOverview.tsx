@@ -98,8 +98,7 @@ export function WorkspaceOverview({
   const paperSources = normalizedSources.filter(
     (source) =>
       source.sourceType === "arxiv" ||
-      source.sourceType === "paper" ||
-      source.sourceType === "paperswithcode",
+      source.sourceType === "paper",
   );
 
   const githubCount = normalizedSources.filter(

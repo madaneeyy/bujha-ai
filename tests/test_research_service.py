@@ -3,7 +3,6 @@ import pytest
 from src.collectors.arxiv import ResearchPaper
 from src.collectors.github import GitHubRepository
 from src.collectors.huggingface import HuggingFaceModel
-from src.collectors.paperswithcode import PapersWithCodePaper
 from src.models.research import ResearchItem
 from src.services.research import ResearchService
 
@@ -36,17 +35,6 @@ def test_search_returns_research_items_from_all_sources(monkeypatch):
         updated_at="2026-08-01T00:00:00Z",
     )
 
-    paperswithcode_paper = PapersWithCodePaper(
-        paper_url="https://paperswithcode.com/paper/test-paper",
-        arxiv_id="1234.5678",
-        title="PapersWithCode Paper",
-        abstract="A PapersWithCode paper.",
-        authors=["Author B"],
-        tasks=["machine learning"],
-        date="2026-08-01T00:00:00Z",
-        methods=[],
-    )
-
     huggingface_model = HuggingFaceModel(
         model_id="test-user/test-model",
         author="test-user",
@@ -66,9 +54,6 @@ def test_search_returns_research_items_from_all_sources(monkeypatch):
     def mock_github(*args, **kwargs):
         return [github_repository]
 
-    def mock_paperswithcode(*args, **kwargs):
-        return [paperswithcode_paper]
-
     def mock_huggingface(*args, **kwargs):
         return [huggingface_model]
 
@@ -83,11 +68,6 @@ def test_search_returns_research_items_from_all_sources(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
-    )
-
-    monkeypatch.setattr(
         "src.services.research.search_huggingface_models",
         mock_huggingface,
     )
@@ -96,7 +76,7 @@ def test_search_returns_research_items_from_all_sources(monkeypatch):
 
     results = service.search("machine learning")
 
-    assert len(results) == 4
+    assert len(results) == 3
 
     assert all(
         isinstance(result, ResearchItem)
@@ -108,14 +88,12 @@ def test_search_returns_research_items_from_all_sources(monkeypatch):
     assert {result.source for result in results} == {
         "arxiv",
         "github",
-        "paperswithcode",
         "huggingface",
     }
 
     assert {result.title for result in results} == {
         "ArXiv Paper",
         "test-repo",
-        "PapersWithCode Paper",
         "test-user/test-model",
     }
 
@@ -154,17 +132,6 @@ def test_search_continues_when_one_source_fails(monkeypatch):
         arxiv_url="https://arxiv.org/abs/arxiv-123",
     )
 
-    paperswithcode_paper = PapersWithCodePaper(
-        paper_url="https://paperswithcode.com/paper/test-paper",
-        arxiv_id="1234.5678",
-        title="PapersWithCode Paper",
-        abstract="A PapersWithCode paper.",
-        authors=["Author B"],
-        tasks=["machine learning"],
-        date="2026-08-01T00:00:00Z",
-        methods=[],
-    )
-
     huggingface_model = HuggingFaceModel(
         model_id="test-user/test-model",
         author="test-user",
@@ -184,9 +151,6 @@ def test_search_continues_when_one_source_fails(monkeypatch):
     def mock_github(*args, **kwargs):
         raise RuntimeError("GitHub is unavailable")
 
-    def mock_paperswithcode(*args, **kwargs):
-        return [paperswithcode_paper]
-
     def mock_huggingface(*args, **kwargs):
         return [huggingface_model]
 
@@ -201,11 +165,6 @@ def test_search_continues_when_one_source_fails(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
-    )
-
-    monkeypatch.setattr(
         "src.services.research.search_huggingface_models",
         mock_huggingface,
     )
@@ -214,23 +173,21 @@ def test_search_continues_when_one_source_fails(monkeypatch):
 
     results = service.search("machine learning")
 
-    assert len(results) == 3
+    assert len(results) == 2
 
     assert all(
         isinstance(result, ResearchItem)
         for result in results
     )
 
-    # GitHub failed, but the other three sources succeeded.
+    # GitHub failed, but the other sources succeeded.
     assert {result.source for result in results} == {
         "arxiv",
-        "paperswithcode",
         "huggingface",
     }
 
     assert {result.title for result in results} == {
         "ArXiv Paper",
-        "PapersWithCode Paper",
         "test-user/test-model",
     }
 
@@ -249,25 +206,14 @@ def test_search_removes_duplicate_results(monkeypatch):
         arxiv_url="https://arxiv.org/abs/1234.5678",
     )
 
-    paperswithcode_paper = PapersWithCodePaper(
-        paper_url="https://paperswithcode.com/paper/same-research-paper",
-        arxiv_id="1234.5678",
-        title="Same Research Paper",
-        abstract="A research paper.",
-        authors=["Author A"],
-        tasks=["machine learning"],
-        date="2026-08-01T00:00:00Z",
-        methods=[],
-    )
+    # The same paper twice (another version of the same arXiv ID).
+    second_version = arxiv_paper.model_copy(update={"id": "1234.5678v2"})
 
     def mock_arxiv(*args, **kwargs):
-        return [arxiv_paper]
+        return [arxiv_paper, second_version]
 
     def mock_github(*args, **kwargs):
         return []
-
-    def mock_paperswithcode(*args, **kwargs):
-        return [paperswithcode_paper]
 
     def mock_huggingface(*args, **kwargs):
         return []
@@ -280,11 +226,6 @@ def test_search_removes_duplicate_results(monkeypatch):
     monkeypatch.setattr(
         "src.services.research.search_github_repositories",
         mock_github,
-    )
-
-    monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
     )
 
     monkeypatch.setattr(
@@ -314,10 +255,6 @@ def test_search_uses_per_source_limits(monkeypatch):
         calls["github"] = kwargs
         return []
 
-    def mock_paperswithcode(*args, **kwargs):
-        calls["paperswithcode"] = kwargs
-        return []
-
     def mock_huggingface(*args, **kwargs):
         calls["huggingface"] = kwargs
         return []
@@ -333,11 +270,6 @@ def test_search_uses_per_source_limits(monkeypatch):
     )
 
     monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
-    )
-
-    monkeypatch.setattr(
         "src.services.research.search_huggingface_models",
         mock_huggingface,
     )
@@ -348,7 +280,6 @@ def test_search_uses_per_source_limits(monkeypatch):
         "transformers",
         arxiv_limit=5,
         github_limit=10,
-        paperswithcode_limit=3,
         huggingface_limit=7,
     )
 
@@ -356,7 +287,6 @@ def test_search_uses_per_source_limits(monkeypatch):
 
     assert calls["arxiv"]["max_results"] == 5
     assert calls["github"]["per_page"] == 10
-    assert calls["paperswithcode"]["length"] == 3
     assert calls["huggingface"]["limit"] == 7
 
 
@@ -371,10 +301,6 @@ def test_search_can_filter_to_one_source(monkeypatch):
         calls.append("github")
         return []
 
-    def mock_paperswithcode(*args, **kwargs):
-        calls.append("paperswithcode")
-        return []
-
     def mock_huggingface(*args, **kwargs):
         calls.append("huggingface")
         return []
@@ -387,11 +313,6 @@ def test_search_can_filter_to_one_source(monkeypatch):
     monkeypatch.setattr(
         "src.services.research.search_github_repositories",
         mock_github,
-    )
-
-    monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
     )
 
     monkeypatch.setattr(
@@ -421,10 +342,6 @@ def test_search_can_filter_to_multiple_sources(monkeypatch):
         calls.append("github")
         return []
 
-    def mock_paperswithcode(*args, **kwargs):
-        calls.append("paperswithcode")
-        return []
-
     def mock_huggingface(*args, **kwargs):
         calls.append("huggingface")
         return []
@@ -437,11 +354,6 @@ def test_search_can_filter_to_multiple_sources(monkeypatch):
     monkeypatch.setattr(
         "src.services.research.search_github_repositories",
         mock_github,
-    )
-
-    monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
     )
 
     monkeypatch.setattr(
@@ -504,9 +416,6 @@ def test_search_sorts_by_published_date(monkeypatch):
     def mock_github(*args, **kwargs):
         return []
 
-    def mock_paperswithcode(*args, **kwargs):
-        return []
-
     def mock_huggingface(*args, **kwargs):
         return []
 
@@ -518,11 +427,6 @@ def test_search_sorts_by_published_date(monkeypatch):
     monkeypatch.setattr(
         "src.services.research.search_github_repositories",
         mock_github,
-    )
-
-    monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
     )
 
     monkeypatch.setattr(
@@ -576,9 +480,6 @@ def test_search_sorts_by_updated_date(monkeypatch):
     def mock_github(*args, **kwargs):
         return []
 
-    def mock_paperswithcode(*args, **kwargs):
-        return []
-
     def mock_huggingface(*args, **kwargs):
         return []
 
@@ -590,11 +491,6 @@ def test_search_sorts_by_updated_date(monkeypatch):
     monkeypatch.setattr(
         "src.services.research.search_github_repositories",
         mock_github,
-    )
-
-    monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
-        mock_paperswithcode,
     )
 
     monkeypatch.setattr(
@@ -683,11 +579,6 @@ def test_search_puts_missing_dates_last(monkeypatch):
 
     monkeypatch.setattr(
         "src.services.research.search_github_repositories",
-        lambda *args, **kwargs: [],
-    )
-
-    monkeypatch.setattr(
-        "src.services.research.search_paperswithcode_papers",
         lambda *args, **kwargs: [],
     )
 

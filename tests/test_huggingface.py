@@ -555,8 +555,8 @@ def test_huggingface_metadata_is_preserved():
 
     item = huggingface_model_to_item(model)
 
-    # These are the values that the Streamlit
-    # result card will eventually display.
+    # These are the values the Discover
+    # result card displays.
 
     assert item.downloads == 12400
 

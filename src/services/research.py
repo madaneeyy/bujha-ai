@@ -23,11 +23,6 @@ from src.collectors.huggingface import (
     search_huggingface_models,
 )
 
-from src.collectors.paperswithcode import (
-    paperswithcode_paper_to_item,
-    search_paperswithcode_papers,
-)
-
 from src.models.research import ResearchItem
 
 from src.services.relevance import RelevanceScorer
@@ -47,7 +42,6 @@ class ResearchService:
         "arxiv",
         "openalex",
         "github",
-        "paperswithcode",
         "huggingface",
     }
 
@@ -74,7 +68,6 @@ class ResearchService:
         sources: list[str] | None = None,
         arxiv_limit: int = 20,
         github_limit: int = 20,
-        paperswithcode_limit: int = 20,
         huggingface_limit: int = 20,
         sort_by: str = "relevance",
         search_mode: str = "keyword",
@@ -202,13 +195,6 @@ class ResearchService:
                 for repository in repositories
             ]
 
-        def collect_paperswithcode() -> list[ResearchItem]:
-            papers = search_paperswithcode_papers(
-                query=query,
-                length=paperswithcode_limit,
-            )
-            return [paperswithcode_paper_to_item(paper) for paper in papers]
-
         def collect_huggingface() -> list[ResearchItem]:
             models = search_huggingface_models(
                 search=query,
@@ -220,7 +206,6 @@ class ResearchService:
             ("arxiv", "ArXiv", collect_arxiv),
             ("openalex", "OpenAlex", collect_openalex),
             ("github", "GitHub", collect_github),
-            ("paperswithcode", "PapersWithCode", collect_paperswithcode),
             ("huggingface", "Hugging Face", collect_huggingface),
         ]
         active = [

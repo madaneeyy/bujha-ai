@@ -365,8 +365,7 @@ export function DiscoverResearch({
       const normalizedSourceType = result.source.trim().toLowerCase();
       const activityConfig =
         normalizedSourceType === "arxiv" ||
-        normalizedSourceType === "openalex" ||
-        normalizedSourceType === "paperswithcode"
+        normalizedSourceType === "openalex"
           ? {
               activity_type: "paper_added" as const,
               title: "Paper added",
@@ -1196,8 +1195,7 @@ function ResearchResultCard({
 
   const isPaper =
     source === "arxiv" ||
-    source === "openalex" ||
-    source === "paperswithcode";
+    source === "openalex";
 
   const canCite =
     source === "arxiv" ||
@@ -1436,12 +1434,6 @@ function eyebrowParts(result: ResearchItem): string[] {
     );
   }
 
-  if (source === "paperswithcode") {
-    return [result.conference || "PapersWithCode", year].filter(
-      (part): part is string => Boolean(part),
-    );
-  }
-
   if (source === "github") {
     return ["GitHub", "Repository"];
   }
@@ -1633,21 +1625,6 @@ function ProviderMetadata({
         )}
       </div>
     );
-  }
-
-  if (
-    source ===
-    "paperswithcode"
-  ) {
-    const parts = result.tasks
-      .slice(0, 3)
-      .filter(Boolean);
-
-    return parts.length ? (
-      <p className={metaClass}>
-        {parts.join("  ·  ")}
-      </p>
-    ) : null;
   }
 
   return null;
@@ -1960,9 +1937,6 @@ function prettySource(
 
     case "github":
       return "GitHub";
-
-    case "paperswithcode":
-      return "PapersWithCode";
 
     case "huggingface":
       return "Hugging Face";

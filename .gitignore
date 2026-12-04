@@ -231,8 +231,9 @@ src/services/github/cache/
 # RAG evaluation outputs
 evaluation/results/
 
-#Github Content Cache
+# GitHub content cache (runtime)
 src/services/cache/
+/cache/
 
 # Python
 __pycache__/
