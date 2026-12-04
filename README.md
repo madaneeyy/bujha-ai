@@ -20,7 +20,11 @@ intervals. Components that did not help were removed or switched off, and
 the results are reported as measured, including regressions and negative
 results.
 
-![Research chat with cited evidence](screenshots/chat.png)
+![Chat answer grounded in a saved paper, with numbered citations](screenshots/chat.png)
+
+| Discover papers and repositories | Sources collected in a workspace |
+|---|---|
+| ![Discover search results for "efficient transformers"](screenshots/discover.png) | ![Sources page listing a PDF, a paper and two repositories](screenshots/sources.png) |
 
 ---
 
