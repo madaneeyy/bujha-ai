@@ -1,6 +1,6 @@
 # Bujha AI: project summary
 
-**Madan Pandey** · live: bujha.vercel.app · code: github.com/madaneeyy/smart-research-dashboard · 2026
+**Madan Pandey** · live: bujha.vercel.app · code: github.com/madaneeyy/bujha-ai · 2026
 
 ## What it is
 

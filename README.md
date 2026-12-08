@@ -289,8 +289,8 @@ Prerequisites: Python 3.13 (the version CI uses), Node.js 22, a Supabase project
 and a Groq API key (or a local Ollama).
 
 ```bash
-git clone https://github.com/madaneeyy/smart-research-dashboard.git
-cd smart-research-dashboard
+git clone https://github.com/madaneeyy/bujha-ai.git
+cd bujha-ai
 
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate

@@ -482,7 +482,29 @@ export function LandingPage({ onTryDemo, onSignIn }: LandingPageProps) {
             <BujhaMark title="" className="h-6 w-6" />
             <span className="font-[family-name:var(--font-display)] text-[13px] font-semibold tracking-[-0.01em]">Bujha AI</span>
           </div>
-          <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--muted)]">Research, understood.</p>
+          <p className="text-[13px] text-[var(--ink-soft)]">
+            Designed and built by{" "}
+            <a
+              href="https://github.com/madaneeyy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--ink)] underline decoration-[var(--line)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+            >
+              Madan Pandey
+            </a>
+          </p>
+          <div className="flex items-center gap-4 font-[family-name:var(--font-mono)] text-[11px] text-[var(--muted)]">
+            <a
+              href="https://github.com/madaneeyy/bujha-ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Source on GitHub
+            </a>
+            <span aria-hidden="true">·</span>
+            <span>Research, understood.</span>
+          </div>
         </div>
       </footer>
 
