@@ -5,7 +5,7 @@
 
 # Bujha AI
 
-### Smart Research Dashboard
+### Evidence-grounded research workspace
 
 **Live demo: [bujha.vercel.app](https://bujha.vercel.app/)**. The free
 backend sleeps when idle, so the first request can take about a minute.
