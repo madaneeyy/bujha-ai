@@ -16,9 +16,9 @@ answered from retrieved evidence, with numbered citations you can inspect.
 
 The project is also an exercise in **measured retrieval engineering**. Every
 retrieval component was evaluated on frozen benchmarks with confidence
-intervals. Components that did not help were removed or switched off, and
-the results are reported as measured, including regressions and negative
-results.
+intervals. Changes were adopted or rejected based on those measurements,
+and the results are reported as measured, including regressions and
+negative results.
 
 ![Chat answer grounded in a saved paper, with numbered citations](screenshots/chat.png)
 
@@ -36,7 +36,7 @@ results.
 | **Document retrieval**, best configuration (with int8 cross-encoder reranker) | same | MRR 0.848, Recall@5 0.784 |
 | **GitHub repository retrieval**, before → after | 200 questions, 20 pinned repositories | Hit@5 0.355 → 0.580, MRR 0.276 → 0.446 |
 | **Answer grounding** (LLM judge from a different model family) | 32 answers, 149 claims | 100% of answers cite evidence, 0 invalid citations, 1.8% of cited claims unsupported |
-| **PDF ingestion quality** | 6 live documents, 547 chunks | chunks with duplicated text: 30–36% → ~0% |
+| **PDF ingestion quality** | 6 live documents, 547 chunks | chunks with duplicated text: up to 35.8% of a document's chunks → at most 0.6% |
 
 Details and protocols are in [Evaluation](#evaluation).
 
@@ -154,7 +154,8 @@ Findings:
 * **Two simplifications cost nothing:** the int8 reranker and equal-weight
   fusion perform the same as fp32 and hand-tuned weights, so both were
   adopted.
-* **Query expansion shows no benefit.**
+* **Query expansion shows no benefit:** removing it makes no reliable
+  difference. It is still in the pipeline.
 * **The rule-based query classifier is overfit:** it scores 100% on the
   questions it was developed on and about 40% on new documents.
 
@@ -199,7 +200,7 @@ passages.
 
 The chunker added the overlap between neighbouring chunks more than once, and
 PDF artefacts reached the index. After the fix:
-* **duplicated text:** 30–36% of chunks → ~0%;
+* **duplicated text:** up to 35.8% of a document's chunks → at most 0.6%;
 * **ligature artefacts:** up to 68% → 0%;
 * **hyphenation breaks:** up to 68% → 0%.
 

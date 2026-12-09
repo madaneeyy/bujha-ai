@@ -17,7 +17,7 @@ free-tier hosting with **512 MB of RAM**.
   cross-encoder reranker, MMR diversity and neighbour expansion.
 * **Data ingestion and quality:** PDF cleaning (ligatures, hyphenation,
   running headers) and structure-aware chunking. I found and fixed a chunker
-  bug that duplicated text in 30–36% of chunks, then re-processed and
+  bug that duplicated text in up to 36% of a document's chunks, then re-processed and
   re-embedded all stored documents.
 * **Evaluation infrastructure:**
   * frozen benchmarks with SHA-256-pinned corpora and paired bootstrap
@@ -56,6 +56,7 @@ free-tier hosting with **512 MB of RAM**.
 * **Check for confounds.** An LLM step looked strong, but a control run with
   the repository name hidden showed that much of its gain came from the
   model remembering famous projects. I report both numbers.
-* **Report negative results.** Several plausible ideas were measured and
-  rejected: query expansion, a file-size prior, a larger candidate pool and
-  content re-ranking.
+* **Report negative results.** Several plausible ideas showed no reliable
+  benefit: a file-size prior, a larger candidate pool and content re-ranking
+  were rejected, and query expansion showed no benefit on either document
+  benchmark.
