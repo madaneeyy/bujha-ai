@@ -237,7 +237,7 @@ Keeping it inside that budget shaped several decisions:
   a short timeout and fall back silently.
 * **Observability:** per-stage latency at `/metrics`, LLM allowance at
   `/llm/usage`.
-* **CI:** GitHub Actions runs the backend tests (163) and the frontend build
+* **CI:** GitHub Actions runs the backend tests (158) and the frontend build
   on every push and pull request.
 
 ---

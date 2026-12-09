@@ -28,7 +28,7 @@ free-tier hosting with **512 MB of RAM**.
     20 repositories pinned at fixed commits, so results are reproducible.
 * **Engineering under constraints:** quantised ONNX models instead of
   PyTorch, lazy loading, a memory guard for the reranker, retries and
-  fallbacks for external APIs, per-stage latency metrics, and CI with 163
+  fallbacks for external APIs, per-stage latency metrics, and CI with 158
   tests.
 
 ## Measured results
